@@ -1,0 +1,208 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CS149　04 / 18　·　Parallelizing a Grid Solver</title><style>:root{--bg:#fff;--text:#202122;--quiet:#62666b;--soft:#f6f7f7;--line:#e3e6e6;--accent:#096c62;--tint:#e7f5ef;color-scheme:light}
+:root.dark{--bg:#1d1e20;--text:#ececed;--quiet:#b3b7bc;--soft:#27292b;--line:#404447;--accent:#80dbbb;--tint:#263e39;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:72px}body{font:17px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--bg);margin:0;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:4px}#read{height:2px;position:fixed;top:0;left:0;z-index:5;background:var(--accent)}
+header{height:53px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;display:flex;align-items:center;gap:22px;font-size:14px;letter-spacing:.025em;padding:0 4vw}header span{color:var(--quiet);margin-right:auto}header a{text-decoration:none}
+main{display:grid;grid-template-columns:245px minmax(0,744px);gap:6%;max-width:1180px;padding:0 28px;margin:auto}nav{height:calc(100vh - 53px);position:sticky;top:53px;overflow:auto;scrollbar-width:thin;padding:25px 12px 48px 0;background:var(--bg);z-index:2}nav a{display:block;color:var(--quiet);text-decoration:none;font-size:13px;margin:3px 0;padding:4px 8px 4px 19px;line-height:1.55;border-radius:5px}nav .group{font-size:14px;font-weight:650;color:var(--text);padding-left:8px;margin-top:15px}nav a:hover,nav .active{background:var(--tint);color:var(--accent)}[hidden]{display:none!important}
+#find{width:100%;font:inherit;font-size:14px;padding:8px 10px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px}#menu{display:none}
+article{padding:40px 0 105px;min-width:0}h1,h2,h3,h4{line-height:1.44;text-wrap:pretty;letter-spacing:-.016em}h1{font-size:clamp(26px,3vw,33px);margin:0 0 25px}h2{font-size:25px;margin:50px 0 20px;padding-top:30px;border-top:1px solid var(--line)}h3{font-size:21px;margin:37px 0 17px}h4{font-size:17px;margin:24px 0 10px}p{margin:14px 0}blockquote{margin:22px 0;border-left:4px solid var(--line);padding:0 0 0 19px}ul{padding-left:1.6em}li{margin:5px 0}
+.wrap,.math,pre{overflow-x:auto;max-width:100%}.math{padding:6px 0;margin:16px 0;line-height:1.55}.math math{font-size:1.15em;min-width:max-content;margin:auto}.inline math{font-size:1.05em}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;margin:8px 0 18px;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;min-width:70px;word-break:normal;overflow-wrap:normal}th,.answer tr:first-child{font-weight:600}td:first-child,th:first-child{padding-left:2px}td:last-child{padding-right:2px}#overview+div td:last-child{white-space:nowrap;letter-spacing:1px;color:var(--accent)}#overview+div td:first-child{min-width:43px}#overview+div a{text-decoration:none;color:var(--text)}#overview+div a:hover{text-decoration:underline}
+pre,code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;line-height:1.62}code{background:var(--soft);padding:2px 4px;border-radius:5px}.snippet{margin:20px 0;padding:12px 17px 6px;background:var(--soft);border-radius:12px}.snippet button{float:right}small,.note,figcaption{font-size:14px;color:var(--quiet);line-height:1.7}button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;padding:5px 10px}button:hover{background:var(--tint)}
+.lab,figure{margin:20px 0;padding:19px 20px;border:1px solid var(--line);border-radius:12px}figure svg{display:block;min-width:500px;width:100%;font-size:16px;fill:var(--text);text-anchor:middle}figcaption{margin-top:10px}.lab>button{float:right;font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px 22px;clear:both;margin:14px 0}.fields label{font-size:14px;color:var(--quiet)}.fields select,.fields input{width:100%;display:block;margin:4px 0;accent-color:var(--accent)}output{float:right;color:var(--accent);font-weight:650}.answer{font-size:15px}.answer p:last-child{margin-bottom:0}.answer td{white-space:nowrap;min-width:40px}.answer table{margin:0 0 7px}.chip,.timeline i{display:inline-block;background:var(--soft);color:#fff;text-align:center;font-size:14px;min-width:24px;border-radius:4px;padding:3px 0}.array{text-align:center}.array .chip{width:18%;margin:2px}.timeline{display:grid;gap:3px;font-size:13px;align-items:stretch}.timeline span{align-self:center}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--accent);font-weight:550}.end{font-size:14px;line-height:1.8;background:var(--soft);padding:14px 18px;border-radius:8px;margin:25px 0}#origin{color:var(--quiet);font-size:14px}
+@media(max-width:1000px){#menu{display:block}nav{display:none;position:fixed;left:0;width:min(330px,92vw);padding:22px;box-shadow:6px 8px 26px #0002}nav.show{display:block}main{display:block;max-width:800px;margin:auto}}
+@media(max-width:600px){header{gap:9px;font-size:12px}header a{display:none}main{padding:0 19px}article{padding-top:25px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}td,th{padding:9px 7px}figure,.lab{padding:12px}figure figcaption:after{content:"　可横向滑动查看全图";font-size:12px}.fields{grid-template-columns:1fr 1fr;gap:9px}.fields label:only-child{grid-column:1/-1}.fields label{min-width:0}.math math{font-size:1.07em}.lab>button{padding:4px 7px}.answer table{font-size:14px}.answer td{min-width:34px}}
+@media print{header,nav,button,#read{display:none!important}main{display:block}figure,table,.lab,.math{break-inside:avoid}pre{white-space:pre-wrap}.wrap{overflow:visible}figure svg{min-width:0}}
+
+h1{text-wrap:balance}nav .group:first-of-type{margin-top:20px}nav #find{position:sticky;top:0;z-index:1} #overview+div td:nth-child(2){min-width:172px} .fields label{overflow-wrap:anywhere}
+:root{--a:var(--accent);--mut:var(--quiet);--ink:var(--text);--red:#ad502e}html.dark{--red:#ffac83}
+nav a{overflow-wrap:anywhere}nav #find{position:static}#home{display:inline}header span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{gap:14px}
+.pagebody{min-width:0}h1{font-size:clamp(24px,2.6vw,32px)}h2{line-height:1.48}h3{font-weight:670}h4{font-size:18px}strong{font-weight:650}
+.pagebody>section{padding:0;margin:0}.pagebody>section>small,.pagebody>section>.bridge,.pagebody>section>.check{display:none}
+.pagebody section>p{margin:15px 0}.pagebody section table tr:first-child{font-weight:600}.pagebody section p:first-of-type{margin-top:0}
+.pagebody .more{font-size:16px}.more>summary{font-size:17px;line-height:1.65}.more[open]>summary{margin-bottom:22px}.more .check{display:none}
+.lab .answer svg,figure svg{display:block;max-width:100%;width:100%;fill:var(--text)}
+.lab .answer svg{font-size:15px;overflow:visible;max-height:275px}.lab .answer svg text{text-anchor:start}.lab label{display:block}.lab input,.lab textarea,aside input,aside select,.bench select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;width:100%;color:inherit;font-size:15px;min-width:0}input[type=range]{padding:3px 0}.lab input[type=number]{margin-top:3px}.fields label{min-width:0}.lab textarea{min-height:72px;resize:vertical}.lab output{font-size:14px;margin-left:6px}.lab .answer td{white-space:normal;overflow-wrap:anywhere}.lab .answer td:last-child{min-width:100px}.track{margin:16px 0}.track b{display:block;padding:6px;background:#23796e;color:white;border-radius:5px;text-align:center;white-space:nowrap;min-width:44px}
+figure,.eq,.schema,.picture,.bench{overflow:auto}figure svg{font-size:15px}figure.recover{padding:8px}figure.recover svg{min-width:0;text-anchor:start;max-height:650px}figure.recover>div{margin:auto}figure.recover svg text{fill:currentColor}.schema svg{min-width:570px}.legend{font-weight:600;padding:0 0 10px}.schema .picture{overflow-x:auto}.eq{font:19px/1.95 "STIX Two Math",Cambria,Georgia,serif;text-align:center;white-space:pre-wrap;margin:1em auto}.bench,.program,aside{border-radius:12px;padding:16px;margin:24px 0;border:1px solid var(--line);min-width:0;max-width:100%}.program{background:var(--soft);font-size:13px;color:var(--quiet)}.program pre{color:var(--text);font-size:14px}.program button{float:right}.program pre strong{color:var(--accent)}.program details{padding:0;border:0}.program summary{font-size:14px}.program details pre{white-space:pre-wrap}
+aside .fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}aside h3,.bench h3{margin:4px 0 12px}aside output,.bars,aside label{display:block;float:none;white-space:pre-line}aside output{line-height:1.7;padding:14px 0;font-size:16px}aside output div{display:flex;justify-content:space-between;gap:10px}.bars div{display:flex;gap:10px;align-items:center}.bars i{display:block;background:var(--accent);height:9px;border-radius:3px}.bars small{min-width:52px}.bars{margin:18px 0}.bars span{font-size:14px}.bar,.bars div{min-width:0}.bench .trace svg{min-width:0;max-width:100%;cursor:crosshair;width:100%;fill:var(--text)}.bench .trace{max-width:100%;min-width:0}.bench .traces,.bench .curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}.bench .trace b{margin:5px}.bench label{display:block}
+.lab input[type=range]{accent-color:var(--accent)}.navend{display:flex;align-items:center;justify-content:space-between;margin:38px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px}#find{max-width:100%}.end a{word-break:break-word}.hub{display:grid;gap:0}.hub a{display:flex;gap:18px;color:var(--text);text-decoration:none;padding:15px 6px;border-bottom:1px solid var(--line)}.hub a b{color:var(--accent);font-variant-numeric:tabular-nums}.hub a:hover{background:var(--tint)}.hub a span{display:block}.hub small{display:block}
+@media(max-width:600px){.lab .fields,aside .fields{grid-template-columns:1fr 1fr}.lab .answer td{padding:6px 4px}.bench,.program,aside{padding:12px}.fields input{font-size:16px}.schema figcaption:after{content:''}header{gap:9px}header span{font-size:12px}#home{font-size:13px}h3{font-size:19px}figure.recover{border:0;padding:0}.program pre{font-size:13px}table{font-size:14px}}
+@media print{.more:not([open]){display:none}details:not(.more){break-inside:avoid}}
+.boundary{font-size:14px;color:var(--quiet);padding:12px 0;border-top:1px dashed var(--line);margin:36px 0 20px}.pagebody>hr{display:none}.pagebody section>h3,.pagebody section>h4{font-size:18px;line-height:1.6}section figure:not(.schema) svg{font-family:inherit}.pagebody .source{font-size:14px;color:var(--quiet)}.pagebody section svg{max-width:100%}aside .graph{overflow:auto}.graph select{max-width:100%}.graph i{height:7px;background:var(--a);border-radius:6px;display:block}.graph div{font-size:14px;margin:9px 0}.graph svg{width:100%;fill:var(--ink);min-width:305px}.trace>div{display:flex;justify-content:space-between;align-items:baseline}.trace b{color:var(--red);font-family:monospace}.trace circle{fill:var(--a)}.trace circle.pin{fill:var(--red);stroke:var(--bg);stroke-width:2}.trace text{font:16px monospace;fill:var(--mut)}.bench .tip{font-size:14px}.bench select{max-width:100%}.sheet{overflow:auto}.l9curve label{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.l9curve input{width:45%}.l9curve svg{min-width:0;max-width:550px;margin:10px auto;text-anchor:start}.l9curve #pred{text-anchor:middle;fill:var(--red)}#find{position:sticky;top:0}.schema .picture svg{margin:auto}.recover svg{height:auto}.hub a small{font-weight:400}.hub a span{line-height:1.6}.hub a b{font-size:15px;min-width:24px}.hub a strong{font-size:18px}.hub a em{display:block;font-style:normal;font-size:15px;color:var(--quiet);margin:5px 0 0}article a{overflow-wrap:anywhere}nav a[hidden],.hub a[hidden]{display:none!important}.homesearch{padding:12px 15px;border:1px solid var(--line);border-radius:10px;width:100%;font-size:16px;color:var(--text);background:var(--soft)}.bench .trace svg{height:auto}#results{font-size:14px;color:var(--quiet)}#results a{display:block;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}#results a small{display:block}figure.recover svg text{font-size:revert-layer}
+@media(max-width:700px){.schema .picture svg{min-width:0;width:100%;max-width:385px}.schema .legend{margin-bottom:10px}.pagebody .more{font-size:16px}body #start{font-size:24px}.lab .fields label:only-child{grid-column:1/-1}.hub a strong{font-size:16px}.pagebody>.navend{gap:10px}}
+.lab .answer svg text[text-anchor="end"],.trace text[x="540.0"]{text-anchor:end}.trace text[y="132"]{text-anchor:middle}.bench .rail{display:flex;gap:9px;align-items:end}.rail label{flex:1;min-width:0}.rail select{margin-top:5px}.rail button{height:36px}.trace{margin:14px 0}.trace text{font-size:15px}.trace>div{font-size:15px}.sheet table{margin-bottom:12px}.sheet th,.sheet td{min-width:85px}.lab output div{display:flex;justify-content:space-between}.lab output{font-variant-numeric:tabular-nums}.lab .answer svg text[text-anchor="middle"]{text-anchor:middle}.pagebody section figure:not(.schema,.l9curve) svg text[text-anchor="start"]{text-anchor:start}
+header button,header #home{white-space:nowrap;flex:none}header span{min-width:0}header #home{letter-spacing:0}.paper{font-size:14px}.paper+.paper{margin-top:-8px}#driving{font-size:24px}#avquant .answer svg{margin:5px auto 12px}.program pre,.snippet pre{clear:both;padding-top:8px}.pagebody .lab .answer{overflow-x:auto}nav{scroll-padding-top:54px}html.dark .recover svg text{fill:currentColor}.lab .graph .bars div{display:flex;flex-wrap:nowrap}.lab .graph .bars span{min-width:56px}.lab .graph .bars small{min-width:70px}
+@media(max-width:480px){header{padding:0 10px;gap:8px}header button{padding:4px 7px}header span{font-size:11px}header #home{font-size:12px}#driving{font-size:21px}.lab .graph .bars div{gap:5px}.pagebody .lab .answer svg{min-width:300px}}
+.lead{font-size:19px;font-weight:580;color:var(--accent);line-height:1.65;margin-bottom:24px}h1{margin-bottom:14px}h2{font-size:23px}h2,h3{text-wrap:pretty}nav .group{font-weight:530;margin-top:8px}nav .minor{font-size:13px}.refs a{display:block;border-bottom:1px solid var(--line);padding:9px 0;text-decoration:none;font-size:15px}.answer dl{border-block:1px solid var(--line);margin:12px 0}.answer dl div{display:flex;justify-content:space-between;gap:18px;padding:7px 0}.answer dd{margin:0;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}.lab .answer .wrap svg{width:100%;min-width:460px;max-height:none}.math math{font-family:"STIX Two Math","Cambria Math",math}.wrap table tr:first-child{font-weight:600}figure svg{margin:0 auto}.snippet pre{font-size:14px}header span{font-size:13px}html.dark .lead{color:var(--accent)}.snippet,.lab{break-inside:avoid}details pre{background:var(--soft);padding:12px;border-radius:9px}.pagebody .answer .wrap td{white-space:nowrap}nav #find{position:sticky;top:0}
+@media(max-width:600px){h1{font-size:24px}h2{font-size:21px}.lead{font-size:17px}.lab .answer .wrap svg{min-width:425px}.lab .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.snippet pre{font-size:13px}.lab .answer .wrap:has(svg):after{content:"可横向滑动";font-size:12px;color:var(--quiet)}}
+.replay{border:1px solid var(--line);padding:18px;border-radius:12px;margin:22px 0}.steps{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}.steps button{white-space:nowrap}.steps button:disabled{opacity:.4;cursor:default}.replay input{width:100%;accent-color:var(--accent)}.record{padding:10px;margin-top:8px;background:var(--soft);border-radius:8px}.record code{font-size:14px;white-space:pre-wrap;display:block;padding:7px 9px;overflow-wrap:anywhere;word-break:break-word}.record code[hidden]{display:none}.record .current{background:var(--tint);font-weight:600;color:var(--accent);border-left:3px solid var(--accent)}.replay small{display:block;margin-bottom:12px}.replay input[type=range]{margin:16px 0 4px}.pagebody details .snippet pre{padding-top:8px}.answer .wrap:has(svg){margin:8px 0}.pagebody>h3{scroll-margin-top:6px}
+</style></head><body><div id="read"></div><header><button id="menu">目录</button><a id="home" href="index.html">CS149　/　04 / 18</a><span>Parallelizing a Grid Solver</span><a href="#experiment">实验</a><button id="tone">深浅色</button></header><main><nav aria-label="章节目录"><input id="find" placeholder="查找章节" type="search" aria-label="查找章节"><a class="group" href="#part1">先把网格缩到只剩两个相邻的内部点</a><a class="group" href="#part2">分解、分配和协调分别做了什么？</a><a class="group" href="#part3">为什么有了锁还需要 barrier？</a><a class="group" href="#part4">加速比的上限来自哪里？</a><a class="group" href="#experiment">用相同初值重放三种更新顺序</a><a class="group" href="#part6">怎样从四道屏障逐步想出更少的同步？</a><a class="minor" href="#part7">怎样对比不同时刻的“更快”？</a><a class="group" href="#replay">让程序自己检查染色有没有遗漏依赖</a><a class="group" href="#questions">留两个问题</a><a class="group" href="#sources">回到官方讲义</a></nav><article class="pagebody"><h1 id="start">Lecture 4　Parallelizing a Grid Solver</h1><p class="lead">怎样判断循环里的两次迭代能不能同时执行？</p><p>把一张热金属板划成网格，边界温度固定。每一轮，把内部格子的温度改成自己和上下左右五个值的平均数。重复到整张板的平均变化足够小。</p><p>假设你用两层 for 循环，从左上到右下，直接把新温度写回原数组。这时去掉外层循环，换成 parallel_for，会发生什么？</p><h2 id="part1">先把网格缩到只剩两个相邻的内部点</h2><p>设 A=10，B=0，其他邻居全为零。按 A、B 的顺序，A 变成 2，B 读到了新的 A，于是变成 0.4。若两者都读旧数组，结果是 (2,2)。反过来顺序更新则是 (2.4,2)。</p><p>原循环隐含了一张依赖图。B 对 A 有读后写入新值的需求，A 还要在 B 覆盖之前读旧的 B。两个线程直接并发读写普通变量还会造成 data race。加一把锁可以排除同时访问，却不自动保证哪位先拿到锁。</p><figure><div class="wrap"><svg role="img" aria-label="三种合法算法有不同的更新语义，不能混用单轮参考值。" viewBox="0 0 600 171"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">原地逐行</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">左、上已经更新</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">按依赖推进波前</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="91.33333333333333" y="90" style="font-size:16.0px">双缓冲 Jacobi</text><rect x="208.66666666666666" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="300.0" y="90" style="font-size:16.0px">全体只读 old</text><path d="M184.66666666666666 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="508.66666666666663" y="90" style="font-size:16.0px">写出 new 再交换</text><path d="M393.3333333333333 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="121" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="91.33333333333333" y="149" style="font-size:16.0px">红黑两色</text><rect x="208.66666666666666" y="121" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="300.0" y="149" style="font-size:16.0px">红点并发更新</text><path d="M184.66666666666666 144h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="121" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="508.66666666666663" y="149" style="font-size:16.0px">屏障后更新黑点</text><path d="M393.3333333333333 144h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>三种合法算法有不同的更新语义，不能混用单轮参考值。</figcaption></figure><p>若要保留逐行版依赖，可以沿反对角线推进。坐标之和相同的格子没有上下左右邻接关系。若允许改变迭代算法，把格点按 (i+j) mod 2 染色，同色的四邻居一定都是异色。先更新所有红格，再更新所有黑格。</p><p>注意我们改变了什么。红黑迭代与逐行迭代可以有相同的不动点，但中间状态和达到容差需要的轮数可能不同。只比较一轮花的时间不够。</p><h2 id="part2">分解、分配和协调分别做了什么？</h2><p>Decomposition 确定可以独立处理的集合。Assignment 决定哪几个格子属于同一个执行者。Orchestration 要安排数据访问、通信和同步。最后 mapping 才是把逻辑执行者放到具体硬件上。</p><p>ISPC 的 foreach 可以把“遍历同色点”交给实现。用共享地址空间中的线程自己写时，可以每人分一段行。线程在自己的行里仍需按奇偶跳过另一种颜色，跨行边界的读是共享访问。</p><h2 id="part3">为什么有了锁还需要 barrier？</h2><p>每人把温度绝对变化积到局部 myDiff，最后合并。用锁保护全局 diff += myDiff，可以防止两个加法彼此覆盖。但第一个完成更新的线程此时检查收敛，它读到的也许只有自己的贡献。</p><figure><div class="wrap"><svg role="img" aria-label="阶段内允许任意快慢，阶段边界约束跨线程依赖。" viewBox="0 0 600 112"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">各自算红点</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">屏障</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">各自算黑点</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="91.33333333333333" y="90" style="font-size:16.0px">写各自的变化量</text><rect x="208.66666666666666" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="300.0" y="90" style="font-size:16.0px">屏障后归约并作决定</text><path d="M184.66666666666666 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="508.66666666666663" y="90" style="font-size:16.0px">发布决定再进入下一轮</text><path d="M393.3333333333333 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>阶段内允许任意快慢，阶段边界约束跨线程依赖。</figcaption></figure><p>还要小心清零。某人已经开始新一轮，另一个线程还在读取上一轮的总量。讲义用轮换的 diff 槽把上一轮读、本轮写和下一轮初始化分开。要证明复用安全，必须说明旧读者都越过了哪道屏障。重复写零也应指定唯一写者或使用合法原子访问。</p><h2 id="part4">加速比的上限来自哪里？</h2><p>将原耗时归一化成 1，其中 s 无法并行。剩下 1−s 即使完美均分，也需要 (1−s)/P。再加以原时间为单位的额外开销 h。</p><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>S</mi><mo stretchy="false">&#x00028;</mo><mi>P</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>s</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>P</mi><mo>&#x0002B;</mo><mi>h</mi></mrow></mfrac></mrow></math></div><div class="lab" id="sim4"><button>复原</button><strong>Amdahl 上限</strong><div class="fields"><label>串行比例 %<output></output><input value="5" type="range" min="0" max="100" step="1"></label><label>处理器数<output></output><input value="16" type="range" min="1" max="128" step="1"></label><label>额外开销 %<output></output><input value="0" type="range" min="0" max="30" step="1"></label></div><div class="answer" aria-live="polite"></div><small>额外开销按串行参考时间计。曲线横轴为 1–128 个处理器，纵轴是加速比。</small></div><p>当 s=5%，即使 h=0、核数无限，极限仍是 20 倍。这是固定问题、固定算法下的 Amdahl 分析。换算法改变了 s，自然要重算。</p><h2 id="experiment">用相同初值重放三种更新顺序</h2><p class="note">动手实验　·　C++17　·　独立程序</p><div class="snippet"><small>L04.cpp</small><pre>#include &lt;iostream&gt;
+#include &lt;cassert&gt;
+#include &lt;array&gt;
+#include &lt;cmath&gt;
+int main() {
+    using Grid=std::array&lt;std::array&lt;double,5&gt;,5&gt;;
+    Grid seed{};
+    for (int j=1;j&lt;4;j++) seed[0][j]=100;
+    auto at=[](const Grid&amp; a,int i,int j) {
+        return .2*(a[i][j]+a[i-1][j]+a[i+1][j]
+                  +a[i][j-1]+a[i][j+1]);
+    };
+    for (int method=0;method&lt;3;method++) {
+        Grid a=seed;
+        int step=0;
+        double diff;
+        do {
+            Grid old=a;
+            diff=0;
+            int phases=method==2 ? 2:1;
+            for (int c=0;c&lt;phases;c++)
+                for (int i=1;i&lt;4;i++)
+                    for (int j=1;j&lt;4;j++) {
+                        if ((i+j)%phases!=c) continue;
+                        a[i][j]=at(method==0 ? old:a,i,j);
+                        diff+=std::abs(a[i][j]-old[i][j]);
+                    }
+            if (++step==1) std::cout&lt;&lt;&quot;first = &quot;&lt;&lt;a[2][2];
+        } while (diff/9&gt;1e-9 &amp;&amp; step&lt;10000);
+        assert(std::abs(a[2][2]-25)&lt;1e-6);
+        std::cout&lt;&lt;&quot;, rounds = &quot;&lt;&lt;step&lt;&lt;&quot;, center = &quot;&lt;&lt;a[2][2]&lt;&lt;&quot;\n&quot;;
+    }
+}</pre></div><details><summary>编译命令与本次运行结果</summary><pre>c++ -O2 -std=c++17 -pthread L04.cpp -o run
+./run
+
+first = 0, rounds = 86, center = 25
+first = 5.6, rounds = 56, center = 25
+first = 0, rounds = 56, center = 25
+</pre></details><p>写一份双缓冲版本和一份红黑版本。固定边界与初值，比较残差、收敛轮数、每轮时间与总耗时。再把四邻域换成八邻域，重新画依赖图，先别直接沿用旧的染色。</p><p class="boundary">教学扩展　·　换一个条件再做一次实验</p><h2 id="part6">怎样从四道屏障逐步想出更少的同步？</h2><p>先给每个线程一格 partial[t]。它只写自己的格子，因此保存局部变化量不需要互斥。等所有写完成以后，线程 0 汇总并写 stop。大家看见 stop 后再决定是否继续。另一边，红色与黑色两阶段之间也要同步。</p><figure><div class="wrap"><svg role="img" aria-label="先保证正确，再看哪些等待能用改变所有权消除。" viewBox="0 0 600 112"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">红阶段</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">等待红格完成</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">黑阶段</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">写 partial</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="65.25" y="90" style="font-size:13.7px">等待所有 partial</text><rect x="156.5" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="221.75" y="90" style="font-size:16.0px">单人计算 stop</text><path d="M132.5 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="378.25" y="90" style="font-size:16.0px">发布决定</text><path d="M289.0 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="534.75" y="90" style="font-size:16.0px">下一轮或退出</text><path d="M445.5 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>先保证正确，再看哪些等待能用改变所有权消除。</figcaption></figure><p>一个诱人的改动是，省掉发布 stop 的屏障，大家分别读取数组并求和。这个改动把一次串行归约换成 P 份重复计算。还有一个隐藏的时间问题。快线程完成求和后，会不会在慢线程读取之前就覆盖自己的 partial？</p><p>如果下一轮写 partial 之前，所有人必须经过下一道红黑屏障，而且这道屏障只在全体读完旧 partial 后才能通过，那么这道已有的屏障也可以保护复用。若移走了它，证明必须重新开始。</p><h3 id="part7">怎样对比不同时刻的“更快”？</h3><p>上一段 3×3 内部网格的程序有一个很好的校验点。固定上边为 100，其他三边为零，中心极限应为 25。将四个旋转后的问题相加，四条边都为 100，内部常数解也是 100。中心在四次旋转下相同，于是每份贡献为四分之一。</p><div class="lab" id="sim22"><button>复原</button><strong>每轮更快和更早收敛</strong><div class="fields"><label>双缓冲每轮 μs<output></output><input value="6" type="range" min="1" max="20" step="1"></label><label>红黑每轮 μs<output></output><input value="10" type="range" min="1" max="20" step="1"></label></div><div class="answer" aria-live="polite"></div><small>固定为本例的 86 轮和 56 轮。</small></div><p>实跑中逐行法和红黑法在这份输入上都用了 56 轮，双缓冲用了 86 轮。这个结果只对应给出的初值、停止条件和更新方式。将每轮耗时带进计算器，看看需要多大的单轮收益，才能抵消额外轮数。</p><h2 id="replay">让程序自己检查染色有没有遗漏依赖</h2><p>每条依赖只检查一次，所以程序只向右、向下和朝下方两个对角线看。4×4 网格有 3×3 个小方格，每个贡献两条对角边。先在纸上猜第二行的冲突数量。</p><div class="replay"><small>Python 3　·　逐行回放本次实跑输出</small><div class="steps"><button>← 上一步</button><output aria-live="polite"></output><button>下一步 →</button></div><input aria-label="输出行数" type="range" min="1" max="3" value="1"><div class="record"><code>diagonal False colors 2 conflicts 0 []</code><code>diagonal True colors 2 conflicts 18 [((0, 0), (1, 1))]</code><code>diagonal True colors 4 conflicts 0 []</code></div></div><details><summary>展开完整 Python 程序</summary><div class="snippet"><small>L04.py · python3 L04.py</small><pre>from itertools import product
+
+def conflicts(diagonal, colors):
+    def color(i,j):
+        return (i+j)%2 if colors == 2 else 2*(i%2)+j%2
+    edges = []
+    for i,j in product(range(4), repeat=2):
+        moves = [(0,1),(1,0)]
+        if diagonal:
+            moves += [(1,1),(1,-1)]
+        for di,dj in moves:
+            x,y = i+di,j+dj
+            if 0 &lt;= x &lt; 4 and 0 &lt;= y &lt; 4:
+                if color(i,j) == color(x,y):
+                    edges.append(((i,j),(x,y)))
+    return edges
+
+for d,c in [(False,2),(True,2),(True,4)]:
+    bad = conflicts(d,c)
+    print(&quot;diagonal&quot;, d, &quot;colors&quot;, c, &quot;conflicts&quot;, len(bad), bad[:1])
+assert len(conflicts(True,2)) == 18
+assert not conflicts(True,4)</pre></div></details><p><strong>为什么同样是四种颜色，按一维编号对 4 取余仍可能出错？</strong></p><details><summary>展开一种分析思路</summary><p>宽度恰好是 4 时，竖直相邻的编号相差 4，余数相同。需要同时区分行与列的奇偶。对每种邻接偏移都检查同色冲突，比只数颜色更可靠。</p></details><h2 id="questions">留两个问题</h2><p><strong>八邻域下如何重新安排无冲突的原地更新？</strong></p><details><summary>展开一种分析思路</summary><p>斜对角现在也相邻。按行列各自的奇偶组成四种颜色，同色点之间至少有一个坐标相差两格以上。每个颜色阶段完成后再进入下一阶段，另行验证收敛性质。</p></details><p><strong>删掉一次 barrier 后，小网格每次都算对。还缺少什么证据？</strong></p><details><summary>展开一种分析思路</summary><p>列出每个共享量最后一次旧读和第一次新写，逐对证明先后关系。可以人为延迟某一线程去寻找反例。测试没遇到坏交错，不能证明这种交错不存在。</p></details><h2 id="sources">回到官方讲义</h2><p class="note">按 Stanford CS149 Fall 2025 公开讲义编写。页码对应 PDF，本文的例题、程序、推导和交互模型为独立教学设计。模拟用时不代表实际芯片性能。</p><div class="refs"><a href="https://gfxcourses.stanford.edu/cs149/fall25content/media/thoughtprocess/04_progbasics.pdf#page=4">第 4–25 页　ISPC 与 task ↗</a><a href="https://gfxcourses.stanford.edu/cs149/fall25content/media/thoughtprocess/04_progbasics.pdf#page=28">第 28–45 页　分解、分配和协调 ↗</a><a href="https://gfxcourses.stanford.edu/cs149/fall25content/media/thoughtprocess/04_progbasics.pdf#page=46">第 46–56 页　网格依赖 ↗</a><a href="https://gfxcourses.stanford.edu/cs149/fall25content/media/thoughtprocess/04_progbasics.pdf#page=57">第 57–74 页　锁与屏障 ↗</a></div><p class="end"><a href="https://gfxcourses.stanford.edu/cs149/fall25">课程主页 ↗</a>　<a href="https://gfxcourses.stanford.edu/cs149/fall25content/media/thoughtprocess/04_progbasics.pdf">讲义全文 ↗</a>　<a href="https://github.com/stanford-cs149/asst2">PA2 任务图调度器 ↗</a></p><div class="navend"><a href="Lecture-03.html">← 第 3 讲</a><a href="index.html">全书目录</a><a href="Lecture-05.html">第 5 讲 →</a></div></article></main><script>const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement
+q('#tone').onclick=()=>root.classList.toggle('dark');root.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+q('#menu').onclick=()=>q('nav').classList.toggle('show')
+q('nav').onclick=e=>{if(e.target.closest('a'))q('nav').classList.remove('show')}
+q('#find').oninput=e=>{let s=e.target.value.toLowerCase().trim();for(let a of all('nav a'))a.hidden=!a.textContent.toLowerCase().includes(s)}
+let links=all('nav a'),heads=links.map(a=>q(a.hash)),last
+function track(){let j=0;for(let i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top>105)break;j=i}
+if(last!==j){links[last]?.classList.remove('active');last=j;let a=links[j];a.classList.add('active');let r=a.getBoundingClientRect();if(innerWidth>1000&&(r.bottom>innerHeight-20||r.top<70))q('nav').scrollTop+=r.top-innerHeight*.45}
+q('#read').style.width=100*scrollY/Math.max(1,root.scrollHeight-innerHeight)+'%'}
+onscroll=track;track()
+
+all('.snippet pre').forEach(p=>{let btn=document.createElement('button');btn.textContent='复制';p.parentNode.insertBefore(btn,p);btn.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);btn.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='已选中'}setTimeout(()=>btn.textContent='复制',1500)}})
+
+const pref='cs149-reader-theme'
+function setTheme(dark){root.classList.toggle('dark',dark);q('#tone').textContent=dark?'浅色':'深色'}
+let opt;try{opt=localStorage.getItem(pref)}catch{}
+setTheme(opt?opt==='1':matchMedia('(prefers-color-scheme:dark)').matches)
+q('#tone').onclick=()=>{let b=!root.classList.contains('dark');setTheme(b);try{localStorage.setItem(pref,b?'1':'0')}catch{}}
+function focusPart(id){
+ const el=document.getElementById(id);if(!el)return
+ for(let a=el;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true
+ el.scrollIntoView();track()
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(!a)return
+ let link=a.getAttribute('href')||''
+ if(link.startsWith('#')){
+   e.preventDefault()
+   if(window===parent)history.replaceState(null,'',link)
+   else if(parent.mark)parent.mark(link.slice(1))
+   focusPart(link.slice(1))
+ }
+ if(/^(index|Lecture-\d+)\.html/.test(link)&&window!==parent&&parent.turn){e.preventDefault();parent.turn(link)}
+})
+if(location.hash&&window===parent)focusPart(location.hash.slice(1))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')q('nav').classList.remove('show')})
+for(let a of all('a[href^=http]')){a.target='_blank';a.rel='noopener noreferrer'}
+</script><script>(()=>{const loss=(n,d)=>1.69+406.4/n**.34+410.7/d**.28
+const fmt=x=>!Number.isFinite(x)?'超出范围':x&& (Math.abs(x)<.0001||Math.abs(x)>1e9)?x.toExponential(3):(+x.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:8})
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const met=xs=>tb(['观察量','当前值'],xs.map(([k,v])=>[k,typeof v==='number'?fmt(v):v]))
+function sim(id,fn){
+ let el=document.getElementById(id),out=el.querySelector('.answer'),c=[...el.querySelectorAll('input,textarea')],init=c.map(i=>i.value)
+ function calc(){let v=c.map(i=>{if(i.type==='range')i.previousElementSibling.textContent=i.value;return i.tagName==='TEXTAREA'?i.value:+i.value})
+ out.innerHTML=c.some(i=>!i.validity.valid||!i.value.trim())?'请填入有效数值或文本。':fn(...v)}
+ el.oninput=calc;el.querySelector('button').onclick=()=>{c.forEach((i,j)=>i.value=init[j]);calc()};calc()
+}
+function demo(k,a,b,c,d){
+const seq=n=>Array.from({length:n},(_,i)=>i)
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const f=x=>typeof x==='number'?String(+x.toFixed(5)):x
+const sum=arr=>arr.reduce((x,y)=>x+y,0)
+const val=(...r)=>'<dl>'+r.map(([t,v])=>'<div><dt>'+t+'</dt><dd>'+f(v)+'</dd></div>').join('')+'</dl>'
+const svg=(h,body)=>'<div class="wrap"><svg role="img" aria-label="参数变化结果" viewBox="0 0 600 '+h+'">'+body+'</svg></div>'
+const txt=(x,y,s,anchor='middle',color='var(--text)')=>'<text x="'+x+'" y="'+y+'" style="fill:'+color+';text-anchor:'+anchor+';font-size:14px">'+s+'</text>'
+const box=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+c+'"/>'
+const bg='var(--soft)',on='#157468',alt='#536eb1',warm='#af532f'
+function bars(rows,total,mark=-1){
+ let z='',sc=446/total
+ rows.forEach(([s,blocks],i)=>{let y=10+35*i;z+=txt(3,y+17,s,'start')+box(102,y,446,24,bg)
+ blocks.forEach(([start,width,t,col],j)=>{if(width<=0)return;z+=box(102+start*sc,y,Math.max(.4,sc*width-1),24,col||[on,alt][j%2]);if(width*sc>String(t).length*8+5)z+=txt(102+sc*(start+width/2),y+17,t,'middle','#fff')})})
+ let h=rows.length*35+19;if(mark>=0&&mark<=total)z+=box(102+sc*mark,4,2,h-22,warm)
+ return svg(h+5,z+txt(102,h,'0')+txt(548,h,f(total),'end'))
+}
+function curve(fn,lo,hi,at){
+ let ys=seq(hi-lo+1).map(i=>fn(i+lo)),high=Math.max(1,...ys)*1.08
+ let X=i=>69+488*(i-lo)/(hi-lo),Y=y=>178-153*y/high
+ let s=box(69,18,489,160,bg)+'<path fill="none" stroke="var(--accent)" stroke-width="3" d="'+ys.map((v,i)=>(i?'L':'M')+X(i+lo)+' '+Y(v)).join(' ')+'"/>'
+ s+=txt(62,30,f(high),'end')+txt(61,179,0,'end')+txt(69,199,lo)+txt(557,199,hi)
+ s+='<circle cx="'+X(at)+'" cy="'+Y(fn(at))+'" r="5" fill="'+warm+'"/>'+txt(X(at),Y(fn(at))-10,f(fn(at)))
+ return svg(210,s)
+}
+switch(+k){
+case 1:{let W=6+a,T=a+b;return bars([2,2,2,a].map((v,i)=>['ABCD'[i],[[0,v,v],[a,b,'合并',warm]]]),T)+val(['并行用时 · 分钟',T],['加速比',W/T],['四人效率 %',25*W/T],['完美均分后 · 分钟',W/4+b])}
+case 2:{let x=[1,2,3,a],m=Math.max(...x);return bars(x.map((v,i)=>['lane '+i,seq(v).map(j=>[j,1,j+1])]),Math.max(m,b),b-.5)+val(['当前 mask',x.map(v=>+(v>=b)).join('')],['有效迭代数',sum(x)],['整体利用率 %',25*sum(x)/m])}
+case 3:case 11:{let is=k==3,N=is?c:5,slots=is?N:a,L=is?a:b,C=is?b:c,z=seq(slots).map(()=>0),s=0,t=0,r=[],u=[],serial=0
+for(let i=0;i<N;i++){let j=i%slots,l=L*(!is&&i==2?d:1),p=Math.max(s,z[j]);s=p+l;let w=Math.max(s,t);t=w+C;z[j]=t;serial+=l+C;r.push([p,l,i+1]);u.push([w,C,i+1])}
+return bars([[is?'洗衣':'搬运',r],[is?'烘干':'计算',u]],t)+val(['串行',serial],['流水完成时间',t],['加速比',serial/t])+tb(['编号',is?'开始洗衣':'加载开始',is?'开始烘干':'计算开始','完成'],r.map((v,i)=>[i+1,v[0],u[i][0],u[i][0]+C]))}
+case 4:{let fn=n=>1/(a/100+(1-a/100)/n+c/100);return curve(fn,1,128,b)+val(['加速比',fn(b)],['效率 %',100*fn(b)/b],['固定开销下极限',a+c?100/(a+c):'无有限上界'])}
+case 5:{let x=[8,8,1,1,1,1,1,1],z=seq(c).map(()=>0),r=seq(c).map(()=>[])
+for(let i=0;i<8;i+=a){let j=z.indexOf(Math.min(...z)),w=sum(x.slice(i,i+a));r[j].push([z[j],w+b,i+'–'+(Math.min(8,i+a)-1)]);z[j]+=w+b}
+return bars(r.map((v,i)=>['worker '+i,v]),Math.max(...z))+val(['完成时间',Math.max(...z)],['各自用时',z.join(' / ')],['领取次数',Math.ceil(8/a)],['有效工作比例 %',2200/(c*Math.max(...z))])}
+case 6:{let fn=x=>Math.min(c,x*b/1000);return curve(fn,1,128,a)+val(['上界 TFLOP/s',fn(a)],['转折点 FLOP/B',1000*c/b],['主限制',a*b<1000*c?'带宽':a*b>1000*c?'计算':'交点'])}
+case 7:{let x=a*(1+2*b),y=a+2*b;return bars([['朴素加载',[[0,x,x]]],['合作加载',[[0,y,y]]]],x)+val(['逻辑加载次数',x+' → '+y],['块内复用倍数',x/y],['共享空间 Bytes',c*y])}
+case 8:{let x=seq(6).map(i=>(a>>i)&1),p=x.map((_,i)=>sum(x.slice(0,i)));return tb(['编号',...seq(6)],[['flag',...x],['exclusive',...p],['写到',...x.map((v,i)=>v?p[i]:'—')]])+val(['压缩结果','['+seq(6).filter(i=>x[i]).join(', ')+']'],['输出长度',sum(x)])}
+case 9:{let fn=x=>2*x*x*b/(c*(2*x*b+x*x));return curve(fn,8,256,a)+val(['算术强度 FLOP/B',fn(a)],['累加器总量 KiB',a*a/256],['块的逻辑传输 KiB',c*(2*a*b+a*a)/1024])}
+case 10:{let z='',w=260/a,n=0;for(let i=0;i<a;i++)for(let j=0;j<a;j++){let m=c-i-j,hit=m>=0&&m<b,x=170+w*j,y=6+w*i;n+=+hit;z+=box(x,y,w-3,w-3,hit?on:bg)+txt(x+w/2,y+w/2+4,hit?m:'·','middle',hit?'white':'var(--quiet)')}
+return svg(270,z)+val(['本拍活跃单元',n+' / '+a*a],['总拍数',b+2*a-2],['总利用率 %',100*b/(b+2*a-2)])}
+case 12:{let x=2*(a-1)*d/1000,y=2*(a-1)/a*b*1048576/(c*1e6);return bars([['总耗时 ms',[[0,x,'启动',alt],[x,y,'传输']]]],x+y)+val(['每卡发送 MiB',2*b*(a-1)/a],['启动 ms',x],['数据 ms',y],['合计 ms',x+y])}
+case 13:return val(['水平行数',a+2*c],['额外行数',2*(c-1)],['整幅临时表 KiB',(a+2)*b/256],['一条带 KiB',(Math.ceil(a/c)+2)*b/256],['三行环形缓冲 KiB',3*b/256])
+case 14:{let x=[['开始','I','I','—'],['核 0 读',b?'E':'S','I','BusRd'],['核 1 读','S','S','BusRd'],['核 0 写 7','M','I','失效'],['核 0 写 9','M','I','本地'],['核 1 读 9','S','S','供数'],['核 1 写 4','I','M','失效']]
+return tb(['操作','核 0','核 1','动作'],x.slice(0,a+1))+val(['当前状态',x[a][1]+' / '+x[a][2]],['若第一步后核 0 直接写',b?'E→M 静默升级':'S→M 请求独占'])}
+case 15:{let o=['AABB','ABAB','ABBA','BAAB','BABA','BBAA'][a-1],x=0,y=0,u='—',v='—',r=[]
+for(let t of o){let label;if(t=='A'){if(!x){x=1;label='A 写 x'}else{u=y;label='A 读 y'}}else if(!y){y=1;label='B 写 y'}else{v=x;label='B 读 x'}r.push([label,x,y,u,v])}
+return tb(['执行次序','x','y','A 读','B 读'],r)+val(['结果对','('+u+', '+v+')'])}
+case 16:{let r=[['保存快照','A → B → C',0],['弹出 A','B → C',1],['弹出 B','C',2],['压回 A','A → C',3],[b?'CAS 失败':'CAS 成功',b?'A → C':'B → C',b?3:4]]
+return tb(['事件','栈内容','修改次数'],r.slice(0,a+1))+val(['旧快照','top=A，next=B，版本 0'],['第 4 步的后果',a<4?'继续移动滑块':b?'重新读取当前后继':'已弹出的 B 被错误接回'])}
+case 17:{let u=x=>Math.floor((x-1)/c),test=f=>f(a)==f(3)||[1,2,3].map(f).includes(f(b)),s= test(x=>x),t=test(u);return tb(['对象号',1,2,3,4],[['记录号',...[1,2,3,4].map(u)]])+val(['地址级冲突',s?'有':'无'],['跟踪级冲突',t?'有':'无'],['解释',s?'真实依赖':t?'记录粒度引入假冲突':'可并发候选'])}
+case 18:{let p=a/100,n=r=>sum(seq(r).map(j=>p**j)),fn=r=>n(r)*c+d*p**r;return curve(fn,0,10,b)+val(['期望尝试次数',n(b)],['回退概率 %',100*p**b],['期望成本',fn(b)])}
+}}
+
+
+sim('sim4',(a,b,c,d,e)=>demo('4',a,b,c,d));
+sim('sim22',(a,b,c,d,e)=>met([['双缓冲总 μs',86*a],['红黑总 μs',56*b],['双缓冲追平时每轮 μs',56*b/86]]));
+for(let zone of all('.replay')){
+ let range=zone.querySelector('input'),[prev,next]=zone.querySelectorAll('button'),lines=[...zone.querySelectorAll('.record code')],out=zone.querySelector('output')
+ function show(i){i=Math.min(lines.length,Math.max(i,1));range.value=i;prev.disabled=i===1;next.disabled=i===lines.length;out.textContent=i+' / '+lines.length;lines.forEach((el,k)=>{el.hidden=k>=i;el.classList.toggle('current',k==i-1)})}
+ range.oninput=()=>show(+range.value);prev.onclick=()=>show(+range.value-1);next.onclick=()=>show(+range.value+1);show(1)
+}
+
+})()</script></body></html>
