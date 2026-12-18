@@ -1,0 +1,828 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 3 · Architectures &amp; Hyperparameters　·　CS336</title><style>:root{--bg:#fff;--text:#202122;--quiet:#62666b;--soft:#f6f7f7;--line:#e3e6e6;--accent:#096c62;--tint:#e7f5ef;color-scheme:light}
+:root.dark{--bg:#1d1e20;--text:#ececed;--quiet:#b3b7bc;--soft:#27292b;--line:#404447;--accent:#80dbbb;--tint:#263e39;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:72px}body{font:17px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--bg);margin:0;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:4px}#read{height:2px;position:fixed;top:0;left:0;z-index:5;background:var(--accent)}
+header{height:53px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;display:flex;align-items:center;gap:22px;font-size:14px;letter-spacing:.025em;padding:0 4vw}header span{color:var(--quiet);margin-right:auto}header a{text-decoration:none}
+main{display:grid;grid-template-columns:245px minmax(0,744px);gap:6%;max-width:1180px;padding:0 28px;margin:auto}nav{height:calc(100vh - 53px);position:sticky;top:53px;overflow:auto;scrollbar-width:thin;padding:25px 12px 48px 0;background:var(--bg);z-index:2}nav a{display:block;color:var(--quiet);text-decoration:none;font-size:13px;margin:3px 0;padding:4px 8px 4px 19px;line-height:1.55;border-radius:5px}nav .group{font-size:14px;font-weight:650;color:var(--text);padding-left:8px;margin-top:15px}nav a:hover,nav .active{background:var(--tint);color:var(--accent)}[hidden]{display:none!important}
+#find{width:100%;font:inherit;font-size:14px;padding:8px 10px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px}#menu{display:none}
+article{padding:40px 0 105px;min-width:0}h1,h2,h3,h4{line-height:1.44;text-wrap:pretty;letter-spacing:-.016em}h1{font-size:clamp(26px,3vw,33px);margin:0 0 25px}h2{font-size:25px;margin:50px 0 20px;padding-top:30px;border-top:1px solid var(--line)}h3{font-size:21px;margin:37px 0 17px}h4{font-size:17px;margin:24px 0 10px}p{margin:14px 0}blockquote{margin:22px 0;border-left:4px solid var(--line);padding:0 0 0 19px}ul{padding-left:1.6em}li{margin:5px 0}
+.wrap,.math,pre{overflow-x:auto;max-width:100%}.math{padding:6px 0;margin:16px 0;line-height:1.55}.math math{font-size:1.15em;min-width:max-content;margin:auto}.inline math{font-size:1.05em}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;margin:8px 0 18px;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;min-width:70px;word-break:normal;overflow-wrap:normal}th,.answer tr:first-child{font-weight:600}td:first-child,th:first-child{padding-left:2px}td:last-child{padding-right:2px}#overview+div td:last-child{white-space:nowrap;letter-spacing:1px;color:var(--accent)}#overview+div td:first-child{min-width:43px}#overview+div a{text-decoration:none;color:var(--text)}#overview+div a:hover{text-decoration:underline}
+pre,code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;line-height:1.62}code{background:var(--soft);padding:2px 4px;border-radius:5px}.snippet{margin:20px 0;padding:12px 17px 6px;background:var(--soft);border-radius:12px}.snippet button{float:right}small,.note,figcaption{font-size:14px;color:var(--quiet);line-height:1.7}button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;padding:5px 10px}button:hover{background:var(--tint)}
+.lab,figure{margin:20px 0;padding:19px 20px;border:1px solid var(--line);border-radius:12px}figure svg{display:block;min-width:500px;width:100%;font-size:16px;fill:var(--text);text-anchor:middle}figcaption{margin-top:10px}.lab>button{float:right;font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px 22px;clear:both;margin:14px 0}.fields label{font-size:14px;color:var(--quiet)}.fields select,.fields input{width:100%;display:block;margin:4px 0;accent-color:var(--accent)}output{float:right;color:var(--accent);font-weight:650}.answer{font-size:15px}.answer p:last-child{margin-bottom:0}.answer td{white-space:nowrap;min-width:40px}.answer table{margin:0 0 7px}.chip,.timeline i{display:inline-block;background:var(--soft);color:#fff;text-align:center;font-size:14px;min-width:24px;border-radius:4px;padding:3px 0}.array{text-align:center}.array .chip{width:18%;margin:2px}.timeline{display:grid;gap:3px;font-size:13px;align-items:stretch}.timeline span{align-self:center}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--accent);font-weight:550}.end{font-size:14px;line-height:1.8;background:var(--soft);padding:14px 18px;border-radius:8px;margin:25px 0}#origin{color:var(--quiet);font-size:14px}
+@media(max-width:1000px){#menu{display:block}nav{display:none;position:fixed;left:0;width:min(330px,92vw);padding:22px;box-shadow:6px 8px 26px #0002}nav.show{display:block}main{display:block;max-width:800px;margin:auto}}
+@media(max-width:600px){header{gap:9px;font-size:12px}header a{display:none}main{padding:0 19px}article{padding-top:25px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}td,th{padding:9px 7px}figure,.lab{padding:12px}figure figcaption:after{content:"　可横向滑动查看全图";font-size:12px}.fields{grid-template-columns:1fr 1fr;gap:9px}.fields label:only-child{grid-column:1/-1}.fields label{min-width:0}.math math{font-size:1.07em}.lab>button{padding:4px 7px}.answer table{font-size:14px}.answer td{min-width:34px}}
+@media print{header,nav,button,#read{display:none!important}main{display:block}figure,table,.lab,.math{break-inside:avoid}pre{white-space:pre-wrap}.wrap{overflow:visible}figure svg{min-width:0}}
+
+h1{text-wrap:balance}nav .group:first-of-type{margin-top:20px}nav #find{position:sticky;top:0;z-index:1} #overview+div td:nth-child(2){min-width:172px} .fields label{overflow-wrap:anywhere}
+:root{--a:var(--accent);--mut:var(--quiet);--ink:var(--text);--red:#ad502e}html.dark{--red:#ffac83}
+nav a{overflow-wrap:anywhere}nav #find{position:static}#home{display:inline}header span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{gap:14px}
+.pagebody{min-width:0}h1{font-size:clamp(24px,2.6vw,32px)}h2{line-height:1.48}h3{font-weight:670}h4{font-size:18px}strong{font-weight:650}
+.pagebody>section{padding:0;margin:0}.pagebody>section>small,.pagebody>section>.bridge,.pagebody>section>.check{display:none}
+.pagebody section>p{margin:15px 0}.pagebody section table tr:first-child{font-weight:600}.pagebody section p:first-of-type{margin-top:0}
+.pagebody .more{font-size:16px}.more>summary{font-size:17px;line-height:1.65}.more[open]>summary{margin-bottom:22px}.more .check{display:none}
+.lab .answer svg,figure svg{display:block;max-width:100%;width:100%;fill:var(--text)}
+.lab .answer svg{font-size:15px;overflow:visible;max-height:275px}.lab .answer svg text{text-anchor:start}.lab label{display:block}.lab input,.lab textarea,aside input,aside select,.bench select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;width:100%;color:inherit;font-size:15px;min-width:0}input[type=range]{padding:3px 0}.lab input[type=number]{margin-top:3px}.fields label{min-width:0}.lab textarea{min-height:72px;resize:vertical}.lab output{font-size:14px;margin-left:6px}.lab .answer td{white-space:normal;overflow-wrap:anywhere}.lab .answer td:last-child{min-width:100px}.track{margin:16px 0}.track b{display:block;padding:6px;background:#23796e;color:white;border-radius:5px;text-align:center;white-space:nowrap;min-width:44px}
+figure,.eq,.schema,.picture,.bench{overflow:auto}figure svg{font-size:15px}figure.recover{padding:8px}figure.recover svg{min-width:0;text-anchor:start;max-height:650px}figure.recover>div{margin:auto}figure.recover svg text{fill:currentColor}.schema svg{min-width:570px}.legend{font-weight:600;padding:0 0 10px}.schema .picture{overflow-x:auto}.eq{font:19px/1.95 "STIX Two Math",Cambria,Georgia,serif;text-align:center;white-space:pre-wrap;margin:1em auto}.bench,.program,aside{border-radius:12px;padding:16px;margin:24px 0;border:1px solid var(--line);min-width:0;max-width:100%}.program{background:var(--soft);font-size:13px;color:var(--quiet)}.program pre{color:var(--text);font-size:14px}.program button{float:right}.program pre strong{color:var(--accent)}.program details{padding:0;border:0}.program summary{font-size:14px}.program details pre{white-space:pre-wrap}
+aside .fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}aside h3,.bench h3{margin:4px 0 12px}aside output,.bars,aside label{display:block;float:none;white-space:pre-line}aside output{line-height:1.7;padding:14px 0;font-size:16px}aside output div{display:flex;justify-content:space-between;gap:10px}.bars div{display:flex;gap:10px;align-items:center}.bars i{display:block;background:var(--accent);height:9px;border-radius:3px}.bars small{min-width:52px}.bars{margin:18px 0}.bars span{font-size:14px}.bar,.bars div{min-width:0}.bench .trace svg{min-width:0;max-width:100%;cursor:crosshair;width:100%;fill:var(--text)}.bench .trace{max-width:100%;min-width:0}.bench .traces,.bench .curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}.bench .trace b{margin:5px}.bench label{display:block}
+.lab input[type=range]{accent-color:var(--accent)}.navend{display:flex;align-items:center;justify-content:space-between;margin:38px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px}#find{max-width:100%}.end a{word-break:break-word}.hub{display:grid;gap:0}.hub a{display:flex;gap:18px;color:var(--text);text-decoration:none;padding:15px 6px;border-bottom:1px solid var(--line)}.hub a b{color:var(--accent);font-variant-numeric:tabular-nums}.hub a:hover{background:var(--tint)}.hub a span{display:block}.hub small{display:block}
+@media(max-width:600px){.lab .fields,aside .fields{grid-template-columns:1fr 1fr}.lab .answer td{padding:6px 4px}.bench,.program,aside{padding:12px}.fields input{font-size:16px}.schema figcaption:after{content:''}header{gap:9px}header span{font-size:12px}#home{font-size:13px}h3{font-size:19px}figure.recover{border:0;padding:0}.program pre{font-size:13px}table{font-size:14px}}
+@media print{.more:not([open]){display:none}details:not(.more){break-inside:avoid}}
+.boundary{font-size:14px;color:var(--quiet);padding:12px 0;border-top:1px dashed var(--line);margin:36px 0 20px}.pagebody>hr{display:none}.pagebody section>h3,.pagebody section>h4{font-size:18px;line-height:1.6}section figure:not(.schema) svg{font-family:inherit}.pagebody .source{font-size:14px;color:var(--quiet)}.pagebody section svg{max-width:100%}aside .graph{overflow:auto}.graph select{max-width:100%}.graph i{height:7px;background:var(--a);border-radius:6px;display:block}.graph div{font-size:14px;margin:9px 0}.graph svg{width:100%;fill:var(--ink);min-width:305px}.trace>div{display:flex;justify-content:space-between;align-items:baseline}.trace b{color:var(--red);font-family:monospace}.trace circle{fill:var(--a)}.trace circle.pin{fill:var(--red);stroke:var(--bg);stroke-width:2}.trace text{font:16px monospace;fill:var(--mut)}.bench .tip{font-size:14px}.bench select{max-width:100%}.sheet{overflow:auto}.l9curve label{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.l9curve input{width:45%}.l9curve svg{min-width:0;max-width:550px;margin:10px auto;text-anchor:start}.l9curve #pred{text-anchor:middle;fill:var(--red)}#find{position:sticky;top:0}.schema .picture svg{margin:auto}.recover svg{height:auto}.hub a small{font-weight:400}.hub a span{line-height:1.6}.hub a b{font-size:15px;min-width:24px}.hub a strong{font-size:18px}.hub a em{display:block;font-style:normal;font-size:15px;color:var(--quiet);margin:5px 0 0}article a{overflow-wrap:anywhere}nav a[hidden],.hub a[hidden]{display:none!important}.homesearch{padding:12px 15px;border:1px solid var(--line);border-radius:10px;width:100%;font-size:16px;color:var(--text);background:var(--soft)}.bench .trace svg{height:auto}#results{font-size:14px;color:var(--quiet)}#results a{display:block;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}#results a small{display:block}figure.recover svg text{font-size:revert-layer}
+@media(max-width:700px){.schema .picture svg{min-width:0;width:100%;max-width:385px}.schema .legend{margin-bottom:10px}.pagebody .more{font-size:16px}body #start{font-size:24px}.lab .fields label:only-child{grid-column:1/-1}.hub a strong{font-size:16px}.pagebody>.navend{gap:10px}}
+.lab .answer svg text[text-anchor="end"],.trace text[x="540.0"]{text-anchor:end}.trace text[y="132"]{text-anchor:middle}.bench .rail{display:flex;gap:9px;align-items:end}.rail label{flex:1;min-width:0}.rail select{margin-top:5px}.rail button{height:36px}.trace{margin:14px 0}.trace text{font-size:15px}.trace>div{font-size:15px}.sheet table{margin-bottom:12px}.sheet th,.sheet td{min-width:85px}.lab output div{display:flex;justify-content:space-between}.lab output{font-variant-numeric:tabular-nums}.lab .answer svg text[text-anchor="middle"]{text-anchor:middle}.pagebody section figure:not(.schema,.l9curve) svg text[text-anchor="start"]{text-anchor:start}
+header button,header #home{white-space:nowrap;flex:none}header span{min-width:0}header #home{letter-spacing:0}.paper{font-size:14px}.paper+.paper{margin-top:-8px}#driving{font-size:24px}#avquant .answer svg{margin:5px auto 12px}.program pre,.snippet pre{clear:both;padding-top:8px}.pagebody .lab .answer{overflow-x:auto}nav{scroll-padding-top:54px}html.dark .recover svg text{fill:currentColor}.lab .graph .bars div{display:flex;flex-wrap:nowrap}.lab .graph .bars span{min-width:56px}.lab .graph .bars small{min-width:70px}
+@media(max-width:480px){header{padding:0 10px;gap:8px}header button{padding:4px 7px}header span{font-size:11px}header #home{font-size:12px}#driving{font-size:21px}.lab .graph .bars div{gap:5px}.pagebody .lab .answer svg{min-width:300px}}
+</style></head><body><div id="read"></div><header><button id="menu">目录</button><a id="home" href="index.html">CS336　/　03 / 19</a><span>Transformer 架构与超参数</span><a href="#extra">课后实验</a><button id="tone">深浅色</button></header><main><nav aria-label="章节目录"><input id="find" placeholder="查找章节" type="search" aria-label="查找章节"><a href="#topic1" class="group">0. 课程整体知识框架</a><a href="#topic2" class="group">一　从原始 Transformer 到现代 LLM</a><a href="#topic3" class="minor">1. Transformer 的架构究竟发生了哪些变化？</a><a href="#topic4" class="minor">1.1 现代 Transformer 的完整数据流</a><a href="#topic5" class="group">二　Normalization 与训练稳定性</a><a href="#topic6" class="minor">2. 为什么神经网络需要 Normalization？</a><a href="#topic7" class="minor">3. LayerNorm 与 RMSNorm</a><a href="#topic12" class="minor">4. Pre-Norm 与 Post-Norm</a><a href="#topic17" class="group">三　FFN 与激活函数的演化</a><a href="#topic18" class="minor">5. Attention 和 FFN 到底有什么区别？</a><a href="#topic21" class="minor">6. 原始 FFN 的结构</a><a href="#topic22" class="minor">7. ReLU、GELU 和 SiLU</a><a href="#topic26" class="minor">8. GLU：为什么要引入门控机制？</a><a href="#topic27" class="minor">9. SwiGLU：现代 LLM 的主流 FFN</a><a href="#topic30" class="minor">10. 为什么 SwiGLU 的 FFN Dimension 通常是 8D/3？</a><a href="#topic31" class="minor">11. Serial Block 与 Parallel Block</a><a href="#topic34" class="group">四　Position Embedding 与 RoPE</a><a href="#topic35" class="minor">12. 为什么 Transformer 需要位置编码？</a><a href="#topic36" class="minor">13. 原始 Transformer 的 Sinusoidal Position Encoding</a><a href="#topic38" class="minor">14. RoPE 的核心思想</a><a href="#topic40" class="group">五　从一层 Transformer 到完整模型</a><a href="#L03-s15" class="minor">15. RoPE 的不同频率如何编码同一个距离？</a><a href="#L03-s17" class="minor">16. 从 MHA 转成 GQA，哪些权重可以直接沿用？</a><a href="#L03-s18" class="minor">17. 正则化、初始化与损失尖峰怎样联系？</a><a href="#L03-s10" class="minor">18. 怎样挑一套值得训练的超参数？</a><a href="#L03-s19" class="minor">19. 设计一张真正可比较的架构消融表</a><a href="#L03-s22" class="minor">20. 在第一个词看起来正确时，为什么还要检查第八个位置？</a><a href="#L03-s23" class="minor">21. 最后一个边界条件，左填充是否会改变有效位置的答案？</a><a href="#check" class="group">留一个问题</a><a href="#extra" class="group">课后实验与补充推导</a><a href="#L03-s5" class="minor">从翻译模型到只做续写的解码器</a><a href="#L03-s16" class="minor">完整走一遍两头因果注意力</a><a href="#L03-s20" class="minor">注意力头越来越宽，它会不会只看一个词？</a><a href="#L03-s21" class="minor">分布尖锐时，哪条反向路径会接近零？</a><a href="#L03-s6" class="minor">把 Norm 挪一个位置为什么会有影响？</a><a href="#L03-s7" class="minor">RMSNorm 到底省掉了什么？</a><a href="#L03-s12" class="minor">为什么深度增加时，残差分支的相对作用会改变？</a><a href="#L03-s13" class="minor">RMSNorm 的梯度为什么会消掉径向信息？</a><a href="#L03-s8" class="minor">SwiGLU 的第三张矩阵来自哪里？</a><a href="#L03-s14" class="minor">门控层反向中的两条路径，哪条会被截断？</a><a href="#L03-s9" class="minor">RoPE 为什么能让点积知道相对距离？</a><a href="#L03-s11" class="minor">从 8 个分数看注意力失稳</a><a href="#driving" class="group">自动驾驶 · 模型怎么知道两张照片里是同一个骑车人？</a><a href="#sources" class="group">课程资料与编写说明</a></nav><article class="pagebody"><h1 id="start">Stanford CS336 Lecture 3：Architectures &amp; Hyperparameters</h1><p>这节课是 Stanford CS336: Language Modeling from Scratch（2026 Spring）的第三讲，由 Tatsunori Hashimoto 主讲，时长约 89 分钟。</p>
+<p>前两节课分别解决了 Tokenization 和计算资源核算的问题。从这一节开始，课程正式进入大语言模型的内部架构设计。</p>
+<p>这一讲最核心的问题是：</p>
+<p><strong>为什么现在的 LLM 都采用 Transformer，却不再使用 2017 年《Attention Is All You Need》论文中原始的 Transformer 架构？这些架构改进究竟解决了什么问题，又是如何影响模型训练稳定性、表达能力和计算效率的？</strong></p>
+<p>这节课并不是简单地介绍 Transformer，而是通过比较不同大语言模型的技术路线，解释现代 LLM 的架构设计决策。很多设计并没有严格的理论最优解，而是经过大量实验逐渐形成的工程共识。</p>
+<p>课程资源：<a href="https://www.youtube.com/watch?v=lVynu4bo1rY">原始视频</a> · <a href="https://cs336.stanford.edu/">Stanford CS336 官网及官方课件</a> · <a href="https://github.com/stanford-cs336/lectures">课程代码仓库</a>。</p><h2 id="topic1">0. 课程整体知识框架</h2><p>根据课程资料及带时间定位的课程笔记，视频内容可以划分为以下几个部分。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>视频时间</th>
+<th>课程内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://youtu.be/lVynu4bo1rY?t=0">00:00–08:54</a></td>
+<td>原始 Transformer 与现代架构</td>
+</tr>
+<tr>
+<td><a href="https://youtu.be/lVynu4bo1rY?t=534">08:54–20:16</a></td>
+<td>Pre-Norm、Post-Norm、RMSNorm</td>
+</tr>
+<tr>
+<td><a href="https://youtu.be/lVynu4bo1rY?t=1216">20:16–31:12</a></td>
+<td>激活函数、GLU、串行与并行 Block</td>
+</tr>
+<tr>
+<td><a href="https://youtu.be/lVynu4bo1rY?t=1872">31:12–43:36</a></td>
+<td>位置编码与 RoPE</td>
+</tr>
+<tr>
+<td><a href="https://youtu.be/lVynu4bo1rY?t=2616">43:36–59:22</a></td>
+<td>模型架构超参数</td>
+</tr>
+<tr>
+<td><a href="https://youtu.be/lVynu4bo1rY?t=3562">59:22–65:02</a></td>
+<td>Regularization</td>
+</tr>
+<tr>
+<td><a href="https://youtu.be/lVynu4bo1rY?t=3902">65:02–79:33</a></td>
+<td>训练稳定性与 Softmax</td>
+</tr>
+<tr>
+<td><a href="https://youtu.be/lVynu4bo1rY?t=4773">79:33–结束</a></td>
+<td>GQA、MQA、Sliding Window Attention</td>
+</tr>
+</tbody>
+</table></div>
+<p>下面按照知识依赖关系展开，重点补充数学推导、Tensor Shape、数据流和 AI Infra 层面的计算分析。时间定位来自公开课程笔记，我没有直接核验完整视频字幕。补充的计算实例和交互图也不是原课件中的实测结果。</p><h2 id="topic2">第一部分：从原始 Transformer 到现代 LLM</h2><h3 id="topic3">1. Transformer 的架构究竟发生了哪些变化？</h3><p>2017 年 Google 提出的 Transformer 最初是为了机器翻译设计的 Encoder-Decoder 架构。而现代大语言模型主要采用 Decoder-only 架构，并且对内部组件进行了大量改进。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>原始 Transformer（2017）</th>
+<th>现代 LLM 常见设计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整体架构</td>
+<td>Encoder-Decoder</td>
+<td>Decoder-only</td>
+</tr>
+<tr>
+<td>Normalization 位置</td>
+<td>Post-Norm</td>
+<td>Pre-Norm</td>
+</tr>
+<tr>
+<td>Normalization 类型</td>
+<td>LayerNorm</td>
+<td>RMSNorm</td>
+</tr>
+<tr>
+<td>Position Encoding</td>
+<td>Sinusoidal</td>
+<td>RoPE</td>
+</tr>
+<tr>
+<td>FFN 激活函数</td>
+<td>ReLU</td>
+<td>SwiGLU</td>
+</tr>
+<tr>
+<td>Linear Bias</td>
+<td>有</td>
+<td>通常移除</td>
+</tr>
+<tr>
+<td>Attention</td>
+<td>MHA</td>
+<td>MHA / GQA</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td>使用</td>
+<td>大规模预训练中常为 0</td>
+</tr>
+<tr>
+<td>Attention 范围</td>
+<td>Full Attention</td>
+<td>Full / Sliding Window</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里所说的现代架构是一种主流设计范式，并不意味着所有模型都采用完全相同的配置。</p><h3 id="topic4">1.1 现代 Transformer 的完整数据流</h3><figure class="recover"><div style="max-width:537px"><svg viewBox="0 0 340 615" width="100%"><rect x="76" y="5" width="188" height="30" rx="5" fill="#64748b15" stroke="#64748b" /><text x="170" y="24" text-anchor="middle" font-size="12" fill="currentColor">Token IDs [B, T]</text><path d="M170 35 V48" stroke="currentColor" opacity=".6" /><rect x="76" y="49" width="188" height="35" rx="5" fill="#64748b15" stroke="#64748b" /><text x="170" y="63" text-anchor="middle" font-size="12" fill="currentColor">Token Embedding</text><text x="170" y="77" text-anchor="middle" font-size="10" fill="currentColor">[B, T, D]</text><rect x="12" y="100" width="316" height="365" rx="9" fill="#2563eb04" stroke="#2563eb" stroke-dasharray="5 4" /><text x="23" y="115" font-size="10" fill="#2563eb">Transformer Block × L</text><path d="M170 84 V129 H120 V141 M170 129 H285 V269 H185" stroke="currentColor" fill="none" opacity=".55" /><rect x="43" y="142" width="154" height="30" rx="5" fill="#0d948818" stroke="#0d9488" /><text x="120" y="161" text-anchor="middle" font-size="12" fill="currentColor">RMSNorm</text><path d="M120 172 V184" stroke="currentColor" opacity=".5" /><rect x="43" y="185" width="154" height="65" rx="6" fill="#2563eb15" stroke="#2563eb" /><text x="120" y="202" text-anchor="middle" font-size="12" font-weight="bold" fill="currentColor">Self-Attention</text><text x="120" y="219" text-anchor="middle" font-size="10" fill="currentColor">Q, K → RoPE</text><text x="120" y="235" text-anchor="middle" font-size="10" fill="currentColor">Causal MHA / GQA</text><path d="M120 250 V269 H155" stroke="currentColor" fill="none" opacity=".55" /><circle cx="170" cy="269" r="14" fill="#64748b15" stroke="#64748b" /><text x="170" y="274" text-anchor="middle" font-size="18" fill="currentColor">+</text><text x="294" y="201" font-size="10" fill="#64748b" transform="rotate(-90 294 201)">Residual</text><path d="M170 283 V299 H120 V311 M170 299 H285 V427 H185" stroke="currentColor" fill="none" opacity=".55" /><rect x="43" y="312" width="154" height="30" rx="5" fill="#0d948818" stroke="#0d9488" /><text x="120" y="331" text-anchor="middle" font-size="12" fill="currentColor">RMSNorm</text><path d="M120 342 V354" stroke="currentColor" opacity=".5" /><rect x="43" y="355" width="154" height="53" rx="5" fill="#8b5cf615" stroke="#8b5cf6" /><text x="120" y="375" text-anchor="middle" font-size="12" font-weight="bold" fill="currentColor">SwiGLU FFN</text><text x="120" y="393" text-anchor="middle" font-size="10" fill="currentColor">D → d_ff → D</text><path d="M120 408 V427 H155" stroke="currentColor" fill="none" opacity=".55" /><circle cx="170" cy="427" r="14" fill="#64748b15" stroke="#64748b" /><text x="170" y="432" text-anchor="middle" font-size="18" fill="currentColor">+</text><text x="294" y="370" font-size="10" fill="#64748b" transform="rotate(-90 294 370)">Residual</text><path d="M170 441 V481" stroke="currentColor" opacity=".55" /><rect x="76" y="482" width="188" height="30" rx="5" fill="#0d948818" stroke="#0d9488" /><text x="170" y="501" text-anchor="middle" font-size="12" fill="currentColor">Final RMSNorm</text><path d="M170 512 V525" stroke="currentColor" opacity=".5" /><rect x="76" y="526" width="188" height="35" rx="5" fill="#64748b15" stroke="#64748b" /><text x="170" y="541" text-anchor="middle" font-size="12" fill="currentColor">LM Head</text><text x="170" y="554" text-anchor="middle" font-size="10" fill="currentColor">D → Vocabulary Size</text><path d="M170 561 V574" stroke="currentColor" opacity=".5" /><rect x="76" y="575" width="188" height="34" rx="5" fill="#64748b15" stroke="#64748b" /><text x="170" y="589" text-anchor="middle" font-size="12" fill="currentColor">Logits [B, T, V]</text><text x="170" y="602" text-anchor="middle" font-size="10" fill="currentColor">Cross Entropy / Sampling</text></svg></div></figure><p>典型的 Llama-like Decoder-only Transformer 架构示意。</p>
+<p>这里统一一下后续公式使用的符号：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi></mrow></math></span></td>
+<td>Batch Size</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span></td>
+<td>Sequence Length</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span></td>
+<td>Model Hidden Dimension</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi></mrow></math></span></td>
+<td>Transformer 层数</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>H</mi></mrow></math></span></td>
+<td>Attention Head 数量</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>h</mi></msub></mrow></math></span></td>
+<td>每个 Head 的维度</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math></span></td>
+<td>FFN Intermediate Dimension</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi></mrow></math></span></td>
+<td>Vocabulary Size</td>
+</tr>
+</tbody>
+</table></div>
+<p>整个 Transformer Block 的输入和输出始终保持：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>X</mi><mo>&#x0002C;</mo><mi>Y</mi><mo>&#x02208;</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>B</mi><mi>&#x000D7;</mi><mi>T</mi><mi>&#x000D7;</mi><mi>D</mi></mrow></msup></mrow></math></div>
+<p>但内部不同模块承担不同职责。</p>
+<p>Attention 负责不同 Token 之间的信息交换。FFN 负责对每个 Token 的特征进行非线性变换。Normalization 控制数值尺度。Residual Connection 则负责维持信息和梯度的传播路径。</p>
+<p>后面的架构演化，基本上都是围绕这几个模块展开的。</p><h2 id="topic5">第二部分：Normalization 与训练稳定性</h2><h3 id="topic6">2. 为什么神经网络需要 Normalization？</h3><p>假设一个深度神经网络由 100 层组成：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mrow><mi>l</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0003D;</mo><msub><mi>f</mi><mi>l</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>l</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>如果每一层都让输入数值的幅度平均扩大 10%，那么经过 100 层：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mn>1.1</mn><mrow><mn>100</mn></mrow></msup><mo>&#x02248;</mo><mn>13781</mn></mrow></math></div>
+<p>反过来，如果每层缩小 10%：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mn>0.9</mn><mrow><mn>100</mn></mrow></msup><mo>&#x02248;</mo><mn>0.0000266</mn></mrow></math></div>
+<p>真实神经网络当然没有这么简单，但这个例子说明了深层网络的一个基本问题：数值尺度的微小变化可能随着层数不断累积。</p>
+<p>Normalization 的作用之一，就是让子层接收到数值尺度相对稳定的输入，降低不同层之间的尺度变化对优化过程的影响。</p><h3 id="topic7">3. LayerNorm 与 RMSNorm</h3><h4 id="topic8">3.1 LayerNorm 的计算原理</h4><p>假设某个 Token 的 Hidden State 为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mo>&#x0003D;</mo><mo stretchy="false">[</mo><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>x</mi><mn>2</mn></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>x</mi><mi>D</mi></msub><mo stretchy="false">]</mo></mrow></math></div>
+<p>首先计算均值：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003BC;</mi><mo>&#x0003D;</mo><mfrac><mn>1</mn><mi>D</mi></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>D</mi></mrow></msubsup><msub><mi>x</mi><mi>i</mi></msub></mrow></math></div>
+<p>然后计算方差：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x003C3;</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mfrac><mn>1</mn><mi>D</mi></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>D</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>i</mi></msub><mo>&#x02212;</mo><mi>&#x003BC;</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></math></div>
+<p>最后：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>LayerNorm</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x003B3;</mi><mo>&#x02299;</mo><mfrac><mrow><mi>x</mi><mo>&#x02212;</mo><mi>&#x003BC;</mi></mrow><mrow><msqrt><mrow><msup><mi>&#x003C3;</mi><mn>2</mn></msup><mo>&#x0002B;</mo><mi>&#x003F5;</mi></mrow></msqrt></mrow></mfrac><mo>&#x0002B;</mo><mi>&#x003B2;</mi></mrow></math></div>
+<p>其中 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B3;</mi></mrow></math></span> 和 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi></mrow></math></span> 是可学习参数。</p>
+<p>LayerNorm 实际上进行了三个操作：</p>
+<ul>
+<li>Re-centering：减去均值。</li>
+<li>Re-scaling：除以标准差。</li>
+<li>Affine Transformation：通过可学习参数调整输出。</li>
+</ul>
+<p>对于形状为 <code>[B, T, D]</code> 的 Tensor，LayerNorm 通常沿最后一个维度 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span> 独立执行，不会混合不同 Token 或不同 Batch 的信息。</p><h4 id="topic9">3.2 RMSNorm 的计算原理</h4><p>RMSNorm 取消了减均值的步骤，只保留尺度归一化。</p>
+<p>RMS 是 Root Mean Square，即均方根：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>RMS</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msqrt><mrow><mfrac><mn>1</mn><mi>D</mi></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>D</mi></mrow></msubsup><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></math></div>
+<p>因此：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mo>RMSNorm</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x003B3;</mi><mo>&#x02299;</mo><mfrac><mrow><mi>x</mi></mrow><mrow><msqrt><mrow><mfrac><mn>1</mn><mi>D</mi></mfrac><msub><mo>&#x02211;</mo><mi>i</mi></msub><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup><mo>&#x0002B;</mo><mi>&#x003F5;</mi></mrow></msqrt></mrow></mfrac></mrow></menclose></mrow></math></div>
+<p>RMSNorm 通常也不使用 Bias 参数。</p><div class="lab" id="sim178"><button>复原</button><strong>LayerNorm 与 RMSNorm</strong><div class="fields"><label>整体偏移<output></output><input value="0" type="range" min="-8" max="8" step="0.5"></label><label>缩放倍数<output></output><input value="1" type="range" min="0.1" max="5" step="0.1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>假设 γ=1、β=0。尝试改变偏移量，观察 LayerNorm 的输出为什么几乎不变，而 RMSNorm 的输出会改变。</p>
+<p>从这个实验可以看出，LayerNorm 同时消除了整体偏移和整体尺度变化，而 RMSNorm 主要消除整体尺度变化。</p>
+<p>例如：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mn>1</mn><mo>&#x0002C;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>3</mn><mo stretchy="false">]</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>x</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mn>101</mn><mo>&#x0002C;</mo><mn>102</mn><mo>&#x0002C;</mo><mn>103</mn><mo stretchy="false">]</mo></mrow></math></div>
+<p>这两个向量经过 LayerNorm 后几乎完全相同，但经过 RMSNorm 后并不相同。</p>
+<p>因此，RMSNorm 不是 LayerNorm 的完全等价替换，它保留了更多与原始均值有关的信息。</p><h4 id="topic10">3.4 为什么现代 LLM 更倾向于 RMSNorm？</h4><p>核心原因是，大量实践表明，在 Transformer 中仅进行尺度归一化通常就能够满足训练稳定性的需求。</p>
+<p>既然减均值并不是必需的，就可以将它移除。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>LayerNorm</th>
+<th>RMSNorm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>计算均值</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>减去均值</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>尺度归一化</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>常见可训练参数</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>D</mi></mrow></math></span></td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span></td>
+</tr>
+<tr>
+<td>计算复杂度</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span></td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span></td>
+</tr>
+<tr>
+<td>实现复杂度</td>
+<td>较高</td>
+<td>较低</td>
+</tr>
+</tbody>
+</table></div>
+<p>从上一节 Roofline Model 的角度来看，Normalization 通常是低 Arithmetic Intensity 的操作，容易受到 Memory Bandwidth 限制。</p>
+<p>所以 RMSNorm 的优势不仅来自减少浮点运算，还来自更简单的 Reduction、更少的中间操作以及更容易进行 Kernel Fusion。</p>
+<p>不过具体能加速多少，仍然取决于硬件和 Kernel 实现。</p><h4 id="topic11">3.5 PyTorch 实现</h4><div class="snippet"><small>python</small><pre>import torch
+import torch.nn as nn
+
+class RMSNorm(nn.Module):
+
+    def __init__(self, dim, eps=1e-6):
+        super().__init__()
+
+        self.weight = nn.Parameter(torch.ones(dim))
+        self.eps = eps
+
+    def forward(self, x):
+
+        dtype = x.dtype
+
+        x = x.float()
+
+        rms = x.pow(2).mean(
+            dim=-1,
+            keepdim=True
+        )
+
+        x = x * torch.rsqrt(rms + self.eps)
+
+        return (x * self.weight).to(dtype)</pre></div><p>注意这里先转换成 FP32 再计算平方均值，是为了提高混合精度训练中的数值稳定性。</p><h3 id="topic12">4. Pre-Norm 与 Post-Norm</h3><p>这是整节课中关于训练稳定性最重要的知识点。</p>
+<p>LayerNorm 和 RMSNorm 讨论的是<strong>如何进行归一化</strong>，而 Pre-Norm 和 Post-Norm 讨论的是<strong>在网络的什么位置进行归一化</strong>。</p><h4 id="topic13">4.1 两种架构的区别</h4><figure><div class="wrap"><svg role="img" aria-label="Pre-Norm 和 Post-Norm 中的残差路径" viewBox="0 0 600 112"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">输入 x</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">Norm → F</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">加回 x</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">输出 y</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="65.25" y="90" style="font-size:16.0px">输入 x</text><rect x="156.5" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="221.75" y="90" style="font-size:16.0px">F → 加回 x</text><path d="M132.5 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="378.25" y="90" style="font-size:16.0px">Norm</text><path d="M289.0 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="534.75" y="90" style="font-size:16.0px">输出 y</text><path d="M445.5 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>Pre-Norm 和 Post-Norm 中的残差路径</figcaption></figure><p>Pre-Norm 让输入沿残差支路直接到达加法节点。沿着这条支路求导时，不需要经过归一化的雅可比矩阵。</p>
+<p>Post-Norm：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mo>Norm</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>Pre-Norm：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>F</mi><mo stretchy="false">&#x00028;</mo><mo>Norm</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>这里 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math></span> 可以是 Attention，也可以是 FFN。</p>
+<p>从 Forward 的角度看，这两个公式似乎只有很小的区别，但从 Backward 的角度看，差异非常大。</p><h4 id="topic14">4.2 从梯度传播推导为什么 Pre-Norm 更稳定</h4><p>首先考虑 Pre-Norm：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>对 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></span> 求导：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><mo>&#x02202;</mo><mi>y</mi></mrow><mrow><mo>&#x02202;</mo><mi>x</mi></mrow></mfrac><mo>&#x0003D;</mo><mi>I</mi><mo>&#x0002B;</mo><msub><mi>J</mi><mi>F</mi></msub><msub><mi>J</mi><mi>N</mi></msub></mrow></math></div>
+<p>其中 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>I</mi></mrow></math></span> 是单位矩阵，<span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mi>F</mi></msub></mrow></math></span> 和 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mi>N</mi></msub></mrow></math></span> 分别是对应模块的 Jacobian。</p>
+<p>假设上游传来的梯度为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>y</mi></msub></mrow></math></span>，那么：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>g</mi><mi>x</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x0002B;</mo><msub><mi>J</mi><mi>F</mi></msub><msub><mi>J</mi><mi>N</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mo>&#x022A4;</mo></msup><msub><mi>g</mi><mi>y</mi></msub></mrow></math></div>
+<p>展开：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>g</mi><mi>x</mi></msub><mo>&#x0003D;</mo><msub><mi>g</mi><mi>y</mi></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>J</mi><mi>F</mi></msub><msub><mi>J</mi><mi>N</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mo>&#x022A4;</mo></msup><msub><mi>g</mi><mi>y</mi></msub></mrow></menclose></mrow></math></div>
+<p>这个公式最重要的地方是第一项 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>y</mi></msub></mrow></math></span>。</p>
+<p>它意味着即使 Attention 或 FFN 分支的梯度很小，仍然存在一条直接传播梯度的路径。</p>
+<p>再看 Post-Norm：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>N</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其 Jacobian 为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><mo>&#x02202;</mo><mi>y</mi></mrow><mrow><mo>&#x02202;</mo><mi>x</mi></mrow></mfrac><mo>&#x0003D;</mo><msub><mi>J</mi><mi>N</mi></msub><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x0002B;</mo><msub><mi>J</mi><mi>F</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>因此：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>g</mi><mi>x</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>I</mi><mo>&#x0002B;</mo><msub><mi>J</mi><mi>F</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mo>&#x022A4;</mo></msup><msubsup><mi>J</mi><mi>N</mi><mo>&#x022A4;</mo></msubsup><msub><mi>g</mi><mi>y</mi></msub></mrow></math></div>
+<p>这里所有梯度都必须经过 Normalization 的 Jacobian。</p>
+<p>如果网络有几十甚至上百层，那么这种额外的梯度变换会不断累积。</p><h4 id="topic15">4.3 从 Residual Stream 理解 Pre-Norm</h4><p>Pre-Norm 的多层网络可以展开为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0003D;</mo><msub><mi>x</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false">&#x00028;</mo><msub><mi>N</mi><mn>0</mn></msub><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>&#x0003D;</mo><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0002B;</mo><msub><mi>F</mi><mn>1</mn></msub><mo stretchy="false">&#x00028;</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>一直展开到第 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi></mrow></math></span> 层：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>x</mi><mi>L</mi></msub><mo>&#x0003D;</mo><msub><mi>x</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>l</mi><mo>&#x0003D;</mo><mn>0</mn></mrow><mrow><mi>L</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msubsup><msub><mi>F</mi><mi>l</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>N</mi><mi>l</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>l</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></menclose></mrow></math></div>
+<p>这是一种非常重要的理解方式：Transformer 的 Hidden State 可以被看作一个持续传递的 Residual Stream，而每一个 Attention 和 FFN 模块都在向这个 Stream 中写入新的信息。</p>
+<p>每一层不需要重新构建整个表示，只需要学习应该增加或者修改什么信息。</p><h4 id="topic16">4.4 Pre-Norm 是否一定优于 Post-Norm？</h4><p>不一定。</p>
+<p>Pre-Norm 的主要优势是优化稳定性，而不是保证更强的最终表达能力。</p>
+<p>随着层数增加，Residual Stream 的数值尺度可能不断增长，而每层新增的信息相对于整个 Residual Stream 的比例可能越来越小。这可能使深层模块的实际贡献下降。</p>
+<p>因此，一些架构会探索额外的 Normalization、Residual Scaling 或混合方案。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Pre-Norm</th>
+<th>Post-Norm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>深层梯度传播</td>
+<td>通常更稳定</td>
+<td>更难控制</td>
+</tr>
+<tr>
+<td>学习率敏感性</td>
+<td>通常较低</td>
+<td>通常较高</td>
+</tr>
+<tr>
+<td>Warmup 依赖</td>
+<td>相对较低</td>
+<td>相对较高</td>
+</tr>
+<tr>
+<td>Residual Stream 尺度</td>
+<td>可能持续增长</td>
+<td>每层归一化</td>
+</tr>
+<tr>
+<td>最终模型质量</td>
+<td>取决于训练配置</td>
+<td>取决于训练配置</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pre-Norm 成为主流，更多是因为大规模训练中，稳定性具有非常高的工程价值。一次训练发散可能浪费大量 GPU Hours。</p><h2 id="topic17">第三部分：FFN 与激活函数的演化</h2><h3 id="topic18">5. Attention 和 FFN 到底有什么区别？</h3><p>你之前问过 FFN 与 MLP 的区别。理解 Transformer 中 FFN 的实际职责，有助于进一步理解为什么现代模型要使用 SwiGLU。</p><h4 id="topic19">Attention：不同 Token 之间的信息交换</h4><h4 id="topic20">FFN：每个 Token 独立进行特征变换</h4><p>Attention 混合序列维度的信息，FFN 混合 Hidden Dimension 中的特征。</p>
+<p>可以将 Attention 理解为信息通信模块，将 FFN 理解为信息处理模块。</p>
+<p>虽然 FFN 没有 Attention 那么引人关注，但它通常占据 Dense Transformer 中相当大一部分参数量和计算量。</p><h3 id="topic21">6. 原始 FFN 的结构</h3><p>原始 Transformer 的 FFN 为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>FFN</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>ReLU</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><msub><mi>W</mi><mn>1</mn></msub><mo>&#x0002B;</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo><msub><mi>W</mi><mn>2</mn></msub><mo>&#x0002B;</mo><msub><mi>b</mi><mn>2</mn></msub></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>W</mi><mn>1</mn></msub><mo>&#x02208;</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>D</mi><mi>&#x000D7;</mi><msub><mi>d</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></msup></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>W</mi><mn>2</mn></msub><mo>&#x02208;</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>d</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mi>&#x000D7;</mi><mi>D</mi></mrow></msup></mrow></math></div>
+<p>通常：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>d</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>&#x0003D;</mo><mn>4</mn><mi>D</mi></mrow></math></div>
+<p>其数据流为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>D</mi><mo>&#x02192;</mo><mn>4</mn><mi>D</mi><mo>&#x02192;</mo><mi>D</mi></mrow></math></div>
+<p>为什么要先扩大维度，再压缩回来？</p>
+<p>因为较大的中间维度允许模型学习更多不同的特征组合和非线性变换，最终再将这些结果投影回统一的 Residual Stream。</p>
+<p>如果没有激活函数：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>x</mi><msub><mi>W</mi><mn>1</mn></msub><msub><mi>W</mi><mn>2</mn></msub></mrow></math></div>
+<p>那么两层 Linear 实际上可以合并为一层：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>W</mi><mo>&#x0003D;</mo><msub><mi>W</mi><mn>1</mn></msub><msub><mi>W</mi><mn>2</mn></msub></mrow></math></div>
+<p>扩大中间维度也就不会带来同样的非线性表达能力。</p><h3 id="topic22">7. ReLU、GELU 和 SiLU</h3><p>现代 Transformer 经历了从 ReLU 到 GELU，再到 SiLU 与门控结构的演化。</p><h4 id="topic23">7.1 ReLU</h4><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>ReLU</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>max</mo><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div><h4 id="topic24">7.2 GELU</h4><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>GELU</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>x</mi><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 是标准正态分布的累积分布函数。</p><h4 id="topic25">7.3 SiLU（Swish）</h4><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>SiLU</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>x</mi><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>&#x0002B;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>x</mi></mrow></msup></mrow></mfrac></mrow></math></div><div class="lab" id="sim514"><button>复原</button><strong>激活函数与梯度</strong><div class="fields"><label>输入 x<output></output><input value="1" type="range" min="-5" max="5" step="0.05"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>ReLU 的问题是负半轴梯度为零，且在零点不平滑。GELU 和 SiLU 则提供了更平滑的非线性变换，并允许部分负值信息通过。</p>
+<p>但现代 LLM 的 FFN 改进并不只是将 ReLU 换成 SiLU，而是进一步引入了门控机制。</p><h3 id="topic26">8. GLU：为什么要引入门控机制？</h3><p>GLU 全称 Gated Linear Unit。</p>
+<p>普通 FFN 只有一条上投影路径：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>h</mi><mo>&#x0003D;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><msub><mi>W</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>GLU 则引入两条独立的投影：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>u</mi><mo>&#x0003D;</mo><mi>x</mi><msub><mi>W</mi><mi>u</mi></msub></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>g</mi><mo>&#x0003D;</mo><mi>x</mi><msub><mi>W</mi><mi>g</mi></msub></mrow></math></div>
+<p>然后：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>h</mi><mo>&#x0003D;</mo><mi>u</mi><mo>&#x02299;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>g</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02299;</mo></mrow></math></span> 表示逐元素相乘。</p>
+<p>可以理解为：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math></span> 负责生成候选特征。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi></mrow></math></span> 负责根据当前输入调整候选特征的强度。</li>
+</ul>
+<p>关键在于两者都由输入动态生成，而不是使用一个固定的 Gate。</p><h3 id="topic27">9. SwiGLU：现代 LLM 的主流 FFN</h3><p>SwiGLU 将 GLU 中的激活函数替换为 SiLU。</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mo>SwiGLU</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mo>SiLU</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><msub><mi>W</mi><mi>g</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02299;</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><msub><mi>W</mi><mi>u</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><msub><mi>W</mi><mi>d</mi></msub></mrow></menclose></mrow></math></div><figure class="recover"><div style="max-width:537px"><svg viewBox="0 0 340 295" width="100%"><rect x="85" y="5" width="170" height="33" rx="5" fill="#64748b15" stroke="#64748b" /><text x="170" y="26" text-anchor="middle" font-size="12" fill="currentColor">Input [B, T, D]</text><path d="M170 38 V53 H85 V67 M170 53 H255 V67" stroke="currentColor" opacity=".6" fill="none" /><rect x="10" y="68" width="150" height="42" rx="5" fill="#2563eb18" stroke="#2563eb" /><text x="85" y="85" text-anchor="middle" font-size="12" fill="currentColor">Gate Projection</text><text x="85" y="101" text-anchor="middle" font-size="10" fill="currentColor">W_gate: D × d_ff</text><rect x="180" y="68" width="150" height="42" rx="5" fill="#0d948818" stroke="#0d9488" /><text x="255" y="85" text-anchor="middle" font-size="12" fill="currentColor">Up Projection</text><text x="255" y="101" text-anchor="middle" font-size="10" fill="currentColor">W_up: D × d_ff</text><path d="M85 110 V123" stroke="currentColor" opacity=".5" /><rect x="25" y="124" width="120" height="31" rx="5" fill="#2563eb18" stroke="#2563eb" /><text x="85" y="144" text-anchor="middle" font-size="12" fill="currentColor">SiLU</text><path d="M85 155 V177 H155 M255 110 V177 H185" stroke="currentColor" opacity=".6" fill="none" /><circle cx="170" cy="177" r="14" fill="#8b5cf620" stroke="#8b5cf6" /><text x="170" y="182" text-anchor="middle" font-size="18" fill="currentColor">×</text><text x="170" y="207" text-anchor="middle" font-size="10" fill="currentColor">Element-wise Product [B,T,d_ff]</text><path d="M170 191 V196 M170 213 V224" stroke="currentColor" opacity=".5" /><rect x="85" y="225" width="170" height="35" rx="5" fill="#8b5cf615" stroke="#8b5cf6" /><text x="170" y="239" text-anchor="middle" font-size="12" fill="currentColor">Down Projection</text><text x="170" y="253" text-anchor="middle" font-size="10" fill="currentColor">W_down: d_ff × D</text><path d="M170 260 V276" stroke="currentColor" opacity=".5" /><text x="170" y="289" text-anchor="middle" font-size="12" fill="currentColor">Output [B, T, D]</text></svg></div></figure><p>需要注意，SiLU 的输出并不局限于 0～1，因此 SwiGLU 的 Gate 不是严格意义上的概率开关。</p>
+<p>它不仅可以抑制某些特征，也可以放大特征，甚至改变特征的符号。</p><h4 id="topic28">9.1 为什么门控能够提高表达能力？</h4><p>考虑一个简化情况，忽略激活函数：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>h</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><msub><mi>W</mi><mi>g</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02299;</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><msub><mi>W</mi><mi>u</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中某个输出元素为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mo>&#x02211;</mo><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub><msub><mi>W</mi><mrow><mi>g</mi><mo>&#x0002C;</mo><mi>j</mi><mi>i</mi></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mo>&#x02211;</mo><mi>k</mi></msub><msub><mi>x</mi><mi>k</mi></msub><msub><mi>W</mi><mrow><mi>u</mi><mo>&#x0002C;</mo><mi>k</mi><mi>i</mi></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p>展开后：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msub><mo>&#x02211;</mo><mrow><mi>j</mi><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><msub><mi>x</mi><mi>j</mi></msub><msub><mi>x</mi><mi>k</mi></msub><msub><mi>W</mi><mrow><mi>g</mi><mo>&#x0002C;</mo><mi>j</mi><mi>i</mi></mrow></msub><msub><mi>W</mi><mrow><mi>u</mi><mo>&#x0002C;</mo><mi>k</mi><mi>i</mi></mrow></msub></mrow></math></div>
+<p>可以看到，这种乘法结构天然引入了输入特征之间的二阶交互。</p>
+<p>普通 MLP 也可以通过非线性学习复杂的特征交互，但 GLU 提供了一种更加直接的乘法归纳偏置。</p>
+<p>这就是为什么门控结构值得尝试。不过，SwiGLU 在实际模型中的优势仍然主要来自经验实验，而不是这个公式就能证明它一定更好。</p><h4 id="topic29">9.2 PyTorch 实现</h4><div class="snippet"><small>python</small><pre>import torch.nn as nn
+import torch.nn.functional as F
+
+class SwiGLU(nn.Module):
+
+    def __init__(self, dim, hidden_dim):
+        super().__init__()
+
+        self.gate = nn.Linear(
+            dim, hidden_dim, bias=False
+        )
+
+        self.up = nn.Linear(
+            dim, hidden_dim, bias=False
+        )
+
+        self.down = nn.Linear(
+            hidden_dim, dim, bias=False
+        )
+
+    def forward(self, x):
+
+        gate = F.silu(self.gate(x))
+
+        value = self.up(x)
+
+        return self.down(gate * value)</pre></div><h3 id="topic30">10. 为什么 SwiGLU 的 FFN Dimension 通常是 8D/3？</h3><p>这是本节课非常值得独立推导的一个结论。</p>
+<p>普通 FFN 有两个权重矩阵：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mtext>FFN</mtext></mrow></msub><mo>&#x0003D;</mo><mn>2</mn><mi>D</mi><msub><mi>d</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math></div>
+<p>当：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>d</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>&#x0003D;</mo><mn>4</mn><mi>D</mi></mrow></math></div>
+<p>得到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mtext>FFN</mtext></mrow></msub><mo>&#x0003D;</mo><mn>8</mn><msup><mi>D</mi><mn>2</mn></msup></mrow></math></div>
+<p>而 SwiGLU 有三个权重矩阵：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mtext>SwiGLU</mtext></mrow></msub><mo>&#x0003D;</mo><mn>3</mn><mi>D</mi><msub><mi>d</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub></mrow></math></div>
+<p>为了在相同参数预算下比较两种架构，需要满足：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>3</mn><mi>D</mi><msub><mi>d</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>&#x0003D;</mo><mn>8</mn><msup><mi>D</mi><mn>2</mn></msup></mrow></math></div>
+<p>因此：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>d</mi><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>&#x0003D;</mo><mfrac><mn>8</mn><mn>3</mn></mfrac><mi>D</mi></mrow></menclose></mrow></math></div>
+<p>也就是说，SwiGLU 虽然增加了一个 Linear Projection，但通过缩小中间维度，可以保持近似相同的参数量和主要矩阵乘法 FLOPs。</p><div class="lab" id="sim691"><button>复原</button><strong>普通 FFN 与 SwiGLU</strong><div class="fields"><label>隐藏宽度 D<input value="4096" type="number" min="0.00000001" max="1000000000000" required step="any"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>忽略 Bias。SwiGLU 的 8D/3 配置取整到最近的 256 倍数，仅作为硬件友好配置示例。</p>
+<p>这也解释了为什么阅读 LLM 的 <code>config.json</code> 时，经常看到看似不规则的 Intermediate Size。</p>
+<p>这些数字通常来自模型参数预算和硬件对齐要求，而不是某个神秘的数学常数。</p><h3 id="topic31">11. Serial Block 与 Parallel Block</h3><p>除了改变 FFN 的内部结构，还可以改变 Attention 和 FFN 的执行顺序。</p><h5 id="topic32">Serial Block</h5><p>FFN 读取 Attention 更新后的特征。</p><h5 id="topic33">Parallel Block</h5><figure class="recover"><div style="max-width:237px"><svg viewBox="0 0 150 225" width="100%"><rect x="22" y="5" width="106" height="20" rx="4" fill="#64748b10" stroke="#64748b77" /><text x="75" y="19" font-size="10" text-anchor="middle" fill="currentColor">Input</text><path d="M75 25 V45" stroke="currentColor" opacity=".5" /><rect x="22" y="45" width="106" height="20" rx="4" fill="#64748b10" stroke="#64748b77" /><text x="75" y="59" font-size="10" text-anchor="middle" fill="currentColor">Norm</text><path d="M75 65 V82 H37 V99 M75 82 H113 V99" stroke="currentColor" opacity=".5" fill="none" /><rect x="2" y="100" width="70" height="34" rx="4" fill="#2563eb18" stroke="#2563eb" /><text x="37" y="120" font-size="10" text-anchor="middle" fill="currentColor">Attention</text><rect x="78" y="100" width="70" height="34" rx="4" fill="#0d948818" stroke="#0d9488" /><text x="113" y="120" font-size="10" text-anchor="middle" fill="currentColor">FFN</text><path d="M37 134 V160 H75 M113 134 V160 H75 V173" stroke="currentColor" opacity=".5" fill="none" /><circle cx="75" cy="181" r="9" stroke="#64748b" fill="#64748b10" /><text x="75" y="185" text-anchor="middle" font-size="12" fill="currentColor">+</text><path d="M75 190 V205" stroke="currentColor" opacity=".5" /><rect x="22" y="205" width="106" height="20" rx="4" fill="#64748b10" stroke="#64748b77" /><text x="75" y="219" font-size="10" text-anchor="middle" fill="currentColor">Output</text></svg></div></figure><p>Attention 与 FFN 读取相同输入。</p>
+<p>为了突出执行依赖关系，图中省略了部分 Residual Connection。</p>
+<p>Serial：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>h</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x0002B;</mo><mo>Attn</mo><mo stretchy="false">&#x00028;</mo><msub><mi>N</mi><mn>1</mn></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>h</mi><mo>&#x0002B;</mo><mo>FFN</mo><mo stretchy="false">&#x00028;</mo><msub><mi>N</mi><mn>2</mn></msub><mo stretchy="false">&#x00028;</mo><mi>h</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>Parallel：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x0002B;</mo><mo>Attn</mo><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>FFN</mo><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>Parallel Block 的优势在于两个分支之间不存在直接的数据依赖，因此可以共享 Normalization，并且为矩阵乘法融合或并行调度创造机会。</p>
+<p>但它并不是完全等价的系统优化，因为 FFN 无法读取同一层 Attention 更新后的特征。</p>
+<p>目前 Serial Block 仍然是更常见的架构选择。</p><h2 id="topic34">第四部分：Position Embedding 与 RoPE</h2><p>这是本节课数学上最值得深入理解的部分。</p><h3 id="topic35">12. 为什么 Transformer 需要位置编码？</h3><p>假设有两句话：</p><div class="snippet"><small>text</small><pre>The dog bites the man.
+The man bites the dog.</pre></div><p>两句话包含几乎完全相同的单词，但语义明显不同。</p>
+<p>标准的 Attention Score 为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><msubsup><mi>q</mi><mi>i</mi><mo>&#x022A4;</mo></msubsup><msub><mi>k</mi><mi>j</mi></msub></mrow><mrow><msqrt><mrow><msub><mi>d</mi><mi>h</mi></msub></mrow></msqrt></mrow></mfrac></mrow></math></div>
+<p>如果 Q 和 K 只由 Token 的内容决定，那么这个公式本身并没有显式的位置变量。</p>
+<p>没有位置编码和位置相关 Mask 的 Self-Attention 具有 Permutation Equivariance，即输入顺序发生变化时，输出会相应地重新排列，而不会直接建立位置关系。</p>
+<p>Decoder-only Transformer 的 Causal Mask 本身可以提供一些隐式的顺序信息，但通常仍需要更明确的位置表示。</p><h3 id="topic36">13. 原始 Transformer 的 Sinusoidal Position Encoding</h3><p>原始 Transformer 将位置编码直接加到 Token Embedding 上：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msub><mi>e</mi><mi>i</mi></msub><mo>&#x0002B;</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></math></div>
+<p>其中 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>e</mi><mi>i</mi></msub></mrow></math></span> 是 Token Embedding，<span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math></span> 是位置向量。</p>
+<p>位置向量的定义为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo>&#x0002C;</mo><mn>2</mn><mi>k</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>sin</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mrow><msup><mn>10000</mn><mrow><mn>2</mn><mi>k</mi><mo>&#x0002F;</mo><mi>D</mi></mrow></msup></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo>&#x0002C;</mo><mn>2</mn><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>cos</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><mrow><msup><mn>10000</mn><mrow><mn>2</mn><mi>k</mi><mo>&#x0002F;</mo><mi>D</mi></mrow></msup></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p>不同维度使用不同频率的正弦和余弦函数。</p><h4 id="topic37">Sinusoidal Position Encoding</h4><p>正值</p>
+<p>负值</p>
+<p>16 维、32 个位置的正弦位置编码示例。不同维度对应不同变化频率。</p>
+<p>这种方法的问题并不是无法表达相对位置，而是位置和内容直接相加之后，Attention 需要进一步学习如何利用这种混合表示。</p>
+<p>RoPE 提供了一种更直接地将相对位置嵌入 Attention 内积的方法。</p><h3 id="topic38">14. RoPE 的核心思想</h3><p>RoPE 全称 Rotary Position Embedding。</p>
+<p>它不再将位置向量加到 Token Embedding 上，而是根据 Token 的位置，对 Q 和 K 向量进行旋转。</p><h4 id="topic39">14.1 从二维旋转开始理解</h4><p>假设有一个二维向量：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>q</mi><mo>&#x0003D;</mo><mo>&#x0005B;</mo><mtable><mtr><mtd><msub><mi>q</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd><msub><mi>q</mi><mn>2</mn></msub></mtd></mtr></mtable><mo>&#x0005D;</mo></mrow></math></div>
+<p>二维旋转矩阵为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>R</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x0005B;</mo><mtable><mtr><mtd><mi>cos</mi><mi>&#x003B8;</mi></mtd><mtd><mo>&#x02212;</mo><mi>sin</mi><mi>&#x003B8;</mi></mtd></mtr><mtr><mtd><mi>sin</mi><mi>&#x003B8;</mi></mtd><mtd><mi>cos</mi><mi>&#x003B8;</mi></mtd></mtr></mtable><mo>&#x0005D;</mo></mrow></math></div>
+<p>旋转之后：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mi>R</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mi>q</mi></mrow></math></div><p class="boundary">原对话可读取的内容到这里。下面接着上面的例子推导，并补充课程材料中的其余主题。</p><p>同一个二维向量在位置 1 旋转 θ，在位置 2 就旋转 2θ。这种设计为什么能够表示相对位置？</p><p>假设 Query 在位置 m，Key 在位置 n。两个向量还没旋转时，Attention Score 中有一项 qᵀk。现在我们把旋转后的向量重新代入。</p><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>R</mi><mi>m</mi></msub><mi>q</mi><msup><mo stretchy="false">&#x00029;</mo><mo>&#x022A4;</mo></msup><mo stretchy="false">&#x00028;</mo><msub><mi>R</mi><mi>n</mi></msub><mi>k</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>q</mi><mo>&#x022A4;</mo></msup><msubsup><mi>R</mi><mi>m</mi><mo>&#x022A4;</mo></msubsup><msub><mi>R</mi><mi>n</mi></msub><mi>k</mi></mrow></math></div><p>旋转矩阵的转置，恰好等于沿反方向旋转相同角度。因此，先旋转 nθ，再往回转 mθ，最后还剩多少？</p><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>R</mi><mi>m</mi><mo>&#x022A4;</mo></msubsup><msub><mi>R</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msub><mi>R</mi><mrow><mi>n</mi><mo>&#x02212;</mo><mi>m</mi></mrow></msub></mrow></math></div><p><strong>这就是 RoPE 最有意思的地方。</strong> 给 Query 和 Key 各自加入的是绝对位置，做完点积以后，旋转产生的贡献只依赖位置之差。</p><h2 id="topic40">第五部分：从一层 Transformer 到完整模型</h2><p>了解了各个组件以后，假设你要在给定参数预算下真正训练一个模型，应该把预算分给更深的网络、更多 Attention Heads，还是更宽的 FFN？</p><h3 id="L03-s15">15. RoPE 的不同频率如何编码同一个距离？</h3><section><p>在单个头内，偶数维宽 H 被分成 H/2 个二维平面。常见构造取第 j 个频率为 θⱼ=base 的 −2j/H 次方，j 从零开始。</p><p>相同的 token 距离 Δ，在各平面上造成不同的相位差。第一个平面每步约转一弧度，后面的平面转得慢。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>⟨</mi><msub><mi>R</mi><mi>m</mi></msub><mi>q</mi><mo>,</mo><msub><mi>R</mi><mi>n</mi></msub><mi>k</mi><mi>⟩</mi><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>q</mi><mi>j</mi><mo>⊤</mo></msubsup><mi>R</mi><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>m</mi><mo stretchy="false">)</mo><msub><mi>θ</mi><mi>j</mi></msub><mo stretchy="false">)</mo><msub><mi>k</mi><mi>j</mi></msub></mrow></math></div><p>取 H=8、base=10000，频率依次为 1、0.1、0.01、0.001。两位置相差一百时，各平面的相位差依次为 100、10、1、0.1 弧度。</p><p>慢平面仍能区分较远距离，快平面已经绕了很多圈。相位都来自周期函数，不能把每一维看成单调的远近刻度。</p><aside class="lab" id="lab103"><h3>动手算一算</h3><div class="fields"><label>每头宽度<input max="1000000000000.0" min="1" step="1" type="number" value="128"/></label><label>频率基数<input max="1000000000000.0" min="1e-10" step="any" type="number" value="10000"/></label><label>平面编号从1起<input max="1000000000000.0" min="1" step="1" type="number" value="16"/></label><label>位置间距<input max="1000000000000.0" min="1" step="1" type="number" value="512"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">角频率</option><option value="1">周期位置数</option><option value="2">相位差弧度</option><option value="3">同向单位向量点积</option></select></label><label>改变哪个输入<select class="axis"><option value="0">每头宽度</option><option value="1">频率基数</option><option value="2">平面编号从1起</option><option value="3">位置间距</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>尝试只把所有位置都除以四。原先相隔四步的角度现在对应一步，因而扩大了可覆盖范围，却牺牲了一部分近距离分辨率。</p><p>对不同频带施加不同缩放的动机就来自这种权衡。是否真的能外推，需要分别测短距离与长距离。</p><details><summary>一套实现把相邻通道配对，另一套把前后半区配对。你怎样检验它们的等价性？</summary><p>通道只是基的排列。若权重和旋转约定一起变换，两套表示可以等价。只有换了旋转方式却沿用原权重顺序时，模型看到的旋转平面才会改变。</p></details></section><h3 id="L03-s17">16. 从 MHA 转成 GQA，哪些权重可以直接沿用？</h3><section><p>设 D=4096、N=32、H=128，从 32 个独立 KV 头改成 8 个。Q 和输出形状维持 4096×4096。</p><p>K、V 各从 4096×4096 改为 4096×1024。可把每四个原始头按对应通道求均值，作为新共享头的初始化。</p><figure class="schema"><div class="legend">一个 KV 头被谁读取</div><div class="picture"><svg aria-label="一个 KV 头被谁读取" role="img" viewBox="0 0 668 302"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="4"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="31">一组共享 K、V</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="57">历史长度 T，头宽 d</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="4" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="160.0" y="143">查询头 0</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="160.0" y="169">独立算一行 T 个权重</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="352" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="508.0" y="143">查询头 1</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="508.0" y="169">独立算另一行权重</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="228"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="255">拼接两个 d 维结果</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="281">再做输出投影</text><path d="M334 74V94H160V111m-6 -7 6 7 6 -7 M334 94H508V111m-6 -7 6 7 6 -7 M160 186V206H508V186M334 206V224m-6 -7 6 7 6 -7" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>共享历史不等于共享注意力分布。两个 query 可以从相同的值向量中读出不同内容。</figcaption></figure><div class="wrap"><table><tr><td>对象</td><td>改动之前</td><td>改动之后</td></tr><tr><td>每层 Q 和 O 参数合计</td><td>33,554,432</td><td>33,554,432</td></tr><tr><td>每层 K 和 V 参数合计</td><td>33,554,432</td><td>8,388,608</td></tr><tr><td>一层一词的 BF16 KV</td><td>16384 B</td><td>4096 B</td></tr></table></div><p>现在看一个反例。查询更喜欢第一个键，原始两个位置分数 [4,0]。同组另一头的内容方向恰相反，平均后两位置分数可能都接近零。</p><p>先平均键再取 softmax，通常不等于各自注意力的平均。权重转换只给出了起点，质量恢复需要训练和实测。</p><p>如果把 8 个 KV 头分配到 16 路张量并行组，某些实现会复制 KV 头。于是按逻辑头数算出的节约量与全卡实际总占用不同。</p><p>第 7、8 讲的分片约束会回到架构决策本身。</p><details><summary>既然 KV 缓存缩小四倍，为什么注意力投影参数没有一起缩小四倍？</summary><p>Q 和 O 两块没有缩小。四个等大小矩阵里只有两个变成四分之一，合计保留了 62.5%。整层还包含前馈，所以总参数减少比例更低。</p></details></section><h3 id="L03-s18">17. 正则化、初始化与损失尖峰怎样联系？</h3><section><p>先区分三种常混用的量。初始化规定第一步以前每个分量的尺度。Dropout 在训练过程中随机屏蔽部分激活，并对保留项缩放。</p><p>权重衰减则在每次更新时缩小参数。即使三者都可能影响验证损失，也无法互相替代。</p><p>以 inverted dropout 为例，以概率 p 丢弃，以概率 1−p 保留并乘 1/(1−p)。</p><p>条件期望保持 x，方差却是 x²p/(1−p)。p=0.2 时，保留的值是原来的 1.25 倍。</p><p>推理时关闭随机操作，保持原值即可。</p><p>若损失突然跳高，先把异常批次的编号和检查点保存下来。用同一批在更高精度下重放，再换一批同长度文本。</p><p>异常随数据走，优先查脏样本、异常长重复或错误标签。只随精度走，检查归约和激活范围。所有样本都异常时，回看学习率、更新范数与优化器状态。</p><details><summary>降低学习率后训练恢复稳定。你会怎样追查原来的发散原因？</summary><p>降低步长也会掩盖数据异常和不稳定数值路径。它能说明这个干预有效，根因还要用相同的异常批和检查点复现，分别改变精度、数据与更新尺度。</p></details></section><h3 id="L03-s10">18. 怎样挑一套值得训练的超参数？</h3><section><p>固定总参数时，宽度翻倍会让主要投影变成四倍，因此大约只能保留四分之一的层数。更深使顺序依赖增加，更宽常有更大的矩阵乘。</p><p>硬件效率和验证损失都要量。</p><p>注意力得分除以 √H 的依据是独立单位方差分量的点积方差约 H。训练后若 Q、K 范数异常增大，softmax 仍可能集中到一个位置。</p><p>检查每层最大 logit、注意力熵和梯度范数，再考虑 QK 归一化或限制极端分数。减少 KV 头则主要针对解码带宽，第 10 讲会算出来。</p><p>实验 · 固定 tokenizer、训练 token 数和数据顺序，先比较等参数普通前馈与门控前馈，再分开比较归一化。</p><p>为每组留出小范围学习率搜索，记录多次初始化的验证损失和每秒位置数。不要同时更换 dropout、权重衰减与优化器。</p><details><summary>词表扩大一倍，为什么小模型受影响特别大？</summary><p>当 D 较小且层数少，VD 在总参数中的比例可能很高。把计算器中层数调到 4，分别比较共享与额外增加一份输出表后的预算。</p></details></section><h3 id="L03-s19">19. 设计一张真正可比较的架构消融表</h3><section><p>有四次完整训练预算，想比较归一化位置和前馈门控是否互相影响。安排 Post-Norm 与 Pre-Norm 各搭配普通 FFN 和等参数 SwiGLU。</p><p>假设损失按这四种组合分别是 3.10、3.05、2.98、2.86。门控在第一组改善 0.05，在第二组改善 0.12。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Δ</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><mn>2.86</mn><mo>−</mo><mn>2.98</mn><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><mn>3.05</mn><mo>−</mo><mn>3.10</mn><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>0.07</mn></mrow></math></div><p>这个差中之差告诉你，按该损失尺度，两项改动合用的改善超过简单相加。四次运行没有给出种子方差。</p><p>若单次波动就有 0.08，不能据此断言存在稳定交互。下一轮优先复测最关键的组合，而非继续堆叠新特性。</p><details><summary>两次训练的参数量与 token 数相同。你会怎样预测它们的用时？</summary><p>门控需要更多中间激活，矩阵形状、内核融合和内存流量也变了。除按位置比较损失，还应画相同墙钟时间下的损失，记录达到同一目标损失的累计费用。</p></details></section><h3 id="L03-s22">20. 在第一个词看起来正确时，为什么还要检查第八个位置？</h3><section><p>设一个头宽为 2 的注意力层，前四个位置已经完成 prefill。现在一次追加两个位置 4、5。</p><p>允许第 4 行看到键 0 到 4，第 5 行看到 0 到 5。我们要处理的分数矩阵只有两行六列。</p><p>若照搬方阵的左上角下三角掩码，第一行只能看到第 0 列，第二行只能看到第 0、1 列。</p><p>程序不会报维度错，输出却与完整前向完全不同。</p><div class="wrap"><table><tr><td>局部查询行</td><td>绝对位置</td><td>正确可见键</td><td>错误的左上对齐</td></tr><tr><td>0</td><td>4</td><td>0、1、2、3、4</td><td>0</td></tr><tr><td>1</td><td>5</td><td>0、1、2、3、4、5</td><td>0、1</td></tr></table></div><p>若历史长度是 P，新增 T 个查询，键长度为 P+T。局部查询 i 对键 j 的可见条件为 j≤P+i。</p><p>用 RoPE 时，查询和新键也要用真实位置 P+i。已经旋转过的历史键不应在每次读出时按当前步再次旋转。</p><p>下面在同一组固定权重下，比较整段、逐个和分块三种前向。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> sin,cos,exp,sqrt
+tokens=[(1.,0.),(0.,1.),(1.,1.),(-1.,1.),(.5,-.2),(.3,.8)]
+<strong>def</strong> rot(x,t):
+    a,b=x
+    <strong>return</strong> (a*cos(t)-b*sin(t),a*sin(t)+b*cos(t))
+<strong>def</strong> run(chunks):
+    keys,values,out=[],[],[]
+    <strong>for</strong> count <strong>in</strong> chunks:
+        start=len(keys)
+        part=tokens[start:start+count]
+        <strong>for</strong> i,(a,b) <strong>in</strong> enumerate(part):
+            keys.append(rot((a+b,b),start+i))
+            values.append((a,b))
+        <strong>for</strong> i,(a,b) <strong>in</strong> enumerate(part):
+            x,y=rot((a,b-a),start+i)
+            scores=[(x*u+y*v)/sqrt(2) <strong>for</strong> u,v <strong>in</strong> keys[:start+i+1]]
+            w=[exp(z-max(scores)) <strong>for</strong> z <strong>in</strong> scores]
+            out.append([sum(s*v[j] <strong>for</strong> s,v <strong>in</strong> zip(w,values))/sum(w)
+                        <strong>for</strong> j <strong>in</strong> range(2)])
+    <strong>assert</strong> len(out)==len(tokens)
+    <strong>return</strong> out
+ref=run([6])
+<strong>for</strong> chunks <strong>in</strong> [[1]*6,[4,2],[2,1,3]]:
+    decoded=run(chunks)
+    error=max(abs(x-y) <strong>for</strong> a,b <strong>in</strong> zip(ref,decoded) <strong>for</strong> x,y <strong>in</strong> zip(a,b))
+    print(chunks,"最大误差",error,"最后一个位置",decoded[-1])
+    <strong>assert</strong> error&lt;1e-10
+</pre><details><summary>查看示例运行结果</summary><pre>[1, 1, 1, 1, 1, 1] 最大误差 0.0 最后一个位置 [0.2888697639511894, 0.5422240356443323]
+[4, 2] 最大误差 0.0 最后一个位置 [0.2888697639511894, 0.5422240356443323]
+[2, 1, 3] 最大误差 0.0 最后一个位置 [0.2888697639511894, 0.5422240356443323]
+</pre></details></div><p>程序的值向量直接使用输入，查询和键由固定的小矩阵得到。先把旋转偏移改成每块从零开始。若每次只做一整块，仍然能通过测试。</p><p>只有把相同序列拆成不同块，才能发现跨块相位关系被破坏。再恢复旋转，把可见键改成只到局部行号，观察最先发生差异的位置。</p><details><summary>为什么只比较最后选出来的 token 可能发现不了这个错误？</summary><p>即使多个 logits 发生变化，最大项仍可能相同。应比较每个位置的连续输出、最高几个类别之间的间隔和第一处偏差。先验证单层，再验证多层，最后才比较生成文本。</p></details><details><summary>同一段新序列的 Q 和 K 一起加相同位置偏移，点积如何变化？</summary><p>只在这段内部，旋转点积只依赖位置差，整体平移会相消。与没有同样平移的历史键相乘时差值会改变。因此短块内部测试可能通过，跨历史测试却失败。</p></details><details><summary>同一批请求使用左侧填充且历史长度不同。你会怎样确定每行的 P？</summary><p>一般不能。逻辑位置、有效键掩码与物理缓存槽位需要分别记录。逐条构造不含填充的参考序列，再拿打包版本对齐比较。若采用统一物理偏移，也要保证所有相关位置与掩码保持一致。</p></details></section><h3 id="L03-s23">21. 最后一个边界条件，左填充是否会改变有效位置的答案？</h3><section><p>同一句话单独输入是 [甲,乙,丙]，混批以后是 [填充,填充,甲,乙,丙]。若查询与键都使用从零开始的物理位置，三个有效词都平移两格。</p><p>对只用相对旋转的这条路径，成对位置差保持不变。只要所有填充键都被屏蔽，且没有额外的绝对位置依赖，三个有效位置的注意力分布应一致。</p><p>现在继续生成丁。若此前缓存中的甲、乙、丙按物理位置 2、3、4 旋转，生成器却按有效长度把丁放到位置 3，那么丁与丙的相对距离变成了 −1。</p><p>这里 P 表示历史在所选逻辑坐标中的延续起点，需要与实际缓存中的位置一致。检查日志时同时打印 cache slot、position ID 和有效长度，能直接看出三者有没有混用。</p><details><summary>如果只有经过动态合批的请求出现问题，最小复现应该怎样构造？</summary><p>保留同一短请求，先单独执行，再分别和长度相同、前缀更长、提前结束的请求同批执行。固定采样并保存首次不同的查询位置，逐步取消左填充、槽位搬迁和缓存复用，定位最早出错的变换。</p></details><details><summary>给所有输入同时加一个常量位置偏移，这个测试能覆盖哪些行为？</summary><p>只能验证固定频率下相对旋转的一项不变量。若系统按总长度变频、用窗口裁剪，或存在绝对位置与其他偏置，结果可能变化。应把纯旋转检查、超长外推与缓存裁剪分开。</p></details></section><h2 id="check">留一个问题</h2><p>同一句话单独送入模型和与长句拼成一个 batch 时，最后一个有效 token 的 logits 相差很大。你怎样找出第一个产生分歧的操作？</p><details><summary>展开一种分析思路</summary><p>关掉随机层并固定精度，以有效 token 的相对次序对齐两份运行。逐层比较 embedding、旋转后的 Q/K、可见列和 softmax 输出。若这些一致，继续看最终索引是否错误地取了填充行。保存最小反例，方便回归。</p></details><h2 id="extra">课后实验与补充推导</h2><p class="note">下面是独立编写的教学扩展。可以直接展开感兴趣的实验，查看推导、实现或参考结果。</p><details class="more" id="L03-s5"><summary>从翻译模型到只做续写的解码器</summary><p>原始翻译任务有一段完整的源语言和一段逐步生成的目标语言。编码器内部可以双向看源句，解码器用交叉注意力读取编码器结果。</p><p>把任务写成「翻译指令、原句、译文」的一串位置后，一套因果自注意力就可以同时处理条件和答案。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">Token 嵌入</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">归一化</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">因果注意力</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">残差与前馈</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">词表分数</text></svg></figure><div class="wrap"><table><tr><td>组件</td><td>常见早期做法</td><td>现代解码器的一种选择</td></tr><tr><td>归一化</td><td>子层后 LayerNorm</td><td>子层前 RMSNorm</td></tr><tr><td>激活</td><td>线性、ReLU、线性</td><td>门控的 SwiGLU</td></tr><tr><td>位置</td><td>加正弦位置向量</td><td>旋转查询和键</td></tr><tr><td>注意力</td><td>每头独立 K、V</td><td>多查询头共享一组 K、V</td></tr></table></div><p>这些选择可以独立变化。比较两篇模型报告，发现更强的模型用了某种组件，只能形成假设。要确认因果效果，至少要对齐数据、计算量、训练日程和评测方式。</p></details><details class="more" id="L03-s16"><summary>完整走一遍两头因果注意力</summary><p>令序列长 3，宽 4，两个头各占 2 维，先把 Q、K、V 投影和输出投影都设成恒等。</p><p>这样可以直接观察拆头引起的差异。第一行只能关注自身。第二行第一个头与旧位置点积为零，与自己点积为 1，除以 √2 后自身权重约为 0.67。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">输入 3×4</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">两头各 3×2</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">每头 3×3</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">按行因果归一</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">合并回 3×4</text></svg></figure><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> exp,sqrt
+<strong>def</strong> head(rows):
+    out=[]
+    <strong>for</strong> t,q <strong>in</strong> enumerate(rows):
+        allowed=rows[:t+1]
+        scores=[sum(x*y <strong>for</strong> x,y <strong>in</strong> zip(q,k))/sqrt(len(q)) <strong>for</strong> k <strong>in</strong> allowed]
+        u=[exp(s-max(scores)) <strong>for</strong> s <strong>in</strong> scores]
+        w=[v/sum(u) <strong>for</strong> v <strong>in</strong> u]
+        <strong>assert</strong> abs(sum(w)-1)&lt;1e-12
+        out.append([sum(a*b <strong>for</strong> a,b <strong>in</strong> zip(w,col))
+                    <strong>for</strong> col <strong>in</strong> zip(*allowed)])
+    <strong>return</strong> out
+<strong>def</strong> attention(rows):
+    left=head([x[:2] <strong>for</strong> x <strong>in</strong> rows])
+    right=head([x[2:] <strong>for</strong> x <strong>in</strong> rows])
+    <strong>return</strong> [a+b <strong>for</strong> a,b <strong>in</strong> zip(left,right)]
+x=[[1.,0.,2.,0.],[0.,1.,1.,0.],[1.,1.,0.,1.]]
+y=attention(x)
+<strong>for</strong> row <strong>in</strong> y:
+    print([round(v,4) <strong>for</strong> v <strong>in</strong> row])
+<strong>assert</strong> y[0]==x[0]
+x[-1]=[99.,0.,0.,99.]
+<strong>assert</strong> attention(x)[:2]==y[:2]
+</pre><details><summary>查看示例运行结果</summary><pre>[1.0, 0.0, 2.0, 0.0]
+[0.3302, 0.6698, 1.6698, 0.0]
+[0.7517, 0.7517, 0.7448, 0.5035]
+</pre></details></div><p>这段程序用切片直接截去未来位置。真正的并行训练通常把未允许的分数置为负无穷，或者在分块内跳过无效区域。</p><p>若先 softmax 再把未来概率乘零，却不重新归一化，未来分数仍参与分母，修改最后一行就可能改变第一行输出。</p><details><summary>为何要同时测试无未来泄漏和每行和为一？</summary><p>总是只读自己也能通过无泄漏测试，错误归一化还可能在特定值向量上产生相同输出。检查允许区域、行和以及一个有解析解的权重，覆盖面更好。</p></details></details><details class="more" id="L03-s20"><summary>注意力头越来越宽，它会不会只看一个词？</summary><p>把一个查询放在 32 个候选键前。暂时去掉真实语义，让查询和键每一维都是独立的正负一。</p><p>单维乘积仍是等概率正负一，期望为零，方差为 1。d 维点积共有 d 项，独立时方差相加为 d，标准差就是 √d。</p><p>头宽从 16 到 1024，分数的典型起伏扩大八倍。</p><p>Softmax 不关心所有分数一起加多少，却非常关心它们一起乘多少。若第一名领先第二名 1 分，二者概率比为 e。</p><p>把分数整体乘八，概率比约为 2981。一个没有语义偏好的随机头，也可能仅凭宽度把绝大部分质量交给某个偶然领先的键。</p><p>定义熵 H=−Σp log p，取指数得到有效候选数。若恰有 m 个键等概率分担全部质量，它正好是 m。</p><p>这样就能把抽象的熵读作「大致相当于同时看了几个等权位置」。程序重复四百次，先对每行求有效数量再平均。</p><div class="bench" data-points='[["4", "9.89367", "21.14726", "28.79773"], ["8", "5.83578", "20.94809", "44.70158"], ["16", "3.5144", "20.49911", "60.88686"], ["32", "2.42155", "20.79404", "71.05479"], ["64", "1.86051", "20.68232", "78.52608"], ["128", "1.51589", "20.39148", "85.36956"], ["256", "1.31652", "20.42324", "90.67187"], ["512", "1.22399", "20.58674", "92.92181"], ["1024", "1.14833", "20.78239", "95.25981"]]'><small>参数实验　/　9 组结果</small><div class="rail"><button aria-label="上一组">−</button><label>每个头的宽度<select><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option><option>256</option><option>512</option><option>1024</option></select></label><button aria-label="下一组">＋</button></div><div class="plots"><div class="trace"><div><span>未缩放的有效候选数</span><b></b></div><svg aria-label="未缩放的有效候选数" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="30">9.89367</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="109">1.14833</text><polyline fill="none" points="116.00,25.00 169.00,61.66 222.00,82.63 275.00,92.50 328.00,97.57 381.00,100.68 434.00,102.48 487.00,103.32 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>每个头的宽度 4 · 9.89367</title></circle><circle cx="169.0" cy="61.656494394162586" data-j="1" r="4"><title>每个头的宽度 8 · 5.83578</title></circle><circle cx="222.0" cy="82.62644426952667" data-j="2" r="4"><title>每个头的宽度 16 · 3.5144</title></circle><circle cx="275.0" cy="92.49854354768684" data-j="3" r="4"><title>每个头的宽度 32 · 2.42155</title></circle><circle cx="328.0" cy="97.56665192045116" data-j="4" r="4"><title>每个头的宽度 64 · 1.86051</title></circle><circle cx="381.0" cy="100.67968959259785" data-j="5" r="4"><title>每个头的宽度 128 · 1.51589</title></circle><circle cx="434.0" cy="102.48072052806145" data-j="6" r="4"><title>每个头的宽度 256 · 1.31652</title></circle><circle cx="487.0" cy="103.31659692239684" data-j="7" r="4"><title>每个头的宽度 512 · 1.22399</title></circle><circle cx="540.0" cy="104.0" data-j="8" r="4"><title>每个头的宽度 1024 · 1.14833</title></circle><text x="116.0" y="132">4</text><text x="328.0" y="132">64</text><text x="540.0" y="132">1024</text></svg></div><div class="trace"><div><span>除以根号宽度后的有效候选数</span><b></b></div><svg aria-label="除以根号宽度后的有效候选数" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="88" x="106" y="30">21.14726</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="88" x="106" y="109">20.39148</text><polyline fill="none" points="116.00,25.00 169.00,45.82 222.00,92.75 275.00,61.92 328.00,73.60 381.00,104.00 434.00,100.68 487.00,83.59 540.00,63.14" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>每个头的宽度 4 · 21.14726</title></circle><circle cx="169.0" cy="45.81820396270052" data-j="1" r="4"><title>每个头的宽度 8 · 20.94809</title></circle><circle cx="222.0" cy="92.75036069408301" data-j="2" r="4"><title>每个头的宽度 16 · 20.49911</title></circle><circle cx="275.0" cy="61.921527865899634" data-j="3" r="4"><title>每个头的宽度 32 · 20.79404</title></circle><circle cx="328.0" cy="73.5997429742998" data-j="4" r="4"><title>每个头的宽度 64 · 20.68232</title></circle><circle cx="381.0" cy="104.0" data-j="5" r="4"><title>每个头的宽度 128 · 20.39148</title></circle><circle cx="434.0" cy="100.68107214961802" data-j="6" r="4"><title>每个头的宽度 256 · 20.42324</title></circle><circle cx="487.0" cy="83.59025946875738" data-j="7" r="4"><title>每个头的宽度 512 · 20.58674</title></circle><circle cx="540.0" cy="63.139505470417234" data-j="8" r="4"><title>每个头的宽度 1024 · 20.78239</title></circle><text x="116.0" y="132">4</text><text x="328.0" y="132">64</text><text x="540.0" y="132">1024</text></svg></div><div class="trace"><div><span>未缩放的最大权重 %</span><b></b></div><svg aria-label="未缩放的最大权重 %" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="88" x="106" y="30">95.25981</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="88" x="106" y="109">28.79773</text><polyline fill="none" points="116.00,104.00 169.00,85.10 222.00,65.86 275.00,53.77 328.00,44.89 381.00,36.76 434.00,30.45 487.00,27.78 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="104.0" data-j="0" r="4"><title>每个头的宽度 4 · 28.79773</title></circle><circle cx="169.0" cy="85.09592867948842" data-j="1" r="4"><title>每个头的宽度 8 · 44.70158</title></circle><circle cx="222.0" cy="65.85732790316825" data-j="2" r="4"><title>每个头的宽度 16 · 60.88686</title></circle><circle cx="275.0" cy="53.77124359097759" data-j="3" r="4"><title>每个头的宽度 32 · 71.05479</title></circle><circle cx="328.0" cy="44.8905096353765" data-j="4" r="4"><title>每个头的宽度 64 · 78.52608</title></circle><circle cx="381.0" cy="36.75603119103617" data-j="5" r="4"><title>每个头的宽度 128 · 85.36956</title></circle><circle cx="434.0" cy="30.45344994535766" data-j="6" r="4"><title>每个头的宽度 256 · 90.67187</title></circle><circle cx="487.0" cy="27.77906320170321" data-j="7" r="4"><title>每个头的宽度 512 · 92.92181</title></circle><circle cx="540.0" cy="25.0" data-j="8" r="4"><title>每个头的宽度 1024 · 95.25981</title></circle><text x="116.0" y="132">4</text><text x="328.0" y="132">64</text><text x="540.0" y="132">1024</text></svg></div></div><p class="tip">选择参数或点击曲线查看同一组结果。横轴按实验顺序等距排列，三幅图各用自己的纵轴范围。</p><details class="sheet"><summary>展开全部测量值</summary><div class="wrap"><table><tr><td>每个头的宽度</td><td>未缩放的有效候选数</td><td>除以根号宽度后的有效候选数</td><td>未缩放的最大权重 %</td></tr><tr><td>4</td><td>9.89367</td><td>21.14726</td><td>28.79773</td></tr><tr><td>8</td><td>5.83578</td><td>20.94809</td><td>44.70158</td></tr><tr><td>16</td><td>3.5144</td><td>20.49911</td><td>60.88686</td></tr><tr><td>32</td><td>2.42155</td><td>20.79404</td><td>71.05479</td></tr><tr><td>64</td><td>1.86051</td><td>20.68232</td><td>78.52608</td></tr><tr><td>128</td><td>1.51589</td><td>20.39148</td><td>85.36956</td></tr><tr><td>256</td><td>1.31652</td><td>20.42324</td><td>90.67187</td></tr><tr><td>512</td><td>1.22399</td><td>20.58674</td><td>92.92181</td></tr><tr><td>1024</td><td>1.14833</td><td>20.78239</td><td>95.25981</td></tr></table></div></details></div><div class="program"><button>复制代码</button>PYTHON 3 · 复现实验<pre><strong>from</strong> math <strong>import</strong> exp,log,sqrt
+<strong>from</strong> random <strong>import</strong> Random
+<strong>from</strong> statistics <strong>import</strong> mean
+rng=Random(3)
+
+<strong>def</strong> measure(scores):
+    logits=[exp(x-max(scores)) <strong>for</strong> x <strong>in</strong> scores]
+    p=[x/sum(logits) <strong>for</strong> x <strong>in</strong> logits]
+    entropy=-sum(x*log(x) <strong>for</strong> x <strong>in</strong> p <strong>if</strong> x)
+    <strong>return</strong> exp(entropy),max(p)
+
+<strong>for</strong> d <strong>in</strong> [4,8,16,32,64,128,256,512,1024]:
+    raw,scaled,peaks=[],[],[]
+    <strong>for</strong> _ <strong>in</strong> range(400):
+        # q,k 都取独立的正负一。点积等于 d 个符号之和。
+        scores=[2*bin(rng.getrandbits(d)).count("1")-d <strong>for</strong> _ <strong>in</strong> range(32)]
+        before,peak=measure(scores)
+        after,_=measure([s/sqrt(d) <strong>for</strong> s <strong>in</strong> scores])
+        raw.append(before)
+        scaled.append(after)
+        peaks.append(peak)
+    <strong>assert</strong> 1&lt;=mean(scaled)&lt;=32
+    print(d,mean(raw),mean(scaled),100*mean(peaks))</pre><details><summary>查看示例运行结果</summary><pre>4 9.893670578704505 21.14725757201657 28.797732044575714
+8 5.835778723466293 20.948094923983238 44.70157927043113
+16 3.5143950175125567 20.499106498791296 60.88686350884984
+32 2.4215487997539773 20.794038376336484 71.05479163401132
+64 1.860506724476317 20.6823157585036 78.52608359481229
+128 1.5158919318281292 20.391483960478165 85.36955663548117
+256 1.3165169265299232 20.423235328679667 90.67186890252461
+512 1.2239850009156839 20.586738939109292 92.9218095355661
+1024 1.1483319460263925 20.78238628351447 95.25981365338427
+</pre></details></div><p>当宽度为 64，未缩放的有效位置已经不到两个。到 1024 时，最大权重平均超过 95%。</p><p>除以 √d 后，候选数在二十附近波动，远没有达到均匀分布的 32。缩放保住的是相对稳定的初始尺度，模型依旧能通过学习形成非常尖锐的注意力。</p><details><summary>为什么代码直接随机生成 d 个比特，数其中有多少个 1，就能模拟一次点积？</summary><p>给定任意固定的正负一查询，乘一个独立随机正负一键后，每维乘积仍均匀独立。若正号有 m 个，点积为 m−(d−m)。这个捷径依赖合成分布，不能替代真实向量内积。</p></details></details><details class="more" id="L03-s21"><summary>分布尖锐时，哪条反向路径会接近零？</summary><p>令注意力权重 p 为分数 s 的 softmax。将分子和分母分别求导，对角项为 pᵢ(1−pᵢ)，非对角项为 −pᵢpⱼ。</p><p>设下游损失对权重的导数是 g，就能把整行雅可比乘向量改写为一次加权求和再逐项减去。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><msub><mi>s</mi><mi>i</mi></msub></mrow></mfrac><mo>=</mo><msub><mi>p</mi><mi>i</mi></msub><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><msub><mi>g</mi><mi>i</mi></msub><mo>−</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>p</mi><mi>j</mi></msub><msub><mi>g</mi><mi>j</mi></msub><mo fence="true" form="postfix" stretchy="true">)</mo></mrow></mrow></math></div><p>若某项接近 1，加权平均几乎就是这一项自己的 g，括号接近零。其他项的 p 又接近零。</p><p>只要上游 g 有界，整行分数梯度都可能很小。但是输出 O=ΣpᵢVᵢ 对获胜 V 的梯度仍接近完整上游梯度。</p><p>模型可能继续更新被选中的内容，却很难通过这一行改变选择方式。</p><p>不要把这个结论直接搬到词表交叉熵。负对数会带来与 1/p 相关的导数，和 softmax 合并后是 p 减去标签。</p><p>错误类别被极度确信时，正确项的梯度仍可能接近 −1。区分「权重混合 value」和「直接对概率取负对数」能避免很多关于饱和的误解。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">随机点积</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">分数缩放</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">行归一化</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">混合内容</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">梯度分流</text></svg></figure><details><summary>训练中某个头长期只盯第一个位置，如何判断是否有问题？</summary><p>先看这个头承担的任务和可见范围，再对比跨样本变化、查询键范数、输出投影贡献以及屏蔽该头后的损失。低熵也可能来自明确的复制或定位行为，单独的熵不能判定失效。</p></details><details><summary>键数量从 32 增至 4096，除以 √d 后有效候选数会怎样变化？</summary><p>这个缩放主要控制单个点积方差，候选数量会改变极值和分母。固定头宽再扫上下文长度，分别记录最大权重、熵及其相对最大熵 log N 的比例。</p></details></details><details class="more" id="L03-s6"><summary>把 Norm 挪一个位置为什么会有影响？</summary><p>令 F 是一个子层，N 是归一化。Post-Norm 写成 y=N(x+F(x))。Pre-Norm 写成 y=x+F(N(x))。</p><p>前者每个梯度路径都经过 N 的雅可比，后者保留一条直接从 y 回到 x 的恒等路径。</p><figure class="schema"><div class="legend">Pre-Norm 的残差连接</div><div class="picture"><svg aria-label="Pre-Norm 的残差连接" role="img" viewBox="0 0 668 302"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="4"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="31">输入 X</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="57">[B,T,D]</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="4" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="160.0" y="143">恒等路径 X</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="160.0" y="169">原表示直接保留</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="352" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="508.0" y="143">RMSNorm → Attention</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="508.0" y="169">分支输出 [B,T,D]</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="228"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="255">逐元素相加</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="281">得到下一子层的输入</text><path d="M334 74V94H160V111m-6 -7 6 7 6 -7 M334 94H508V111m-6 -7 6 7 6 -7 M160 186V206H508V186M334 206V224m-6 -7 6 7 6 -7" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>反向时，上游梯度沿恒等路径原样返回，同时还要加上经过分支雅可比的贡献。</figcaption></figure><div class="eq">J后 = Jₙ(I+Jꜰ)　　 J前 = I+JꜰJₙ</div><p>把很多层的 J前 连乘并展开，其中有一项永远是 I。这说明存在直通项，并不保证其他项不会放大或抵消它。</p><p>Pre-Norm 仍可能发生残差幅度逐层增长，所以最终读出前通常再归一化。</p><p>串行块用注意力更新后的状态作为前馈输入。并行块让两个分支读取同一份归一化结果再相加，便于合并投影或通信，但前馈分支在本层看不到注意力刚提取的信息。</p><details><summary>若每个残差分支都输出零，两种结构会分别输出什么？</summary><p>Pre-Norm 的残差块会原样输出 x。Post-Norm 仍会对 x 做归一化。用一个均值不为零的向量即可看出区别。</p></details></details><details class="more" id="L03-s7"><summary>RMSNorm 到底省掉了什么？</summary><p>取 x=[3,4]。LayerNorm 先减均值 3.5，再除以总体标准差 0.5，忽略 ε 和仿射项得到 [−1,1]。</p><p>RMSNorm 除以 √12.5，得到 [0.849,1.131]。后者的均方约为 1，均值仍不为 0。</p><p>上面的 12.5 来自 (3² + 4²)/2。直接除以向量长度 5 也能把尺度固定，为什么还要除以维度再开根号？因为单位长度向量的每个坐标平均平方只有 1/D。宽度变大时，每个坐标的典型幅度就会缩小。RMSNorm 希望控制的是<strong>每个通道的典型幅度</strong>。</p><p>对 [B,T,D] 来说，固定一条样本的一个位置，只沿最后的 D 个通道求均方。gᵢ 是第 i 个通道可学习的增益，ε 保护接近全零的行。</p><p>两个位置用同一组增益，却各算各的分母。</p><div class="eq">RMSNorm(x)ᵢ = gᵢ xᵢ / √(Σⱼ xⱼ²/D + ε)</div><p>把 x 整体乘 100，分母也近似放大 100 倍，结果近似不变。给每个维度加 100 却完全不同。</p><p>RMSNorm 去掉了中心化这一步，保留了对尺度的约束。实际速度还受融合与显存访问影响。</p></details><details class="more" id="L03-s12"><summary>为什么深度增加时，残差分支的相对作用会改变？</summary><p>写下一个 Pre-Norm 子层 x′=x+u，其中 u 是经过归一化和子层变换后写入的更新。</p><p>展开平方范数，除了两边自己的长度，还多出一个和方向相关的交叉项。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>x</mi><mo>+</mo><mi>u</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>=</mo><mo fence="false" stretchy="false">‖</mo><mi>x</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><mi>u</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mn>2</mn><msup><mi>x</mi><mo>⊤</mo></msup><mi>u</mi></mrow></math></div><p>若更新与残差方向近似不相关，并且每层贡献的均方保持为 1，初始均方也是 1，那么走过 15 个这样的子层，残差流的典型 RMS 约为 4。</p><p>相同尺度的新更新只相当于旧状态的四分之一。这解释了为什么有一条恒等梯度通路，并不意味着最后几层一定与第一层一样容易改变表示。</p><p>如果所有更新同向，15 次后的长度可能接近 16。若更新反向，甚至可能彼此抵消。要验证前一段的近似，应测更新范数、残差范数和夹角，而不能只看最终的层归一化输出。</p><p>它已经把大部分幅度信息除掉了。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">残差 x</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">归一化输入</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">分支更新 u</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">测量夹角</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">相加后再测</text></svg></figure><p>一些结构会在分支输出处增加一次归一化，或者专门对某些残差输出投影缩放初始化。这些干预作用的对象不同。</p><p>前者随当前样本变化，后者主要改变训练起点，参数学起来后效果还需跟踪。</p><details><summary>所有层的输出 RMS 都接近 1。你怎样判断残差流实际经历了什么变化？</summary><p>首先确认记录的位置。若在每个 Norm 后取值，读数接近 1 可能只是运算本身的结果。要在相加前后分别测量，并单独记录学习到的尺度参数。</p></details></details><details class="more" id="L03-s13"><summary>RMSNorm 的梯度为什么会消掉径向信息？</summary><p>设增益先取 1，r 是均方加 ε 后的平方根，y=x/r。一个输入坐标增加，既直接改变自己的分子，也通过 r 影响同一行的其他位置。</p><p>先算 r 对 xⱼ 的偏导，再用商法则。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mo>∂</mo><mi>r</mi></mrow><mrow><mo>∂</mo><msub><mi>x</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>j</mi></msub></mrow><mrow><mi>D</mi><mi>r</mi></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mfrac><mrow><mo>∂</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><mrow><mo>∂</mo><msub><mi>x</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><mrow><mi>r</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow><mrow><mi>D</mi><msup><mi>r</mi><mn>3</mn></msup></mrow></mfrac></mrow></math></div><p>把损失对 y 的梯度 g 代进去。第一项将 g 缩放，第二项沿输入向量方向减去一份投影。</p><p>若有独立的可学习增益，先把 g 与增益逐项相乘再代入。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∇</mo><mi>x</mi></msub><mi>L</mi><mo>=</mo><mfrac><mrow><mi>g</mi></mrow><mrow><mi>r</mi></mrow></mfrac><mo>−</mo><mi>x</mi><mfrac><mrow><msup><mi>x</mi><mo>⊤</mo></msup><mi>g</mi></mrow><mrow><mi>D</mi><msup><mi>r</mi><mn>3</mn></msup></mrow></mfrac></mrow></math></div><p>在 ε=0 且 x 非零时，结果和 x 点积为零。把向量整体放大一点不会改变归一化后的方向，因此这条路径对纯长度变化不敏感。</p><p>下面同时验证点积和逐坐标的数值导数。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> sqrt
+x = [1.,2.,-3.,4.]
+g = [.2,.7,-.4,.1]
+<strong>def</strong> dot(a,b):
+    <strong>return</strong> sum(t*u <strong>for</strong> t,u <strong>in</strong> zip(a,b))
+<strong>def</strong> scale(a):
+    <strong>return</strong> sqrt(dot(a,a)/len(a)+1e-6)
+<strong>def</strong> f(a):
+    <strong>return</strong> dot(a,g)/scale(a)
+r = scale(x)
+dx = [v/r-t*dot(x,g)/(len(x)*r**3) <strong>for</strong> t,v <strong>in</strong> zip(x,g)]
+<strong>for</strong> i,v <strong>in</strong> enumerate(dx):
+    a,b=x.copy(),x.copy()
+    a[i]+=1e-5
+    b[i]-=1e-5
+    num=(f(a)-f(b))/2e-5
+    print(i,round(num,7),round(v,7))
+    <strong>assert</strong> abs(v-num)&lt;1e-8
+print('radial component',dot(x,dx))
+</pre><details><summary>查看示例运行结果</summary><pre>0 0.0340805 0.0340805
+1 0.1777055 0.1777055
+2 -0.0292119 -0.0292119
+3 -0.1192818 -0.1192818
+radial component 1.5579660750386637e-07
+</pre></details></div><details><summary>加上很小的 ε 为什么还会改变理论结论？</summary><p>当输入非常小时，r 的变化不再与整体缩放成比例。点积剩下 ε(xᵀg)/r³，通常很小却不恒为零。ε 的实际大小要相对激活的均方理解。</p></details></details><details class="more" id="L03-s8"><summary>SwiGLU 的第三张矩阵来自哪里？</summary><p>普通前馈层先 D→F，再 F→D。门控前馈层除了内容分支，还需要一个并行的门分支。SiLU(z)=z·sigmoid(z)，它允许负输入贡献小的负值，和只能在 0 到 1 之间变化的概率门不同。</p><div class="eq">FFN(x) = [SiLU(xWg) ⊙ (xWu)] Wd</div><div class="eq">2D(4D) = 3DF　⇒　F = 8D/3</div><p>代入 D=768，普通层的 2×768×3072 和门控层的 3×768×2048 都是 4,718,592 个权重。</p><p>工程上还会把 F 调到适合矩阵分块和并行切分的整数倍。之后要用实际 F 重新计算。</p><aside class="lab" id="lab3"><h3>动手算一算</h3><div class="fields"><label>模型宽度<input max="1000000000000.0" min="1" step="1" type="number" value="768"/></label><label>门控宽度<input max="1000000000000.0" min="1" step="1" type="number" value="2048"/></label><label>层数<input max="1000000000000.0" min="1" step="1" type="number" value="12"/></label><label>词表行数<input max="1000000000000.0" min="1" step="1" type="number" value="32000"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">每层前馈参数</option><option value="1">每层标准注意力参数</option><option value="2">共享词表总参数（百万）</option></select></label><label>改变哪个输入<select class="axis"><option value="0">模型宽度</option><option value="1">门控宽度</option><option value="2">层数</option><option value="3">词表行数</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>这里假定所有头合计宽度等于 D，输入输出词表共享，省略偏置与归一化。只把头数从 12 改成 6，每头从 64 改成 128，投影参数总数不变，但每头的分数矩阵数和并行布局变了。</p></details><details class="more" id="L03-s14"><summary>门控层反向中的两条路径，哪条会被截断？</summary><p>令 a=xWg，b=xWu，h=SiLU(a)⊙b。上游梯度为 g，先对 b 求导得到 g⊙SiLU(a)。</p><p>再对 a 求导，会多出 b 和激活导数。令 σ 表示 sigmoid。</p><figure class="schema"><div class="legend">SwiGLU 乘法节点的反向</div><div class="picture"><svg aria-label="SwiGLU 乘法节点的反向" role="img" viewBox="0 0 668 194"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="210" x="4" y="4"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="109.0" y="31">两次输入投影</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="109.0" y="57">u = XWᵤ，g = XWg</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="210" x="229" y="4"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="31">逐元素乘法</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="57">h = u ⊙ SiLU(g)</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="210" x="454" y="4"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="559.0" y="31">下投影</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="559.0" y="57">y = hWₒ</text><rect height="70" rx="10" style="fill:var(--bg);stroke:var(--red)" width="210" x="4" y="120"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--red)" x="109.0" y="147">合回输入梯度</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="109.0" y="173">du Wᵤᵀ + dg Wgᵀ</text><rect height="70" rx="10" style="fill:var(--bg);stroke:var(--red)" width="210" x="229" y="120"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--red)" x="334.0" y="147">拆开两条梯度</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="173">du = dh ⊙ SiLU(g)</text><rect height="70" rx="10" style="fill:var(--bg);stroke:var(--red)" width="210" x="454" y="120"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--red)" x="559.0" y="147">传回隐藏层</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="559.0" y="173">dh = dy Wₒᵀ</text><path d="M214 39h13m-6 -6 6 6 -6 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M229 155h-13m6 -6 -6 6 6 6" fill="none" stroke="var(--red)" stroke-width="2.2"></path><path d="M439 39h13m-6 -6 6 6 -6 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M454 155h-13m6 -6 -6 6 6 6" fill="none" stroke="var(--red)" stroke-width="2.2"></path><path d="M559 74V116m-6 -7 6 7 6 -7" fill="none" stroke="var(--red)" stroke-width="2.2"></path><text style="font-size:15px;fill:var(--mut);text-anchor:start" x="10" y="103">前向计算 →　　　← 梯度返回</text></svg></div><figcaption>另一条分支是 dg = dh ⊙ u ⊙ SiLU′(g)。u、g、h 形状相同，任何一次逐元素乘法都不跨 token。</figcaption></figure><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∇</mo><mi>a</mi></msub><mi>L</mi><mo>=</mo><mi>g</mi><mo>⊙</mo><mi>b</mi><mo>⊙</mo><mo stretchy="false">[</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><mi>a</mi><mi>σ</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>,</mo><mspace width="2em"></mspace><msub><mo>∇</mo><mi>b</mi></msub><mi>L</mi><mo>=</mo><mi>g</mi><mo>⊙</mo><mi>a</mi><mi>σ</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></math></div><p>设 a=0、b=4、g=1。前向结果为零，内容分支 b 的梯度也为零，但门分支得到 4×0.5=2。</p><p>看到激活值为零就断言整个通道没有梯度，会把这两条路混为一谈。</p><p>再设 b=0、a=2，局面反过来。门的梯度为零，内容分支获得约 1.762。反向到输入时，两条路径都要乘各自的转置权重再相加。</p><p>若把两个上投影融合成一次大矩阵乘，拆分顺序依然必须和下游激活相符。</p><details><summary>把两半投影的权重互换，输出会怎样变化？请构造一个例子。</summary><p>一般不会。SiLU 只作用在门分支。把 a=2、b=1 与 a=1、b=2 分别代入，结果是 1.762 与 1.462。只做 shape 测试发现不了这样的权重转换错误。</p></details></details><details class="more" id="L03-s9"><summary>RoPE 为什么能让点积知道相对距离？</summary><p>把每两个通道组成平面向量。第 m 个位置旋转 mθ，第 n 个位置旋转 nθ。转置一个旋转矩阵等于往反方向旋转，把两次旋转乘起来，公共角度消失。</p><figure class="schema"><div class="legend">RoPE 在哪里改变打分</div><div class="picture"><svg aria-label="RoPE 在哪里改变打分" role="img" viewBox="0 0 668 302"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="4"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="31">位置 i 和 j</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="57">从各自隐藏行生成 q、k</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="4" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="160.0" y="143">旋转查询</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="160.0" y="169">位置 i 的 Rᵢ q</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="352" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="508.0" y="143">旋转键</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="508.0" y="169">位置 j 的 Rⱼ k</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="228"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="255">两向量点积</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="281">qᵀ Rᵢᵀ Rⱼ k</text><path d="M334 74V94H160V111m-6 -7 6 7 6 -7 M334 94H508V111m-6 -7 6 7 6 -7 M160 186V206H508V186M334 206V224m-6 -7 6 7 6 -7" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>旋转按二维通道对进行。每一对只留下位置差的相位，值向量 V 仍按注意力概率汇总。</figcaption></figure><div class="eq">(R(mθ)q)ᵀR(nθ)k = qᵀR((n−m)θ)k</div><p>若 q=k=[1,0]，得分就是 cos((n−m)θ)。把两个位置同时平移一百，得分不变。</p><p>不同通道对使用不同频率，短周期能区分局部位置，长周期变化较慢。单个余弦本身有周期，所以不能把某个分数直接解释为唯一距离。</p><div class="program"><button>复制代码</button>PYTHON 3 · 标准库<pre><strong>from</strong> math <strong>import</strong> sin, cos, isclose
+<strong>def</strong> rotate(v,t):
+    a,b = v
+    <strong>return</strong> a*cos(t)-b*sin(t), a*sin(t)+b*cos(t)
+<strong>def</strong> dot(x,y):
+    <strong>return</strong> sum(a*b <strong>for</strong> a,b <strong>in</strong> zip(x,y))
+q,k = (1.,2.), (-2.,3.)
+theta = .17
+<strong>for</strong> m,n <strong>in</strong> [(1,4),(101,104),(2,9)]:
+    left = dot(rotate(q,m*theta),rotate(k,n*theta))
+    right = dot(q,rotate(k,(n-m)*theta))
+    print(m,n,left,right)
+    <strong>assert</strong> isclose(left,right,abs_tol=1e-12)
+</pre><details><summary>查看示例运行结果</summary><pre>1 4 0.0737373024026522 0.07373730240265264
+101 104 0.07373730240266907 0.07373730240265264
+2 9 -5.011943281702035 -5.011943281702036
+</pre></details></div><details><summary>既然公式适用于任意整数位置，为什么超长上下文还会退化？</summary><p>数学上可以计算旋转，不代表模型见过这些相位组合和长距离内容。还要检查训练长度分布、频率缩放与注意力在大量候选中的竞争。</p></details></details><details class="more" id="L03-s11"><summary>从 8 个分数看注意力失稳</summary><p>假设一个查询对 8 个位置打分，只有第一个位置的 logit 为 z，其余 7 个为零。</p><p>第一项的概率是 exp(z)/(exp(z)+7)。当 z=0 时每项为 0.125，z=4 时第一项约 0.886，z=10 时约 0.99968。</p><div class="eq">∂p₁/∂z = p₁(1−p₁)</div><p>导数在接近 1 时很小。若头总是过早饱和，其他位置就很难通过该权重路径获得影响。减去最大值确实能防止指数溢出，却不会改变概率或这条导数。</p><p>这是数值稳定和分布形状两个不同问题。</p><p>把键与查询写成长度乘单位方向，点积便是两个范数的乘积再乘夹角余弦。若范数同时翻倍，分数变成四倍，即使夹角没有改变。</p><p>QK Norm 针对这个来源控制输入尺度。另一种做法通过 c·tanh(z/c) 平滑限制极值，但也会改变合法尖峰的相对大小。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">记录 QK 范数</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">检查最大分数</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">按头算熵</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">追踪梯度</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">单变量干预</text></svg></figure><details><summary>一个头几乎只关注上一个 token。你如何判断它在模型中的作用？</summary><p>局部复制和位置匹配可以合理地产生低熵。先看它是否随输入变化、是否有明确功能，以及低熵是否伴随范数爆炸或损失尖峰，再决定干预。</p></details><details><summary>宽度从 768 改为 1024、头数仍为 12，拆头时会发生什么？</summary><p>若投影总宽度等于 D 且所有头等宽，1024 不能被 12 整除。可改成 16 个 64 维头，或单独指定一个能整除的投影宽度，并重新计算输出投影的形状。</p></details></details><h2 id="driving">自动驾驶 · 模型怎么知道两张照片里是同一个骑车人？</h2><p class="note">教学扩展　·　Architectures &amp; Hyperparameters　　<a href="Autonomous-Driving.html#av03">进入整篇专题 ↗</a></p><p>前摄像头里，骑车人接近图像右边缘。右前摄像头里，他可能在左边。两个 patch 的二维位置相距很远，它们对应的物体却可能只有一个。</p><p>上一讲我们确保每张图片拿到了正确的标定。现在这些矩阵终于要派上用场了。</p><p>假设在车体坐标系中给定一个三维参考点 X。把它变换到第 v 个相机的坐标系，再通过相机内参 K 投影到图像上。以下用去畸变后的针孔模型。</p><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>X</mi><mi>c</mi></msub><mo>&#x0003D;</mo><msub><mi>R</mi><mi>v</mi></msub><mi>X</mi><mo>&#x0002B;</mo><msub><mi>t</mi><mi>v</mi></msub><mo>&#x0002C;</mo><mspace width="2em" /><mo stretchy="false">&#x00028;</mo><mi>u</mi><mo>&#x0002C;</mo><mi>v</mi><mo>&#x0002C;</mo><mn>1</mn><msup><mo stretchy="false">&#x00029;</mo><mo>&#x022A4;</mo></msup><mo>&#x0003D;</mo><mi>K</mi><msub><mi>X</mi><mi>c</mi></msub><mo>&#x0002F;</mo><msub><mi>Z</mi><mi>c</mi></msub></mrow></math></div><p>只有深度为正、投影落在有效区域时，才从该视角采样。落在图像里也不保证可见，货车可能正好挡在前面。于是几何给了我们候选位置，模型还要判断哪些观测值得相信。</p><figure><div class="wrap"><svg role="img" aria-label="BEV 网格参考点 · 更新 BEV 表示" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">BEV 网格参考点</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">按相机投影</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">筛掉无效坐标</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H91.33333333333333v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="99" style="font-size:16.0px">采样多视角特征</text><rect x="208.66666666666666" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="99" style="font-size:16.0px">聚合有效证据</text><path d="M184.66666666666666 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="99" style="font-size:16.0px">更新 BEV 表示</text><path d="M393.3333333333333 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>BEV 网格参考点 · 更新 BEV 表示</figcaption></figure><p>BEVFormer 的空间交叉注意力把 BEV query 和不同相机中的相关区域连了起来。可以把它和 Lecture 3 的位置编码放在一起想。RoPE 让点积能利用序列的相对位移，标定让模型能利用多个视角之间的投影关系。两者表达的是不同的几何关系。</p><p>做一次小扰动。焦距为 1000 像素，光轴附近的水平角偏差为 0.5°，投影大约偏 1000×0.00873 ≈ 8.7 像素。对整辆货车可能不明显，对一条细窄的车轮边缘却足以改变采样内容。</p><p><strong>换一台安装高度不同的相机以后，怎样判断精度下降是几何问题还是图像风格变化？</strong></p><details><summary>展开一种分析思路</summary><p>先冻结图像内容，只改投影参数，检查已知地标的重投影误差。再固定校正后的几何，对亮度、色彩和模糊做独立扰动。最后检查跨视角重叠区的匹配和下游规划，避免仅凭端到端分数归因。</p></details><p class="paper"><a href="https://arxiv.org/abs/2203.17270">BEVFormer · 多相机与历史 BEV 特征融合 ↗</a></p><h2 id="sources">课程资料与编写说明</h2><p class="note">主体按《视频内容总结》中可读取的回答排版，保留讲解顺序。图表和交互演示按文字、参数和可恢复的数据重建，部分图为重新绘制的教学示意。原回答中给出的时间范围可用于粗略定位。</p><p class="end"><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_03.pdf">官方讲义 ↗</a>　<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV">课程播放列表 ↗</a>　<a href="https://cs336.stanford.edu/">Stanford CS336 ↗</a></p><div class="navend"><a href="Lecture-02.html">← 第 2 讲</a><a href="index.html">全书目录</a><a href="Lecture-04.html">第 4 讲 →</a></div></article></main><script>const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement
+q('#tone').onclick=()=>root.classList.toggle('dark');root.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+q('#menu').onclick=()=>q('nav').classList.toggle('show')
+q('nav').onclick=e=>{if(e.target.closest('a'))q('nav').classList.remove('show')}
+q('#find').oninput=e=>{let s=e.target.value.toLowerCase().trim();for(let a of all('nav a'))a.hidden=!a.textContent.toLowerCase().includes(s)}
+let links=all('nav a'),heads=links.map(a=>q(a.hash)),last
+function track(){let j=0;for(let i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top>105)break;j=i}
+if(last!==j){links[last]?.classList.remove('active');last=j;let a=links[j];a.classList.add('active');let r=a.getBoundingClientRect();if(innerWidth>1000&&(r.bottom>innerHeight-20||r.top<70))q('nav').scrollTop+=r.top-innerHeight*.45}
+q('#read').style.width=100*scrollY/Math.max(1,root.scrollHeight-innerHeight)+'%'}
+onscroll=track;track()
+
+all('.snippet pre').forEach(p=>{let btn=document.createElement('button');btn.textContent='复制';p.parentNode.insertBefore(btn,p);btn.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);btn.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='已选中'}setTimeout(()=>btn.textContent='复制',1500)}})
+
+const pref='cs336-reader-theme'
+function setTheme(dark){root.classList.toggle('dark',dark);q('#tone').textContent=dark?'浅色':'深色'}
+let opt;try{opt=localStorage.getItem(pref)}catch{}
+setTheme(opt?opt==='1':matchMedia('(prefers-color-scheme:dark)').matches)
+q('#tone').onclick=()=>{let b=!root.classList.contains('dark');setTheme(b);try{localStorage.setItem(pref,b?'1':'0')}catch{}}
+function focusPart(id){
+ const el=document.getElementById(id);if(!el)return
+ for(let a=el;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true
+ el.scrollIntoView();track()
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(!a)return
+ let link=a.getAttribute('href')||''
+ if(link.startsWith('#')){
+   e.preventDefault()
+   if(window===parent)history.replaceState(null,'',link)
+   else if(parent.mark)parent.mark(link.slice(1))
+   focusPart(link.slice(1))
+ }
+ if(/^(index|Autonomous-Driving|Lecture-\d+)\.html/.test(link)&&window!==parent&&parent.turn){e.preventDefault();parent.turn(link)}
+})
+if(location.hash&&window===parent)focusPart(location.hash.slice(1))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')q('nav').classList.remove('show')})
+for(let a of all('a[href^=http]')){a.target='_blank';a.rel='noopener noreferrer'}
+</script><script>(()=>{
+;(()=>{const loss=(n,d)=>1.69+406.4/n**.34+410.7/d**.28
+const fmt=x=>!Number.isFinite(x)?'超出范围':x&& (Math.abs(x)<.0001||Math.abs(x)>1e9)?x.toExponential(3):(+x.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:8})
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const met=xs=>tb(['观察量','当前值'],xs.map(([k,v])=>[k,typeof v==='number'?fmt(v):v]))
+function plot(fs,x0,x1,keys,caption){
+ let data=fs.map(f=>Array.from({length:81},(_,i)=>f(x0+i*(x1-x0)/80))),lo=Math.min(...data.flat()),hi=Math.max(...data.flat()),colors=['#148272','#c26733','#597cc2']
+ return '<svg viewBox="0 0 560 210" role="img" aria-label="'+caption+'"><path d="M84 14V178H538" fill="none" stroke="var(--quiet)"/>'+data.map((v,k)=>'<polyline fill="none" stroke="'+colors[k]+'" stroke-width="3" points="'+v.map((y,j)=>(84+454*j/80)+','+(175-155*(y-lo)/(hi-lo||1))).join(' ')+'"/>').join('')+'<text x="4" y="24">'+fmt(hi)+'</text><text x="4" y="172">'+fmt(lo)+'</text><text x="85" y="199">'+fmt(x0)+'</text><text x="535" y="199" text-anchor="end">'+fmt(x1)+'</text></svg><div>'+keys.map((x,i)=>'<span style="color:'+colors[i]+'">━ '+x+'</span>').join('　')+'</div><small>'+caption+'</small>'
+}
+function sim(id,fn){
+ let el=document.getElementById(id),out=el.querySelector('.answer'),c=[...el.querySelectorAll('input,textarea')],init=c.map(i=>i.value)
+ function calc(){let v=c.map(i=>{if(i.type==='range')i.previousElementSibling.textContent=i.value;return i.tagName==='TEXTAREA'?i.value:+i.value})
+ out.innerHTML=c.some(i=>!i.validity.valid||!i.value.trim())?'请填入有效数值或文本。':fn(...v)}
+ el.oninput=calc;el.querySelector('button').onclick=()=>{c.forEach((i,j)=>i.value=init[j]);calc()};calc()
+}
+function demo(k,a,b,c,d){
+ let p='',m=[],seq=n=>Array.from({length:n},(_,i)=>i),str=v=>v.map(fmt).join('　'),vec=f=>str([1,2,3,4].map(v=>f(v))),sq=Math.sqrt
+ switch(k){
+ case 'quant':{
+ let dx=a*Math.floor(c/a+.5000001),dy=a*Math.floor(d/a+.5000001),z=245/Math.max(1,b*c,b*dx,b*d,b*dy)
+ let line=(x,y,col,dash)=>'<path d="M35 290L'+(35+x*b*z)+' '+(290-y*b*z)+'" stroke="'+col+'" fill="none" stroke-width="3" stroke-dasharray="'+dash+'"/><circle cx="'+(35+x*b*z)+'" cy="'+(290-y*b*z)+'" r="4" fill="'+col+'"/>'
+ p='<svg role="img" aria-label="真实轨迹与量化重建轨迹" viewBox="0 0 500 320"><path d="M35 23V290H298" stroke="var(--quiet)" fill="none"/>'+line(c,d,'var(--accent)','0')+line(dx,dy,'var(--red)','6 3')+'<text x="309" y="111" fill="var(--accent)">实线　真实位移</text><text x="309" y="147" fill="var(--red)">虚线　量化重建</text><text x="37" y="309">向前 →</text><text x="12" y="17">横移 ↑</text></svg>'
+ m=[['重建的每步位移 · 米','('+fmt(dx)+', '+fmt(dy)+')'],['向前偏差 · 米',b*(dx-c)],['横移偏差 · 米',b*(dy-d)],['终点误差 · 米',b*Math.hypot(dx-c,dy-d)]];break}
+
+ case 'bpe':{let v=[[97,98,97,98,97,98,97,98,97,99],[256,256,256,256,97,99],[257,257,97,99],[258,97,99]][a]
+ p='<p>'+v.join(' · ')+'</p>';m=[['序列长度',v.length],['词表大小',256+a],['压缩倍数',10/v.length]];break}
+ case 'sft':return tb(['输入片段','用户消息','助手角色','回答内容','结束符'],[['目标数',0,0,a,1],['计分','忽略','忽略','计入','计入']])+'这里示范一种包含结束符的训练约定。'
+ case 'stride':return tb(['Shape','Stride','逻辑行'],[a?['[3,2]','[1,3]','[1,4]　[2,5]　[3,6]']:['[2,3]','[3,1]','[1,2,3]　[4,5,6]']])+'底层存储始终是 1, 2, 3, 4, 5, 6。'
+ case 'roof':p=plot([x=>Math.min(x*c,b)],0,800,['TFLOP/s 上限'],'横轴为 FLOPs/byte。折点是峰值算力与带宽之比。');m=[['折点',b/c],['当前上界 · TFLOP/s',Math.min(a*c,b)],['当前瓶颈',a*c<b?'带宽':'算力']];break
+ case 'norm':return tb(['向量','各通道的值'],[['x',vec(v=>b*v+a)],['LayerNorm',vec(v=>(v-2.5)/sq(1.25))],['RMSNorm',vec(v=>(v*b+a)/sq(7.5*b*b+5*b*a+a*a))]])+'取 x = [1,2,3,4] × 缩放倍数 + 偏移，忽略 ε。'
+ case 'act':{let f=[x=>Math.max(0,x),x=>.5*x*(1+Math.tanh(sq(2/Math.PI)*(x+.044715*x**3))),x=>x/(1+Math.exp(-x))],n=['ReLU','GELU','SiLU']
+ return plot(f,-5,5,n,'函数值曲线。下表用中心差分近似导数。')+tb(['函数','值','梯度'],f.map((g,i)=>[n[i],fmt(g(a)),!i&&!a?'不可导':fmt((g(a+.00001)-g(a-.00001))/.00002)]))}
+ case 'systolic':return tb(['行 / 列',0,1,2,3],seq(4).map(i=>[i,...seq(4).map(j=>{let t=a-1-i-j;return t<0||t>=4?'·':'k='+t})]))+'标为 k 的单元正在将 A[i,k] × B[k,j] 加到 C[i,j]。'
+ case 'tile':return '<p>对左上角的输出块 C[0:2,0:2]，本轮加上</p><b>A[0:2,'+(2*a-2)+':'+2*a+'] × B['+(2*a-2)+':'+2*a+',0:2]</b><p>已经完成 '+a+' / 4 轮。每个输出元素累加了 '+a*2+' 项。</p>'
+ case 'bank':{let banks=seq(32).map(i=>i*a%32);return '按线程编号排列的 bank<br>'+banks.join(' · ')+met([['命中 bank 数',new Set(banks).size],['冲突倍数',32/new Set(banks).size]])}
+ case 'overlap':{let t=Math.min(a,b)*c/100;m=[['串行 · ms',a+b],['重叠后 · ms',a+b-t],['加速倍数',(a+b)/(a+b-t)]];p='<div class="track"><b style="width:'+100*a/(a+b)+'%">计算</b><b style="background:#99603c;margin-left:'+100*(a-t)/(a+b)+'%;width:'+100*b/(a+b)+'%">通信</b></div>';break}
+ case 'mask':return tb(['offset','可访问','操作'],seq(4).map(i=>[4*a+i,4*a+i<10?'True':'False',4*a+i<10?'读写':'屏蔽']))
+ case 'sp':{let x=a*b*4096*32/2**30,y=d*5*32*a/4096;m=[['无 TP · GiB',x*(34+y)],['TP · GiB',x*(10+(24+y)/c)],['TP + SP · GiB',x*(34+y)/c]];break}
+ case 'ra':return tb(['设备','常驻查询','本轮到达','需计算的键块'],seq(4).map(i=>['GPU '+i,'Q'+i,'KV'+((i-a+4)%4),(i-a+4)%4>i?'因果遮罩跳过':'参与计算']))+'每轮沿 0 → 1 → 2 → 3 → 0 轮转一块 KV。'
+ case 'causal':return tb(['设备','可见的 Q-K 对数'],seq(4).map(i=>[i,fmt(i*a*a+a*(a+1)/2)]))
+ case 'power':p=plot([x=>b?Math.log10(10)-a*x:10*x**(-a)],b?0:1,b?3:100,['Excess loss'],b?'两轴均取以 10 为底的对数。':'横轴为相对规模，纵轴为 10x⁻ᵅ。');m=[['扩大十倍后的降幅 · %',100*(1-10**(-a))],['减半所需规模倍数',2**(1/a)]];break
+ case 'mean':p=plot([x=>Math.exp(-x*x*a/2)],-2,2,['相对密度'],'正态总体，σ² = 1，曲线峰值统一设为 1。');m=[['MSE',1/a],['RMSE',1/sq(a)]];break
+ case 'cross':return plot([x=>10**(-a*x),x=>1.7*10**(-b*x)],0,4,['A','B'],'横轴为相对规模的 log₁₀，初始误差取 1 与 1.7。')
+ case 'iso':{let C=10**a,N=(.34*406.4/(.28*410.7)*(C/6)**.28)**(1/.62),D=C/(6*N)
+ p=plot([x=>loss(N*2**x,D/2**x)],-4,4,['预测 loss'],'横轴为模型大小相对最优规模的 log₂，固定 C ≈ 6ND。');m=[['最优 N · B',N/1e9],['当前 N · B',N*b/1e9],['当前 D · B',D/b/1e9],['当前 loss',loss(N*b,D/b)],['最优 loss',loss(N,D)]];break}
+ case 'wsd':{let v=seq(a).map(i=>100*b**i),t=v.reduce((x,y)=>x+y),s=v[a-1]*(1-c/100)+t*c/100;m=[['各终点 · 步',str(v)],['独立训练',t],['共享稳定主线',s],['节约比例 · %',100*(1-s/t)]];break}
+ case 'ellipse':return '<svg viewBox="0 0 480 200"><circle cx="100" cy="100" r="51" fill="var(--tint)" stroke="var(--accent)"/><text x="205" y="105">→</text><ellipse cx="350" cy="100" rx="'+a*18+'" ry="'+b*18+'" fill="var(--tint)" stroke="var(--accent)"/></svg>左图为单位圆，右图按轴比单独缩放。'+met([['条件数',Math.max(a,b)/Math.min(a,b)]])
+ case 'orth':return tb(['奇异值','第一项','第二项','第三项'],[['原矩阵',3,1,.1],['当前矩阵',...a?[1,1,1]:[3,1,.1]]])
+ case 'newton':{let x=a;return tb(['迭代','σ'],seq(b+1).map(t=>{if(t)x=(3*x-x**3)/2;return[t,fmt(x)]}))}
+ case 'length':return tb(['候选','目标概率','得分'],[['A','0.4',fmt(Math.log(.4))],['B','0.6 × 0.6',fmt(Math.log(.6)*(a?1:2))]])+'得分最高的候选为 '+(a?'B':'A')+'。'
+ case 'bloom':{let v=seq(10).map(i=>+(!!((a&&[1,3,6].includes(i))||(b&&[2,4,7].includes(i)))));return 'A 置位 1、3、6，B 置位 2、4、7。位图从 0 开始。<p>'+v.join('　')+'</p>查询 C 的位置 1、4、6。'+(v[1]*v[4]*v[6]?'全部为 1，出现假阳性。':'含有 0，确定不存在。')}
+ case 'shingle':case 'jacc':{let f=s=>{let t=s.trim().split(/\s+/);return new Set(seq(Math.max(0,t.length-a+1)).map(i=>t.slice(i,i+a).join(' ')))},A=f(b||'the cat sat on the mat'),B=f(c||''),I=[...A].filter(x=>B.has(x)).length,U=A.size+B.size-I
+ let show=(s,t)=>[...s].map(v=>t.has(v)?'<b>'+esc(v)+'</b>':esc(v)).join(' / ')
+ return k==='shingle'?show(A,B)+'　不同片段数 '+A.size:'A　'+show(A,B)+'<br>B　'+show(B,A)+'<p>交集 '+I+'，并集 '+U+'。'+(U?'Jaccard = '+fmt(I/U):'没有生成片段，请减小 k。')+'</p>'}
+ }
+ return p+met(m)
+}
+
+sim('sim178',(a,b,c,d,e)=>demo('norm',a,b,c,d));
+sim('sim514',(a,b,c,d,e)=>demo('act',a,b,c,d));
+sim('sim691',(a,b,c,d,e)=>met([['普通 FFN · M',8*a*a/1e6],['SwiGLU 中间宽度',256*Math.max(1,Math.round(a/96))],['SwiGLU · M',3*a*256*Math.max(1,Math.round(a/96))/1e6]]))
+})();
+})()</script><script>(()=>{const $=x=>document.querySelector(x),all=x=>[...document.querySelectorAll(x)],root=document.documentElement;
+window.addEventListener('beforeprint',()=>{for(const n of all('details:not([open])')){n.dataset.printOpen='1';n.open=true}});window.addEventListener('afterprint',()=>{for(const n of all('details[data-print-open]')){n.open=false;delete n.dataset.printOpen}});
+all('.program>button').forEach(b=>b.onclick=async()=>{let p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(p);b.textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}})
+for(let panel of all('aside:not(.lab)')){
+let fields=[...panel.querySelectorAll('input,select')],init=fields.map(e=>e.value),out=panel.querySelector('output')
+function update(){
+let x=fields.map(e=>+e.value);out.textContent='请检查输入，长度和批量须为正整数，接受率范围为 0–100%。'
+if(fields.some((e,i)=>!e.value||x[i]<0||!Number.isFinite(x[i])||x[i]>1e10))return
+let f=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:3})
+if(panel.id==='calc'){
+let [B,S,K,n,w,c,h,b]=x;if(!B||!S||!w||!c||!Number.isInteger(B)||!Number.isInteger(S))return
+n=n||(2*32000*5120+40*(3*5120*13824+2*5120*128*(40+K)))/1e9
+let A=n*h/8,m=2*40*K*128*S*b/8/1e9,M=A+B*m,t=M/w
+out.innerHTML='参数 '+f(n)+' B（十亿） · 权重 '+f(A)+' GB · KV '+f(B*m)+' GB<br>总占用 <b>'+f(M)+' GB</b>　'+(M>c?'超出容量，以下仅为假设值':'未超容量，尚未预留工作区')+'<br>最多 '+Math.max(0,Math.floor((c-A)/m))+' 条 · 单步 '+f(t)+' ms<br>单人 '+f(1000/t)+' token/s · 全卡 <b>'+f(1000*B/t)+' token/s</b><br>每人至少 50 token/s 时，容量与带宽合计最多允许 <b>'+Math.max(0,Math.floor((Math.min(c,20*w)-A)/m))+' 人</b>'
+}else{
+let [k,a,d,v,t,r]=x;if(!Number.isInteger(k)||!k||a>100||!v||!t)return
+let y=a===100?k+1:(1-(a/100)**(k+1))/(1-a/100),ms=(k*d+v+r)/y
+out.textContent='平均提交 '+f(y)+' 词 / 轮　·　每词 '+f(ms)+' ms　·　相对速度 '+f(t/ms)+' ×（低于 1 表示变慢）'
+}}
+panel.oninput=update;panel.querySelector('button').onclick=()=>{fields.forEach((e,i)=>e.value=init[i]);update()};update()}
+
+function lab(id,fn,valid){
+let panel=document.getElementById(id);if(!panel)return
+let fields=[...panel.querySelectorAll('input')],out=panel.querySelector('output'),bars=panel.querySelector('.bars'),sel=panel.querySelector('select'),labels=fields.map(x=>x.parentElement.textContent)
+let fmt=n=>Math.abs(n)>1e10||(n!==0&&Math.abs(n)<.0001)?n.toExponential(3):n.toLocaleString('zh-CN',{maximumFractionDigits:5})
+function calc(){
+let v=fields.map(x=>+x.value);out.textContent='请检查数值范围，数量取正整数，比例不超过 100%。';bars.replaceChildren()
+if(fields.some(x=>!x.value||!x.checkValidity()))return
+if(!valid(...v)){out.textContent=({lab4:'每次激活的专家数不能超过专家总数。',lab6:'拆分流量至少含读与写两份。',lab11:'退火阶段须短于总预算。',lab103:'每头宽度需为偶数，平面编号不能超过其一半。',lab109:'服务已用尽预算，请增大总计算或降低服务开销。',lab212:'准确率差不能大于不一致比例。',lab113:'没有保留下来的文档，比例无定义。',lab114:'未选出任何文档，精确率无定义。',lab216:'有效位置不能超过槽位数乘以总步数。',lab118:'深度请设置在 1 至 1000 之间。',lab218:'在给定假设下不会出现该失败记录，请更改命中率或成功率。',lab213:'两组都没有合格文档，召回率无定义。',lab219:'依赖链时长不能超过给定三项串行总时长。'})[id]||'请检查输入组合。';return}
+let rows=fn(...v);if(rows.some(x=>!Number.isFinite(x[1]))){out.textContent='结果超出数值范围，请缩小输入。';return}
+out.innerHTML=rows.map(([l,n])=>'<div><span>'+l+'</span><b>'+fmt(n)+'</b></div>').join('')
+let j=+sel.value,axis=+panel.querySelector('.axis').value,sets=[]
+for(let f of [.25,.5,1,1.5,2]){let p=v.slice();p[axis]=fields[axis].step==='1'?Math.max(1,Math.round(v[axis]*f)):v[axis]*f
+if(p[axis]>+fields[axis].max||!valid(...p)||sets.some(i=>i[0]===p[axis]))continue
+let y=fn(...p)[j][1];if(Number.isFinite(y))sets.push([p[axis],y])}
+let max=Math.max(...sets.map(x=>Math.abs(x[1])),1e-20);for(let [k,n] of sets){let row=document.createElement('div');row.innerHTML=labels[axis]+' '+fmt(k)+'　→　<span>'+fmt(n)+'</span><i style="width:'+100*Math.abs(n)/max+'%;opacity:'+(k===v[axis]?1:.4)+'"></i>';bars.append(row)}
+}
+panel.oninput=calc;panel.querySelector('button').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);panel.querySelectorAll('select').forEach(e=>e.selectedIndex=0);calc()};calc()}
+for(let w of all('.bench')){
+let tab=w.querySelector('select'),steps=JSON.parse(w.dataset.points),cards=[...w.querySelectorAll('.trace')],buttons=w.querySelectorAll('button')
+function draw(j){
+ tab.selectedIndex=j;buttons[0].disabled=j===0;buttons[1].disabled=j===steps.length-1;
+ cards.forEach((card,k)=>{card.querySelector('b').textContent=steps[j][k+1];card.querySelectorAll('circle').forEach((c,i)=>{c.classList.toggle('pin',i===j);c.setAttribute('r',i===j?7:4)})})
+}
+tab.onchange=()=>draw(tab.selectedIndex);buttons.forEach((el,k)=>el.onclick=()=>draw(tab.selectedIndex+(k?1:-1)))
+for(let chart of w.querySelectorAll('svg'))chart.onclick=e=>{let bounds=chart.getBoundingClientRect(),v=((e.clientX-bounds.left)*580/bounds.width-116)/424;draw(Math.max(0,Math.min(steps.length-1,Math.round(v*(steps.length-1)))))}
+draw(Math.floor((steps.length-1)/2))
+}
+lab('lab1',(a,b,c,d)=>[['训练位置（百万）',a/b],['嵌入参数（百万）',c*d/1e6],['词表投影（TFLOPs）',2*a*c*d/b/1e6]],(a,b,c,d)=>true);
+lab('lab101',(a,b,c,d)=>[['完整分数表 MiB',2*a*c/1048576],['按位置分块 MiB',2*Math.min(a/d,1)*d*c/1048576],['投影 GFLOPs',2*a*b*c/1e9],['共享词表权重 MiB',2*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab2',(a,b,c,d)=>[['训练状态 GB',16*a/1000],['单层概率 GB',2*b*c*c*d/1e9],['八层与状态 GB',16*a/1000+16*b*c*c*d/1e9]],(a,b,c,d)=>true);
+lab('lab102',(a,b,c,d)=>[['全部激活 GiB',a*c/1024],['分段激活 GiB',(Math.ceil(a/b)+Math.min(a,b))*c/1024],['分段总量 GiB',d+(Math.ceil(a/b)+Math.min(a,b))*c/1024]],(a,b,c,d)=>true);
+lab('lab3',(a,b,c,d)=>[['每层前馈参数',3*a*b],['每层标准注意力参数',4*a*a],['共享词表总参数（百万）',(c*(3*a*b+4*a*a)+a*d)/1e6]],(a,b,c,d)=>true);
+lab('lab103',(a,b,c,d)=>[['角频率',b**(-2*(c-1)/a)],['周期位置数',2*Math.PI*b**(2*(c-1)/a)],['相位差弧度',d*b**(-2*(c-1)/a)],['同向单位向量点积',Math.cos(d*b**(-2*(c-1)/a))]],(a,b,c,d)=>a%2===0 && c<=a/2);
+lab('lab4',(a,b,c,d)=>[['路由专家总量（百万）',a*c],['每词激活（百万）',b*c],['平均分派行数每专家',d*b/a]],(a,b,c,d)=>a>=b);
+lab('lab104',(a,b,c,d)=>[['递推状态 KiB',4*a*(b+1)*d/1024],['窗口缓存 KiB',2*(a+b)*c*d/1024],['容量相等的窗口',2*a*(b+1)/(a+b)]],(a,b,c,d)=>true);
+lab('lab5',(a,b,c,d)=>[['算术强度',c/d],['算力时间 ms',c/a],['带宽时间 ms',d/b],['理想下界 ms',Math.max(c/a,d/b)]],(a,b,c,d)=>true);
+lab('lab105',(a,b,c,d)=>[['拆分流量 MB',7*a*a*b/1e6],['融合流量 MB',2*a*a*b/1e6],['串行拆分微秒',3*d+7*a*a*b/(c*1000)],['串行融合微秒',d+2*a*a*b/(c*1000)]],(a,b,c,d)=>true);
+lab('lab6',(a,b,c,d)=>[['拆分流量 MB',a*b*d],['融合流量 MB',2*a*b],['理想节约 ms',a*b*(d-2)/c]],(a,b,c,d)=>d>=2);
+lab('lab106',(a,b,c,d)=>[['二次幂块宽',2**Math.ceil(Math.log2(a))],['有效槽百分比',100*a/(2**Math.ceil(Math.log2(a)))],['每线程平均槽位',2**Math.ceil(Math.log2(a))/(32*d)],['理想输入输出 MiB',2*a*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab7',(a,b,c,d)=>[['每卡发送 MB',2*(a-1)*b/a],['延迟项 ms',2*(a-1)*d/1000],['总时间 ms',2*(a-1)*(d/1000+b/a/c)]],(a,b,c,d)=>true);
+lab('lab107',(a,b,c,d)=>[['算法 GB每秒',1000*b/c],['环归一化 GB每秒',2000*(a-1)*b/(a*c)],['每卡发送 GB',2*(a-1)*b/a],['固定延迟毫秒',2*(a-1)*d/1000]],(a,b,c,d)=>true);
+lab('lab8',(a,b,c,d)=>[['完整复制 GB',16*a+c+d],['阶段一 GB',(4+12/b)*a+c+d],['阶段二 GB',(2+14/b)*a+c+d],['全分片 GB',16*a/b+c+d]],(a,b,c,d)=>true);
+lab('lab108',(a,b,c,d)=>[['临界本地位置',1000*a/b],['完整块计算 ms',4*c*c*d/(a*1e9)],['单块传输 ms',4*c*d/(b*1e6)],['两者可重叠后 ms',Math.max(4*c*c*d/(a*1e9),4*c*d/(b*1e6))]],(a,b,c,d)=>true);
+lab('lab9',(a,b,c,d)=>[['参数扩大倍数',a**(c/(b+c))],['数据扩大倍数',a**(b/(b+c))],['新参数十亿',d*a**(c/(b+c))]],(a,b,c,d)=>true);
+lab('lab109',(a,b,c,d)=>[['推理支出',2*b*c],['可训练位置十亿',(a-2*b*c)/(6*c)],['剩余训练预算百分数',100*(1-2*b*c/a)]],(a,b,c,d)=>a>2*b*c);
+lab('lab11',(a,b,c,d)=>[['独立训练',a+b+c],['复用后成本',Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100],['节约百分比',100*(1-(Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100)/(a+b+c))]],(a,b,c,d)=>d<100);
+lab('lab111',(a,b,c,d)=>[['总更新步数',Math.ceil(1000*a/b)],['预热占比百分数',100*c/Math.ceil(1000*a/b)],['总训练分钟',Math.ceil(1000*a/b)*d/60000],['每秒位置',1e6*b/d]],(a,b,c,d)=>true);
+lab('lab211',(a,b,c,d)=>[['估算噪声尺度',a*c/b],['批量相对临界倍数',d*b/(a*c)],['二次模型相对进展 %',100*d/(d+a*c/b)]],(a,b,c,d)=>true);
+lab('lab12',(a,b,c,d)=>[['平均损失',a/b],['perplexity',Math.exp(a/b)],['每字节比特',a/c/Math.LN2]],(a,b,c,d)=>true);
+lab('lab112',(a,b,c,d)=>[['甲准确率百分数',40+0.5*a],['乙准确率百分数',65+0.2*a],['甲预期损失',b*(a/100*.10*c+(1-a/100)*.60*d)],['乙预期损失',b*(a/100*.15*c+(1-a/100)*.35*d)]],(a,b,c,d)=>true);
+lab('lab212',(a,b,c,d)=>[['标准误百分点',100*Math.sqrt((b/100-(c/100)**2)/a)],['正态近似半宽百分点',196*Math.sqrt((b/100-(c/100)**2)/a)],['估计所需题数',Math.ceil(1.96**2*(b/100-(c/100)**2)/(d/100)**2)]],(a,b,c,d)=>c<=b);
+lab('lab13',(a,b,c,d)=>[['长文篇数占比 %',100*a/(a+c)],['长文 token 占比 %',100*a*b/(a*b+c*d)],['截到128后占比 %',100*a*Math.min(b,128)/(a*Math.min(b,128)+c*Math.min(d,128))]],(a,b,c,d)=>true);
+lab('lab113',(a,b,c,d)=>[['预计保留技术文档',d*a*b/10000],['预计保留其他文档',d*(100-a)*c/10000],['保留后技术占比百分数',100*a*b/(a*b+(100-a)*c)]],(a,b,c,d)=>a*b+(100-a)*c>0);
+lab('lab213',(a,b,c,d)=>[['合格保留万篇',a*c/100],['漏掉合格万篇',b*d/100],['原始总体合格率 %',100*(a*c+b*d)/(100*(a+b))],['估算召回率 %',100*a*c/(a*c+b*d)]],(a,b,c,d)=>a*c+b*d>0);
+lab('lab14',(a,b,c,d)=>[['候选概率 %',100*(1-(1-(a/100)**c)**b)],['签名长度',b*c],['全部配对数',d*(d-1)/2]],(a,b,c,d)=>true);
+lab('lab114',(a,b,c,d)=>[['合格保留',a*b*c/10000],['误收数量',a*(100-b)*d/10000],['保留中合格百分数',100*b*c/(b*c+(100-b)*d)]],(a,b,c,d)=>b*c+(100-b)*d>0);
+lab('lab214',(a,b,c,d)=>[['大模型遍数',a*b/(100*c)],['直接缩小的遍数',a*b/(100*c*d)],['同步缩小后的库容量 M',1000*c/d],['同步缩小的遍数',(a/d)*b/100/(c/d)]],(a,b,c,d)=>true);
+lab('lab15',(a,b,c,d)=>[['相对偏好分数',c*Math.log(a/b)],['预测胜率 %',100/(1+(b/a)**c)],['DPO 损失',Math.log1p((b/a)**c)]],(a,b,c,d)=>true);
+lab('lab115',(a,b,c,d)=>[['全局逐位置损失',(a*b+c*d)/(a+c)],['等批次权重损失',(b+d)/2],['第一批位置权重百分数',100*a/(a+c)]],(a,b,c,d)=>true);
+lab('lab215',(a,b,c,d)=>[['短答总对数提升',a*Math.log(c)],['长答总对数提升',b*Math.log(d)],['总和差',a*Math.log(c)-b*Math.log(d)],['均值差',Math.log(c)-Math.log(d)]],(a,b,c,d)=>true);
+lab('lab16',(a,b,c,d)=>[['至少答对一次 %',100*(1-(1-a/100)**b)],['混合组比例 %',100*(1-(1-a/100)**b-(a/100)**b)],['生成 token 总数',b*c*d]],(a,b,c,d)=>true);
+lab('lab116',(a,b,c,d)=>[['真梯度',a/100*(1-a/100)],['成功时估计',(1-b/100)*(1-a/100)],['失败时估计',a*b/10000],['梯度方差',a/100*(1-a/100)*(1-b/100-a/100)**2]],(a,b,c,d)=>true);
+lab('lab216',(a,b,c,d)=>[['槽位利用百分数',100*c/(a*b)],['批时间秒',b*d/1000],['有效位置每秒',1000*c/(b*d)],['空置槽位步数',a*b-c]],(a,b,c,d)=>c<=a*b);
+lab('lab17',(a,b,c,d)=>[['补边后图块数',Math.ceil(a/c)*Math.ceil(b/c)],['二乘二合并后',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))],['合并后总位置',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))+d]],(a,b,c,d)=>true);
+lab('lab117',(a,b,c,d)=>[['正样本概率百分数',100/(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))],['近邻概率百分数',100/(1+Math.exp((a-b)/d)+Math.exp((c-b)/d))],['损失',Math.log(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))]],(a,b,c,d)=>true);
+lab('lab217',(a,b,c,d)=>[['长样本逐位置占比 %',100*b/(a+b)],['长样本平方根占比 %',100*Math.sqrt(b)/(Math.sqrt(a)+Math.sqrt(b))],['逐样本占比 %',50]],(a,b,c,d)=>true);
+lab('lab18',(a,b,c,d)=>[['成功率 %',100*(1-(1-a/100)**b)],['平均执行次数',(1-(1-a/100)**b)/(a/100)],['平均串行秒数',c*(1-(1-a/100)**b)/(a/100)]],(a,b,c,d)=>true);
+lab('lab118',(a,b,c,d)=>[['完整树节点',a===1?b+1:(a**(b+1)-1)/(a-1)],['串行秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000],['仅按总工作量的理想秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000/d],['单路径依赖秒数',(b+1)*c/1000]],(a,b,c,d)=>a>=1 && b<=1000);
+lab('lab218',(a,b,c,d)=>[['前提已命中后验 %',100*a*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['继续一次成功率 %',a*b*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['新路线首次成功率 %',a*b/100],['新路线首试每单位成功率 %',a*b/100/(1+d)]],(a,b,c,d)=>100-a+a*(1-b/100)**c>0);
+lab('lab19',(a,b,c,d)=>[['搬回 ms',1000*a/b],['命中时节省 ms',c-1000*a/b],['含一次必付移出后期望节省 ms',d/100*(c-1000*a/b)-1000*a/b]],(a,b,c,d)=>true);
+lab('lab119',(a,b,c,d)=>[['每秒完成任务',a/b],['每秒成功任务',a*c/(100*b)],['每度电成功任务',36*a*c/(b*d)],['每次尝试能耗焦耳',1000*d*b/a]],(a,b,c,d)=>true);
+lab('lab219',(a,b,c,d)=>[['顺序模型毫秒',a+b+c],['资源下界毫秒',Math.max(a,b,c)],['合并下界毫秒',Math.max(a,b,c,d)],['理想加速上限',(a+b+c)/Math.max(a,b,c,d)]],(a,b,c,d)=>d<=a+b+c);
+})()</script><script>
+(()=>{
+const ns='http://www.w3.org/2000/svg',els=[...document.querySelectorAll('figure.schema svg')],initial=els.map(s=>s.innerHTML),views=els.map(s=>s.getAttribute('viewBox')),small=matchMedia('(max-width:700px)')
+function render(){
+ els.forEach((s,i)=>{
+  s.innerHTML=initial[i];s.setAttribute('viewBox',views[i]);if(!small.matches)return;
+  const boxes=[...s.querySelectorAll('rect')],count=boxes.length,branch=views[i].endsWith('302')
+  let nodes=boxes.map(r=>[r,r.nextElementSibling,r.nextElementSibling.nextElementSibling])
+  s.replaceChildren()
+  let pos=branch?[0,1,2,3]:count==6?[0,1,2,5,4,3]:[0,1,2,3]
+  s.setAttribute('viewBox','0 0 340 '+(count*94-20))
+  for(let [row,j] of pos.entries()){
+   let [r,t,u]=nodes[j],y=2+row*94;
+   r.setAttribute('x',25);r.setAttribute('width',290);r.setAttribute('y',y)
+   for(let [a,v] of [[t,27],[u,53]]){a.setAttribute('x',170);a.setAttribute('y',y+v)}
+   s.append(r,t,u)
+   for(let a of [t,u])if(a.getComputedTextLength()>276){a.setAttribute('textLength',274);a.setAttribute('lengthAdjust','spacingAndGlyphs')}
+   if(row==0||branch)continue
+   let arrow=document.createElementNS(ns,'path')
+   arrow.setAttribute('d','M170 '+(y-24)+'v20m-5 -6 5 6 5 -6')
+   arrow.setAttribute('stroke',row>=3&&count==6?'var(--red)':'var(--a)');arrow.setAttribute('stroke-width','2');arrow.setAttribute('fill','none');s.append(arrow)
+  }
+  if(branch){let fork=document.createElementNS(ns,'path')
+  fork.setAttribute('d','M25 37H9V225H22m-5 -5 5 5 -5 5 M9 131H22m-5 -5 5 5 -5 5 M315 131H331V319H318m5 -5 -5 5 5 5 M315 225H331')
+  fork.setAttribute('fill','none');fork.setAttribute('stroke','var(--a)');fork.setAttribute('stroke-width','2.2');s.append(fork)}
+ })
+}
+small.addEventListener('change',render);render()
+})()
+</script>
+</body></html>

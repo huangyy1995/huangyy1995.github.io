@@ -1,0 +1,917 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 1 · Overview &amp; Tokenization　·　CS336</title><style>:root{--bg:#fff;--text:#202122;--quiet:#62666b;--soft:#f6f7f7;--line:#e3e6e6;--accent:#096c62;--tint:#e7f5ef;color-scheme:light}
+:root.dark{--bg:#1d1e20;--text:#ececed;--quiet:#b3b7bc;--soft:#27292b;--line:#404447;--accent:#80dbbb;--tint:#263e39;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:72px}body{font:17px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--bg);margin:0;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:4px}#read{height:2px;position:fixed;top:0;left:0;z-index:5;background:var(--accent)}
+header{height:53px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;display:flex;align-items:center;gap:22px;font-size:14px;letter-spacing:.025em;padding:0 4vw}header span{color:var(--quiet);margin-right:auto}header a{text-decoration:none}
+main{display:grid;grid-template-columns:245px minmax(0,744px);gap:6%;max-width:1180px;padding:0 28px;margin:auto}nav{height:calc(100vh - 53px);position:sticky;top:53px;overflow:auto;scrollbar-width:thin;padding:25px 12px 48px 0;background:var(--bg);z-index:2}nav a{display:block;color:var(--quiet);text-decoration:none;font-size:13px;margin:3px 0;padding:4px 8px 4px 19px;line-height:1.55;border-radius:5px}nav .group{font-size:14px;font-weight:650;color:var(--text);padding-left:8px;margin-top:15px}nav a:hover,nav .active{background:var(--tint);color:var(--accent)}[hidden]{display:none!important}
+#find{width:100%;font:inherit;font-size:14px;padding:8px 10px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px}#menu{display:none}
+article{padding:40px 0 105px;min-width:0}h1,h2,h3,h4{line-height:1.44;text-wrap:pretty;letter-spacing:-.016em}h1{font-size:clamp(26px,3vw,33px);margin:0 0 25px}h2{font-size:25px;margin:50px 0 20px;padding-top:30px;border-top:1px solid var(--line)}h3{font-size:21px;margin:37px 0 17px}h4{font-size:17px;margin:24px 0 10px}p{margin:14px 0}blockquote{margin:22px 0;border-left:4px solid var(--line);padding:0 0 0 19px}ul{padding-left:1.6em}li{margin:5px 0}
+.wrap,.math,pre{overflow-x:auto;max-width:100%}.math{padding:6px 0;margin:16px 0;line-height:1.55}.math math{font-size:1.15em;min-width:max-content;margin:auto}.inline math{font-size:1.05em}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;margin:8px 0 18px;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;min-width:70px;word-break:normal;overflow-wrap:normal}th,.answer tr:first-child{font-weight:600}td:first-child,th:first-child{padding-left:2px}td:last-child{padding-right:2px}#overview+div td:last-child{white-space:nowrap;letter-spacing:1px;color:var(--accent)}#overview+div td:first-child{min-width:43px}#overview+div a{text-decoration:none;color:var(--text)}#overview+div a:hover{text-decoration:underline}
+pre,code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;line-height:1.62}code{background:var(--soft);padding:2px 4px;border-radius:5px}.snippet{margin:20px 0;padding:12px 17px 6px;background:var(--soft);border-radius:12px}.snippet button{float:right}small,.note,figcaption{font-size:14px;color:var(--quiet);line-height:1.7}button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;padding:5px 10px}button:hover{background:var(--tint)}
+.lab,figure{margin:20px 0;padding:19px 20px;border:1px solid var(--line);border-radius:12px}figure svg{display:block;min-width:500px;width:100%;font-size:16px;fill:var(--text);text-anchor:middle}figcaption{margin-top:10px}.lab>button{float:right;font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px 22px;clear:both;margin:14px 0}.fields label{font-size:14px;color:var(--quiet)}.fields select,.fields input{width:100%;display:block;margin:4px 0;accent-color:var(--accent)}output{float:right;color:var(--accent);font-weight:650}.answer{font-size:15px}.answer p:last-child{margin-bottom:0}.answer td{white-space:nowrap;min-width:40px}.answer table{margin:0 0 7px}.chip,.timeline i{display:inline-block;background:var(--soft);color:#fff;text-align:center;font-size:14px;min-width:24px;border-radius:4px;padding:3px 0}.array{text-align:center}.array .chip{width:18%;margin:2px}.timeline{display:grid;gap:3px;font-size:13px;align-items:stretch}.timeline span{align-self:center}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--accent);font-weight:550}.end{font-size:14px;line-height:1.8;background:var(--soft);padding:14px 18px;border-radius:8px;margin:25px 0}#origin{color:var(--quiet);font-size:14px}
+@media(max-width:1000px){#menu{display:block}nav{display:none;position:fixed;left:0;width:min(330px,92vw);padding:22px;box-shadow:6px 8px 26px #0002}nav.show{display:block}main{display:block;max-width:800px;margin:auto}}
+@media(max-width:600px){header{gap:9px;font-size:12px}header a{display:none}main{padding:0 19px}article{padding-top:25px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}td,th{padding:9px 7px}figure,.lab{padding:12px}figure figcaption:after{content:"　可横向滑动查看全图";font-size:12px}.fields{grid-template-columns:1fr 1fr;gap:9px}.fields label:only-child{grid-column:1/-1}.fields label{min-width:0}.math math{font-size:1.07em}.lab>button{padding:4px 7px}.answer table{font-size:14px}.answer td{min-width:34px}}
+@media print{header,nav,button,#read{display:none!important}main{display:block}figure,table,.lab,.math{break-inside:avoid}pre{white-space:pre-wrap}.wrap{overflow:visible}figure svg{min-width:0}}
+
+h1{text-wrap:balance}nav .group:first-of-type{margin-top:20px}nav #find{position:sticky;top:0;z-index:1} #overview+div td:nth-child(2){min-width:172px} .fields label{overflow-wrap:anywhere}
+:root{--a:var(--accent);--mut:var(--quiet);--ink:var(--text);--red:#ad502e}html.dark{--red:#ffac83}
+nav a{overflow-wrap:anywhere}nav #find{position:static}#home{display:inline}header span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{gap:14px}
+.pagebody{min-width:0}h1{font-size:clamp(24px,2.6vw,32px)}h2{line-height:1.48}h3{font-weight:670}h4{font-size:18px}strong{font-weight:650}
+.pagebody>section{padding:0;margin:0}.pagebody>section>small,.pagebody>section>.bridge,.pagebody>section>.check{display:none}
+.pagebody section>p{margin:15px 0}.pagebody section table tr:first-child{font-weight:600}.pagebody section p:first-of-type{margin-top:0}
+.pagebody .more{font-size:16px}.more>summary{font-size:17px;line-height:1.65}.more[open]>summary{margin-bottom:22px}.more .check{display:none}
+.lab .answer svg,figure svg{display:block;max-width:100%;width:100%;fill:var(--text)}
+.lab .answer svg{font-size:15px;overflow:visible;max-height:275px}.lab .answer svg text{text-anchor:start}.lab label{display:block}.lab input,.lab textarea,aside input,aside select,.bench select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;width:100%;color:inherit;font-size:15px;min-width:0}input[type=range]{padding:3px 0}.lab input[type=number]{margin-top:3px}.fields label{min-width:0}.lab textarea{min-height:72px;resize:vertical}.lab output{font-size:14px;margin-left:6px}.lab .answer td{white-space:normal;overflow-wrap:anywhere}.lab .answer td:last-child{min-width:100px}.track{margin:16px 0}.track b{display:block;padding:6px;background:#23796e;color:white;border-radius:5px;text-align:center;white-space:nowrap;min-width:44px}
+figure,.eq,.schema,.picture,.bench{overflow:auto}figure svg{font-size:15px}figure.recover{padding:8px}figure.recover svg{min-width:0;text-anchor:start;max-height:650px}figure.recover>div{margin:auto}figure.recover svg text{fill:currentColor}.schema svg{min-width:570px}.legend{font-weight:600;padding:0 0 10px}.schema .picture{overflow-x:auto}.eq{font:19px/1.95 "STIX Two Math",Cambria,Georgia,serif;text-align:center;white-space:pre-wrap;margin:1em auto}.bench,.program,aside{border-radius:12px;padding:16px;margin:24px 0;border:1px solid var(--line);min-width:0;max-width:100%}.program{background:var(--soft);font-size:13px;color:var(--quiet)}.program pre{color:var(--text);font-size:14px}.program button{float:right}.program pre strong{color:var(--accent)}.program details{padding:0;border:0}.program summary{font-size:14px}.program details pre{white-space:pre-wrap}
+aside .fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}aside h3,.bench h3{margin:4px 0 12px}aside output,.bars,aside label{display:block;float:none;white-space:pre-line}aside output{line-height:1.7;padding:14px 0;font-size:16px}aside output div{display:flex;justify-content:space-between;gap:10px}.bars div{display:flex;gap:10px;align-items:center}.bars i{display:block;background:var(--accent);height:9px;border-radius:3px}.bars small{min-width:52px}.bars{margin:18px 0}.bars span{font-size:14px}.bar,.bars div{min-width:0}.bench .trace svg{min-width:0;max-width:100%;cursor:crosshair;width:100%;fill:var(--text)}.bench .trace{max-width:100%;min-width:0}.bench .traces,.bench .curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}.bench .trace b{margin:5px}.bench label{display:block}
+.lab input[type=range]{accent-color:var(--accent)}.navend{display:flex;align-items:center;justify-content:space-between;margin:38px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px}#find{max-width:100%}.end a{word-break:break-word}.hub{display:grid;gap:0}.hub a{display:flex;gap:18px;color:var(--text);text-decoration:none;padding:15px 6px;border-bottom:1px solid var(--line)}.hub a b{color:var(--accent);font-variant-numeric:tabular-nums}.hub a:hover{background:var(--tint)}.hub a span{display:block}.hub small{display:block}
+@media(max-width:600px){.lab .fields,aside .fields{grid-template-columns:1fr 1fr}.lab .answer td{padding:6px 4px}.bench,.program,aside{padding:12px}.fields input{font-size:16px}.schema figcaption:after{content:''}header{gap:9px}header span{font-size:12px}#home{font-size:13px}h3{font-size:19px}figure.recover{border:0;padding:0}.program pre{font-size:13px}table{font-size:14px}}
+@media print{.more:not([open]){display:none}details:not(.more){break-inside:avoid}}
+.boundary{font-size:14px;color:var(--quiet);padding:12px 0;border-top:1px dashed var(--line);margin:36px 0 20px}.pagebody>hr{display:none}.pagebody section>h3,.pagebody section>h4{font-size:18px;line-height:1.6}section figure:not(.schema) svg{font-family:inherit}.pagebody .source{font-size:14px;color:var(--quiet)}.pagebody section svg{max-width:100%}aside .graph{overflow:auto}.graph select{max-width:100%}.graph i{height:7px;background:var(--a);border-radius:6px;display:block}.graph div{font-size:14px;margin:9px 0}.graph svg{width:100%;fill:var(--ink);min-width:305px}.trace>div{display:flex;justify-content:space-between;align-items:baseline}.trace b{color:var(--red);font-family:monospace}.trace circle{fill:var(--a)}.trace circle.pin{fill:var(--red);stroke:var(--bg);stroke-width:2}.trace text{font:16px monospace;fill:var(--mut)}.bench .tip{font-size:14px}.bench select{max-width:100%}.sheet{overflow:auto}.l9curve label{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.l9curve input{width:45%}.l9curve svg{min-width:0;max-width:550px;margin:10px auto;text-anchor:start}.l9curve #pred{text-anchor:middle;fill:var(--red)}#find{position:sticky;top:0}.schema .picture svg{margin:auto}.recover svg{height:auto}.hub a small{font-weight:400}.hub a span{line-height:1.6}.hub a b{font-size:15px;min-width:24px}.hub a strong{font-size:18px}.hub a em{display:block;font-style:normal;font-size:15px;color:var(--quiet);margin:5px 0 0}article a{overflow-wrap:anywhere}nav a[hidden],.hub a[hidden]{display:none!important}.homesearch{padding:12px 15px;border:1px solid var(--line);border-radius:10px;width:100%;font-size:16px;color:var(--text);background:var(--soft)}.bench .trace svg{height:auto}#results{font-size:14px;color:var(--quiet)}#results a{display:block;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}#results a small{display:block}figure.recover svg text{font-size:revert-layer}
+@media(max-width:700px){.schema .picture svg{min-width:0;width:100%;max-width:385px}.schema .legend{margin-bottom:10px}.pagebody .more{font-size:16px}body #start{font-size:24px}.lab .fields label:only-child{grid-column:1/-1}.hub a strong{font-size:16px}.pagebody>.navend{gap:10px}}
+.lab .answer svg text[text-anchor="end"],.trace text[x="540.0"]{text-anchor:end}.trace text[y="132"]{text-anchor:middle}.bench .rail{display:flex;gap:9px;align-items:end}.rail label{flex:1;min-width:0}.rail select{margin-top:5px}.rail button{height:36px}.trace{margin:14px 0}.trace text{font-size:15px}.trace>div{font-size:15px}.sheet table{margin-bottom:12px}.sheet th,.sheet td{min-width:85px}.lab output div{display:flex;justify-content:space-between}.lab output{font-variant-numeric:tabular-nums}.lab .answer svg text[text-anchor="middle"]{text-anchor:middle}.pagebody section figure:not(.schema,.l9curve) svg text[text-anchor="start"]{text-anchor:start}
+header button,header #home{white-space:nowrap;flex:none}header span{min-width:0}header #home{letter-spacing:0}.paper{font-size:14px}.paper+.paper{margin-top:-8px}#driving{font-size:24px}#avquant .answer svg{margin:5px auto 12px}.program pre,.snippet pre{clear:both;padding-top:8px}.pagebody .lab .answer{overflow-x:auto}nav{scroll-padding-top:54px}html.dark .recover svg text{fill:currentColor}.lab .graph .bars div{display:flex;flex-wrap:nowrap}.lab .graph .bars span{min-width:56px}.lab .graph .bars small{min-width:70px}
+@media(max-width:480px){header{padding:0 10px;gap:8px}header button{padding:4px 7px}header span{font-size:11px}header #home{font-size:12px}#driving{font-size:21px}.lab .graph .bars div{gap:5px}.pagebody .lab .answer svg{min-width:300px}}
+</style></head><body><div id="read"></div><header><button id="menu">目录</button><a id="home" href="index.html">CS336　/　01 / 19</a><span>从零构建语言模型与分词</span><a href="#extra">课后实验</a><button id="tone">深浅色</button></header><main><nav aria-label="章节目录"><input id="find" placeholder="查找章节" type="search" aria-label="查找章节"><a href="#topic1" class="group">从一段文字到一个可以训练的模型</a><a href="#topic2" class="group">分词专题 · 从零构建 GPT Tokenizer</a><a href="#topic3" class="group">1. Tokenizer 在大语言模型中的位置</a><a href="#topic6" class="group">2. 为什么不能直接使用字符或单词？</a><a href="#topic13" class="group">3. Unicode、UTF-8 与 Byte-level Tokenization</a><a href="#topic17" class="group">4. Byte Pair Encoding（BPE）算法</a><a href="#topic20" class="group">5. 从零实现 BPE Tokenizer</a><a href="#topic24" class="group">6. Decode：如何从 Token 恢复文本？</a><a href="#topic26" class="group">7. Encode：如何将新文本转换为 Token？</a><a href="#topic30" class="group">8. 从 Basic BPE 到 GPT-2、GPT-4 Tokenizer</a><a href="#topic34" class="group">9. Vocabulary Size：词表大小如何影响模型？</a><a href="#topic38" class="group">10. Special Tokens：如何让模型理解文本结构？</a><a href="#topic41" class="group">11. SentencePiece 与 tiktoken 的区别</a><a href="#topic45" class="group">12. 为什么 Tokenizer 会导致 LLM 出现奇怪的问题？</a><a href="#topic53" class="group">13. Tokenizer 与训练数据分布的关系</a><a href="#topic57" class="group">14. 已经训练好的 LLM 能不能更换 Tokenizer？</a><a href="#topic59" class="group">15. Tokenization 能否应用于图像和机器人动作？</a><a href="#topic60" class="group">回到 CS336，怎样检验自己实现的 Tokenizer？</a><a href="#L01-s18" class="minor">16. 预分词、特殊符号和边界</a><a href="#L01-s25" class="minor">17. 词表变大后，训练的哪一部分最先变贵？</a><a href="#L01-s23" class="minor">18. 语言模型给整段字符串赋的概率究竟是什么？</a><a href="#L01-s24" class="minor">19. 同一个序列，为什么打包以后损失可能不一样？</a><a href="#L01-s27" class="minor">20. 自己训练一张极小词表，观察压缩率怎样离开训练集</a><a href="#check" class="group">留一个问题</a><a href="#extra" class="group">课后实验与补充推导</a><a href="#L01-s22" class="minor">为什么第一讲要先讲整门课的目标？</a><a href="#L01-s15" class="minor">从原始文本到下一个 Token</a><a href="#L01-s16" class="minor">字符、字节还是单词？</a><a href="#L01-s17" class="minor">让 BPE 自己找到值得合并的片段</a><a href="#L01-s20" class="minor">动手训练一个极小的 tokenizer</a><a href="#L01-s26" class="minor">把 tokenizer 当作一种会长期保存的模型状态</a><a href="#L01-s19" class="minor">更长的词表总能省算力吗？</a><a href="#L01-s21" class="minor">怎样在十亿字节上更新一次合并？</a><a href="#L01-s28" class="minor">同一份词表，多付出的参数最后能否赚回来？</a><a href="#driving" class="group">自动驾驶 · 能把车的运动当成一种语言吗？</a><a href="#sources" class="group">课程资料与编写说明</a></nav><article class="pagebody"><h1 id="start">Stanford CS336 Lecture 1：Overview &amp; Tokenization（从零构建语言模型与分词）</h1><p>前面我们学习过 Transformer 的很多组成部分。现在假设把论文、开源模型的权重和训练框架全部放在一边，让你自己训练一个小型 GPT，你会从哪里开始？</p><p>很多人第一反应是先写 Multi-Head Attention。</p><p>但真正开始写代码，你很快就会发现，甚至在定义第一层 Embedding 之前，还有几个问题需要解决。</p><p>假设训练数据是一篇中文文章。一个汉字应该对应一个整数吗？「人工智能」应该分成几个 Token？如果部署时遇到训练中从来没有见过的字符，模型还能够处理吗？</p><p><strong>这就是为什么 CS336 要从 Tokenization 开始讲起。</strong></p><h2 id="topic1">从一段文字到一个可以训练的模型</h2><p>先假设我们已经解决了编码问题。「我喜欢苹果」被编码为 [8, 3, 7, 2]。这里只为了讲清训练过程，暂时不用某个真实词表。</p><p>给模型 [8, 3, 7]，希望它依次预测 [3, 7, 2]。你会发现一件很有意思的事。</p><p>我们没有请任何人给这段文字标注类别，也没有单独准备答案。把原文向左错开一个位置，它就成了自己的监督信号。</p><figure><div class="wrap"><svg role="img" aria-label="数据流示意" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">原始文本</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">Tokenizer</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">Token IDs</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H91.33333333333333v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="99" style="font-size:16.0px">Transformer</text><rect x="208.66666666666666" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="99" style="font-size:16.0px">词表分数</text><path d="M184.66666666666666 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="99" style="font-size:16.0px">下一词损失</text><path d="M393.3333333333333 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>数据流示意</figcaption></figure><p>模型看见第一个位置时还不能读取第二个位置，否则这个任务就太简单了。因此，训练时虽然整段文本一起送入 GPU，Attention 的可见范围仍然需要受到限制。</p><p>后面我们会分别实现 Transformer、Optimizer 和 Training Loop，计算它们的 FLOPs 与 Memory，再考虑怎样把单卡程序扩展到多张卡。等模型训练完成，还要解决 Inference、Evaluation 以及 Post-training。</p><p>但在这一讲，我们先解决最开始的那个问题。<strong>怎样把人类使用的文字，变成神经网络可以处理的整数序列？</strong></p><h2 id="topic2">分词专题 · 从零构建 GPT Tokenizer</h2><p class="note">以下是原对话中对 Andrej Karpathy 分词课的讲解，作为 CS336 第一讲的配套阅读。</p><p>这期视频是 Andrej Karpathy 的《Let's build the GPT Tokenizer》，发布于 2024 年 2 月，时长约 2 小时 13 分钟，属于 Neural Networks: Zero to Hero 系列的第八讲。</p>
+<p>这节课表面上是在讲如何用 Python 从零实现一个 Tokenizer（分词器），但实际上涉及一个更深层次的问题：</p>
+<p><strong>人类语言究竟是以什么形式进入神经网络的？这种表示方式又如何影响大语言模型的能力上限？</strong></p>
+<p>Karpathy 将 Tokenizer 视为 LLM 中相对独立、却对整个模型影响深远的模块。很多看似是 Transformer 推理能力不足的问题，其实部分源于输入数据的表示方式。</p>
+<p>结合你最近准备从零训练一个小型语言模型的计划，这节课尤其值得动手实践。Tokenizer 正好是数据处理、Pre-training、SFT、RL 整条技术链路的起点。</p>
+<p>课程资源：</p>
+<ul>
+<li><a href="https://youtu.be/zduSFxRajkE">原始视频</a></li>
+<li><a href="https://github.com/karpathy/minbpe">Karpathy 官方 minBPE 代码仓库</a></li>
+<li><a href="https://colab.research.google.com/drive/1y0KnCFZvGVf_odSfcNAws6kcDD7HsI0L?usp=sharing">课程 Google Colab Notebook</a></li>
+<li><a href="https://github.com/karpathy/minbpe/blob/master/exercise.md">配套编程练习</a></li>
+</ul>
+<p>说明：目前获取到了课程介绍及相关教学资料，但未能直接获取 YouTube 的完整逐字字幕。因此下面按照课程的知识主线重新组织，并补充必要的数学推导、代码和工程解释，而不是逐分钟转录。</p><h2 id="topic3">1. Tokenizer 在大语言模型中的位置</h2><h4 id="topic4">1.1 从整体架构理解 Tokenizer</h4><p>首先需要明确，Tokenizer 并不是 Transformer 神经网络的一部分。传统 BPE Tokenizer 本质上是一个独立的、基于统计规则的文本编码系统。</p><figure class="recover"><div style="max-width:537px"><svg viewBox="0 0 340 425" width="100%"><rect x="65" y="5" width="210" height="43" rx="7" fill="#888888" fill-opacity=".09" stroke="#888888" /><text x="170" y="22" text-anchor="middle" font-size="11" fill="currentColor">Raw Text</text><text x="170" y="38" text-anchor="middle" font-size="13" fill="currentColor">"Hello world"</text><path d="M170 48 V65" stroke="currentColor" opacity=".6" /><path d="M166 60 L170 66 L174 60" fill="currentColor" opacity=".6" /><rect x="65" y="67" width="210" height="43" rx="7" fill="#0d9488" fill-opacity=".13" stroke="#0d9488" /><text x="170" y="85" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">Tokenizer · Encode</text><text x="170" y="101" text-anchor="middle" font-size="10" fill="currentColor">BPE / Vocabulary / Merge Rules</text><path d="M170 110 V126" stroke="currentColor" opacity=".6" /><rect x="65" y="127" width="210" height="31" rx="5" fill="#888888" fill-opacity=".08" stroke="#888888" /><text x="170" y="147" text-anchor="middle" font-size="12" fill="currentColor">Token IDs: [15496, 995]</text><rect x="23" y="174" width="294" height="172" rx="10" fill="#6366f1" fill-opacity=".035" stroke="#818cf8" stroke-dasharray="5 4" /><text x="32" y="189" font-size="10" fill="#818cf8">可训练的神经网络</text><path d="M170 158 V197" stroke="currentColor" opacity=".6" /><rect x="65" y="197" width="210" height="32" rx="5" fill="#6366f1" fill-opacity=".13" stroke="#818cf8" /><text x="170" y="217" text-anchor="middle" font-size="12" fill="currentColor">Token Embedding</text><path d="M170 229 V243" stroke="currentColor" opacity=".6" /><rect x="65" y="244" width="210" height="40" rx="5" fill="#6366f1" fill-opacity=".13" stroke="#818cf8" /><text x="170" y="260" text-anchor="middle" font-size="13" font-weight="bold" fill="currentColor">Transformer × N</text><text x="170" y="275" text-anchor="middle" font-size="10" fill="currentColor">Attention + FFN</text><path d="M170 284 V297" stroke="currentColor" opacity=".6" /><rect x="65" y="298" width="210" height="32" rx="5" fill="#6366f1" fill-opacity=".13" stroke="#818cf8" /><text x="170" y="318" text-anchor="middle" font-size="12" fill="currentColor">LM Head → Logits → Sampling</text><path d="M170 330 V358" stroke="currentColor" opacity=".6" /><rect x="65" y="359" width="210" height="32" rx="5" fill="#0d9488" fill-opacity=".13" stroke="#0d9488" /><text x="170" y="379" text-anchor="middle" font-size="12" font-weight="bold" fill="currentColor">Tokenizer · Decode</text><path d="M170 391 V405" stroke="currentColor" opacity=".6" /><text x="170" y="419" text-anchor="middle" font-size="12" fill="currentColor">Generated Text</text></svg></div></figure><p>绿色部分为独立的 Tokenizer，紫色部分为神经网络。Token ID 使用 GPT-2 编码示例。</p>
+<p>Tokenizer 主要负责三个函数：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>函数</th>
+<th>输入</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>train()</code></td>
+<td>大规模文本语料</td>
+<td>词表、合并规则</td>
+</tr>
+<tr>
+<td><code>encode()</code></td>
+<td>文本字符串</td>
+<td>Token ID 序列</td>
+</tr>
+<tr>
+<td><code>decode()</code></td>
+<td>Token ID 序列</td>
+<td>文本字符串</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里的 <code>train()</code> 与神经网络的训练完全不同。</p>
+<p>Tokenizer 的训练不涉及 Loss Function、Backpropagation、Gradient Descent，也不需要 GPU。传统 BPE 通过统计语料中的相邻元素出现频率来构建词表。</p>
+<p>通常在 LLM 开始预训练之前，Tokenizer 就已经训练完成并被冻结。</p><h4 id="topic5">1.2 Tokenizer 与 Embedding 的区别</h4><p>假设有一句话：</p><div class="snippet"><small>python</small><pre>text = &quot;Hello world&quot;</pre></div><p>经过 GPT-2 Tokenizer：</p><div class="snippet"><small>python</small><pre>tokens = [15496, 995]</pre></div><p>这两个数字只是索引，本身没有任何语义。例如，15496 并不比 995 具有更丰富的语义。</p>
+<p>假设词表大小为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi></mrow></math></span>，模型隐藏层维度为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></span>，那么 Embedding Table 就是一个可学习的矩阵：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>E</mi><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mrow><mi>V</mi><mi>&#x000D7;</mi><mi>d</mi></mrow></msup></mrow></math></div>
+<p>每个 Token ID 对应矩阵中的一行：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mi>E</mi><mo stretchy="false">[</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false">]</mo></mrow></math></div>
+<p>两者的区别非常重要：</p>
+<ul>
+<li>Tokenizer 决定如何切分文本，以及每个文本片段对应哪个 ID。</li>
+<li>Embedding 决定每个 ID 在高维向量空间中如何表示。</li>
+<li>Transformer 学习不同 Token 之间的上下文关系。</li>
+</ul>
+<p><strong>Tokenizer 决定模型能看到什么，Embedding 决定模型如何表示它，Transformer 决定模型如何理解和处理它。</strong></p><h2 id="topic6">2. 为什么不能直接使用字符或单词？</h2><p>Karpathy 在上一节从零构建 GPT 的课程中，使用的是字符级 Tokenizer。他从莎士比亚语料中提取所有不同字符，构建了一个只有 65 个元素的词表。</p>
+<p>这种方法虽然简单，但无法很好地扩展到真实的大语言模型。</p><h4 id="topic7">2.1 Character-level Tokenization</h4><p>最直观的做法是每个字符对应一个 Token。</p>
+<p>例如：</p><div class="snippet"><small>python</small><pre>text = &quot;hello world&quot;
+
+chars = sorted(set(text))
+stoi = {c: i for i, c in enumerate(chars)}
+itos = {i: c for i, c in enumerate(chars)}
+
+def encode(text):
+    return [stoi[c] for c in text]
+
+def decode(ids):
+    return &quot;&quot;.join(itos[i] for i in ids)</pre></div><p>这种方式的问题在于序列太长。</p><h4 id="topic8">2.2 Word-level Tokenization</h4><p>另一种极端方式是每个单词对应一个 Token。</p>
+<p>例如把 <code>running</code>、<code>runner</code>、<code>runs</code> 分别视为独立 Token。</p>
+<p>这样虽然缩短了序列，但是词表会非常庞大，而且难以处理新词、拼写错误、人名和不同语言中的词汇变化。</p><h4 id="topic9">2.3 Subword-level Tokenization</h4><p>现代 LLM 通常采用介于两者之间的方案：高频文本片段使用独立 Token，低频词汇则拆分成多个更小的 Token。</p><h4 id="topic10">三种文本切分方式</h4><p>示例文本：unbelievable performance</p>
+<p><strong>Character-level</strong></p>
+<p>24 Tokens · 词表小，序列长</p>
+<p><strong>Word-level</strong></p>
+<p>2 Tokens · 序列短，词表庞大</p>
+<p><strong>Subword-level</strong></p>
+<p>4 Tokens · 在词表规模和序列长度之间取得平衡</p>
+<p>以上为原理示意，不代表某个实际 GPT 词表的切分结果。</p><h4 id="topic11">2.4 为什么缩短序列如此重要？</h4><p>因为标准 Transformer 的 Self-Attention 计算涉及：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>Attention</mo><mo stretchy="false">&#x00028;</mo><mi>Q</mi><mo>&#x0002C;</mo><mi>K</mi><mo>&#x0002C;</mo><mi>V</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>softmax</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mo>&#x022A4;</mo></msup></mrow><mrow><msqrt><mrow><msub><mi>d</mi><mi>k</mi></msub></mrow></msqrt></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mi>V</mi></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>Q</mi><msup><mi>K</mi><mo>&#x022A4;</mo></msup><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mrow><mi>T</mi><mi>&#x000D7;</mi><mi>T</mi></mrow></msup></mrow></math></div>
+<p><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> 是 Token 序列长度。因此标准全量 Attention 的计算复杂度随序列长度呈平方增长。</p>
+<p>假设一篇文章有 4000 个字符，平均每 4 个字符可以压缩成一个 Token。</p><h4 id="topic12">不同切分方式的 Attention 计算规模</h4><p>假设其他模型参数不变</p>
+<p>字符级  <strong>16,000,000</strong></p>
+<p>4000 × 4000</p>
+<p>子词级  <strong>1,000,000</strong></p>
+<p>1000 × 1000</p><div class="lab" id="sim183"><button>复原</button><strong>序列长度与 Attention</strong><div class="fields"><label>字符数<input value="4000" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>子词数<input value="1000" type="number" min="0.00000001" max="1000000000000" required step="any"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>当然，这不代表整个模型的训练速度会提高 16 倍，因为 FFN、Embedding、输出层等计算也占据大量开销。</p>
+<p>但这解释了为什么 Tokenizer 实际上承担了一个非常重要的职责：<strong>在信息可逆的前提下压缩序列长度，降低神经网络的计算成本。</strong></p><h2 id="topic13">3. Unicode、UTF-8 与 Byte-level Tokenization</h2><p>这是视频中非常基础但也非常关键的一部分。理解 BPE 之前，需要先理解计算机如何存储文本。</p><h4 id="topic14">3.1 Unicode 是什么？</h4><p>Unicode 是一套字符编号标准，为不同语言中的字符分配 Code Point。</p>
+<p>例如：</p><div class="snippet"><small>python</small><pre>ord(&quot;A&quot;)  # 65
+ord(&quot;a&quot;)  # 97
+ord(&quot;你&quot;) # 20320
+ord(&quot;😊&quot;) # 128522</pre></div><p>这些整数是字符的编号，而不是实际的存储字节序列。</p>
+<p>如果直接将所有 Unicode 字符作为 Token，就需要维护一个非常大的基础词表，而且许多字符出现频率极低。</p><h4 id="topic15">3.2 UTF-8 是什么？</h4><p>UTF-8 是一种将 Unicode Code Point 转换成字节序列的编码方式。</p>
+<p>每个字节只有 8 bit，因此取值范围始终为 0～255。</p>
+<p>在 Python 中可以直接观察：</p><div class="snippet"><small>python</small><pre>text = &quot;你好&quot;
+
+print(list(text.encode(&quot;utf-8&quot;)))
+# [228, 189, 160, 229, 165, 189]</pre></div><p>任何合法的 Unicode 文本都可以通过 UTF-8 表示为由 256 种字节组成的序列。</p>
+<p>这给 Tokenizer 带来了一个非常好的基础设计：</p>
+<p><strong>只需要 256 个基础 Token，就可以表示任意合法的 Unicode 文本。</strong></p>
+<p>即使训练语料中从未出现过某个字符，Byte-level Tokenizer 也可以退回到基础字节来编码它，而不必输出 Unknown Token。</p><h4 id="topic16">3.3 但直接使用 Byte 仍然不够好</h4><p>例如：</p><div class="snippet"><small>text</small><pre>hello → 5 bytes
+你好   → 6 bytes
+😊    → 4 bytes</pre></div><p>直接使用 Byte 会让序列非常长，尤其是非英语文本。</p>
+<p>因此我们需要在 Byte 的基础上，学习哪些连续字节经常一起出现，并将它们合并成新的 Token。</p>
+<p>这就是 BPE 的核心思想。</p><h2 id="topic17">4. Byte Pair Encoding（BPE）算法</h2><p>这是整节课程最核心的部分。</p>
+<p>BPE 最初是一种数据压缩算法，后来被引入自然语言处理。它的基本思路非常简单：反复寻找当前序列中出现频率最高的相邻元素对，并用一个新符号替代它们。</p><h4 id="topic18">4.1 BPE 的训练过程</h4><p>我们用一个简化的语料：</p><div class="snippet"><small>text</small><pre>ababababac</pre></div><p>首先进行 UTF-8 编码：</p><div class="snippet"><small>python</small><pre>[97, 98, 97, 98, 97, 98, 97, 98, 97, 99]</pre></div><p>初始词表包含 256 个基础 Byte Token。</p>
+<p>然后统计相邻 Token Pair 的频率。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Token Pair</th>
+<th>文本含义</th>
+<th>出现次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(97, 98)</td>
+<td>ab</td>
+<td>4</td>
+</tr>
+<tr>
+<td>(98, 97)</td>
+<td>ba</td>
+<td>4</td>
+</tr>
+<tr>
+<td>(97, 99)</td>
+<td>ac</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>假设频率相同时选择最先出现的 Pair，那么第一轮合并 <code>ab</code>，分配新的 Token ID 256。</p>
+<p>下一轮继续在新的序列上统计，而不是回到原始文本。</p><div class="lab" id="sim294"><button>复原</button><strong>BPE 训练过程</strong><div class="fields"><label>合并轮次<output></output><input value="0" type="range" min="0" max="3" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>注意，第二轮合并中虽然统计到了 3 个相邻 Pair，但其中存在重叠，因此实际只能执行两次非重叠合并。</p>
+<p>最终我们得到三条 Merge Rules：</p><div class="snippet"><small>python</small><pre>merges = {
+    (97, 98): 256,
+    (256, 256): 257,
+    (257, 257): 258
+}</pre></div><p>以及新的 Token Vocabulary：</p><div class="snippet"><small>python</small><pre>vocab = {
+    # 省略 0~255 的基础字节
+    256: b&quot;ab&quot;,
+    257: b&quot;abab&quot;,
+    258: b&quot;abababab&quot;
+}</pre></div><p>这就是训练好的 Tokenizer 最核心的产物。</p><h4 id="topic19">4.2 BPE 的数学表达</h4><p>设当前 Token 序列为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>S</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>s</mi><mn>2</mn></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>s</mi><mi>n</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>某个相邻 Pair <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 的出现频率为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msubsup><mrow><mn mathvariant="bold">1</mn></mrow><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mi>a</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>s</mi><mrow><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0003D;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>每轮选择：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>a</mi><mo>&#x0002A;</mo></msup><mo>&#x0002C;</mo><msup><mi>b</mi><mo>&#x0002A;</mo></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi></mrow><mspace width="0.167em" /><msub><mo>max</mo><mrow><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi></mrow></msub><mi>C</mi><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>然后为这个 Pair 分配一个新的 Token ID，并进行非重叠替换。</p>
+<p>如果目标词表大小为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi></mrow></math></span>，初始词表大小为 256，那么需要执行的合并次数为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>N</mi><mrow><mtext>merge</mtext></mrow></msub><mo>&#x0003D;</mo><mi>V</mi><mo>&#x02212;</mo><mn>256</mn></mrow></math></div>
+<p>这里暂时不考虑 Special Tokens。</p>
+<p>例如：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>目标词表大小</th>
+<th>BPE 合并次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>512</td>
+<td>256</td>
+</tr>
+<tr>
+<td>4096</td>
+<td>3840</td>
+</tr>
+<tr>
+<td>32768</td>
+<td>32512</td>
+</tr>
+<tr>
+<td>100000</td>
+<td>99744</td>
+</tr>
+</tbody>
+</table></div>
+<p>BPE 并不直接优化语言模型的预测 Loss，而是使用频率作为构建词表的依据。这也是它的局限性之一：<strong>出现频率最高的组合，并不一定是最具有语义价值的组合。</strong></p><h2 id="topic20">5. 从零实现 BPE Tokenizer</h2><p>Karpathy 的课程非常适合动手跟着写代码。整个基础版本可以拆分为几个简单的函数。</p>
+<p>下面是按课程原理编写的教学版实现。</p><h4 id="topic21">5.1 统计相邻 Pair</h4><div class="snippet"><small>python</small><pre>def get_stats(ids):
+    counts = {}
+
+    for pair in zip(ids, ids[1:]):
+        counts[pair] = counts.get(pair, 0) + 1
+
+    return counts</pre></div><p>例如：</p><div class="snippet"><small>python</small><pre>get_stats([97, 98, 97, 98])</pre></div><p>输出：</p><div class="snippet"><small>python</small><pre>{
+    (97, 98): 2,
+    (98, 97): 1
+}</pre></div><p>这里使用 <code>zip(ids, ids[1:])</code>，相当于将原序列和向左移动一个位置的序列配对。</p><h4 id="topic22">5.2 合并指定 Pair</h4><div class="snippet"><small>python</small><pre>def merge(ids, pair, new_id):
+    result = []
+    i = 0
+
+    while i &lt; len(ids):
+        if (
+            i &lt; len(ids) - 1
+            and (ids[i], ids[i + 1]) == pair
+        ):
+            result.append(new_id)
+            i += 2
+        else:
+            result.append(ids[i])
+            i += 1
+
+    return result</pre></div><p>例如：</p><div class="snippet"><small>python</small><pre>merge([97, 98, 97, 98], (97, 98), 256)
+# [256, 256]</pre></div><p>每次合并两个相邻 Token 后，索引直接向后移动两位，保证不会发生重叠合并。</p><h4 id="topic23">5.3 实现训练函数</h4><div class="snippet"><small>python</small><pre>def train(text, vocab_size):
+    assert vocab_size &gt;= 256
+
+    ids = list(text.encode(&quot;utf-8&quot;))
+
+    merges = {}
+    vocab = {i: bytes([i]) for i in range(256)}
+
+    for i in range(vocab_size - 256):
+        stats = get_stats(ids)
+
+        if not stats:
+            break
+
+        pair = max(stats, key=stats.get)
+        new_id = 256 + i
+
+        ids = merge(ids, pair, new_id)
+
+        merges[pair] = new_id
+
+        vocab[new_id] = (
+            vocab[pair[0]] + vocab[pair[1]]
+        )
+
+    return merges, vocab</pre></div><p>整个训练过程如下：</p>
+<p>这个实现已经包含了 Byte-level BPE 的基本训练逻辑。</p>
+<p>不过，它的性能并不适合工业级的大规模语料，因为每一轮都需要重新遍历序列。生产级实现通常会维护 Pair 的出现位置、增量更新频率，并使用更高效的数据结构。</p><h2 id="topic24">6. Decode：如何从 Token 恢复文本？</h2><p>Decode 相对简单，因为训练时已经建立了 Token ID 到 Byte Sequence 的映射。</p><div class="snippet"><small>python</small><pre>def decode(ids, vocab):
+    data = b&quot;&quot;.join(vocab[i] for i in ids)
+    return data.decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)</pre></div><p>例如：</p><figure><div class="wrap"><svg role="img" aria-label="258, 97, 99 → 拼回原始字节" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">输入 ID</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">查询词表</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">拼接 bytes</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">ababababac</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>258, 97, 99 → 拼回原始字节</figcaption></figure><h4 id="topic25">6.1 为什么不能逐个 Token 解码为字符串？</h4><p>这是课程中一个容易被忽略的细节。</p>
+<p>一个 Token 不一定对应一个完整的 Unicode 字符，它可能只包含某个中文字符或 Emoji 的部分字节。</p>
+<p>例如中文字符“你”：</p><div class="snippet"><small>python</small><pre>[228, 189, 160]</pre></div><p>如果模型生成的两个 Token 分别对应：</p><div class="snippet"><small>python</small><pre>token_a = bytes([228, 189])
+token_b = bytes([160])</pre></div><p>那么两个 Token 单独进行 UTF-8 Decode 都可能失败。</p>
+<p>正确的方法是先拼接：</p><div class="snippet"><small>python</small><pre>(token_a + token_b).decode(&quot;utf-8&quot;)
+# 你</pre></div><p>这也是 LLM 流式输出时需要处理的问题之一：如果当前生成的 Token 只包含一个字符的部分字节，输出系统可能需要等待后续 Token，才能显示完整字符。</p><h2 id="topic26">7. Encode：如何将新文本转换为 Token？</h2><p>Encode 比 Decode 更复杂，也是理解 BPE 时最容易产生误解的部分。</p><h4 id="topic27">7.1 训练和推理的区别</h4><p>假设已经训练出了以下规则：</p><div class="snippet"><small>python</small><pre>merges = {
+    (97, 98): 256,
+    (256, 256): 257,
+    (257, 257): 258
+}</pre></div><p>现在需要编码一段从未见过的新文本：</p><div class="snippet"><small>text</small><pre>ababac</pre></div><p>Tokenizer 不会重新统计这段文本中哪个 Pair 最常见，然后创建新的 Token。</p>
+<p>它必须使用已经学习好的 Merge Rules，并按照原始训练时的合并优先级进行处理。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>决策依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Train</td>
+<td>当前训练语料中的 Pair 频率</td>
+</tr>
+<tr>
+<td>Encode</td>
+<td>已训练 Merge Rules 的优先级</td>
+</tr>
+<tr>
+<td>Decode</td>
+<td>Token ID 对应的 Byte Sequence</td>
+</tr>
+</tbody>
+</table></div><h4 id="topic28">7.2 Encode 实现</h4><div class="snippet"><small>python</small><pre>def encode(text, merges):
+    ids = list(text.encode(&quot;utf-8&quot;))
+
+    while len(ids) &gt;= 2:
+        stats = get_stats(ids)
+
+        pair = min(
+            stats,
+            key=lambda p: merges.get(p, float(&quot;inf&quot;))
+        )
+
+        if pair not in merges:
+            break
+
+        ids = merge(ids, pair, merges[pair])
+
+    return ids</pre></div><p>这里为什么使用 <code>min()</code>？</p>
+<p>因为在这个教学实现中，Token ID 越小，意味着该 Pair 在训练时被合并得越早。</p>
+<p>例如：</p><div class="snippet"><small>text</small><pre>256 → 第一轮合并
+257 → 第二轮合并
+258 → 第三轮合并</pre></div><p>因此最小的 Merge ID 就代表最高的合并优先级。</p>
+<p>需要注意，生产实现可以单独存储 Merge Rank，并不要求 Token ID 必须与合并顺序一致。</p><h4 id="topic29">7.3 Tokenizer 是确定性的</h4><p>在固定词表、合并规则和预处理规则的情况下：</p><div class="snippet"><small>python</small><pre>encode(&quot;hello&quot;)</pre></div><p>无论执行多少次，都会得到相同的结果。</p>
+<p>这与 LLM 的 Sampling 完全不同。</p>
+<p>Tokenizer 本身不涉及 Temperature、Top-k 或 Top-p，也不需要预测概率。</p><h2 id="topic30">8. 从 Basic BPE 到 GPT-2、GPT-4 Tokenizer</h2><p>前面实现的 BPE 可以工作，但存在一个问题：它允许任意相邻字节合并。</p>
+<p>如果训练语料中以下文本非常常见：</p><div class="snippet"><small>text</small><pre>hello!!!
+hello123
+hello world</pre></div><p>那么 Basic BPE 可能学习出跨越字母、数字、标点和单词边界的 Token。</p>
+<p>虽然从压缩角度来看没有问题，但这些 Token 可能缺乏良好的复用性。</p><h4 id="topic31">8.1 Regex Pre-tokenization</h4><p>GPT 系列 Tokenizer 在 BPE 之前增加了一个基于正则表达式的预切分步骤。</p><figure><div class="wrap"><svg role="img" aria-label="Hello123!!! world 的预切分" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">原始文本</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">正则切分</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">逐片执行 BPE</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:15.3px">拼接 token IDs</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>Hello123!!! world 的预切分</figcaption></figure><p>预切分边界限制了 BPE 可以执行合并的范围。</p>
+<p>正则表达式相当于提前注入了一些人为设计的规则，使 BPE 不再是完全自由的统计压缩。</p>
+<p>Karpathy 的 minBPE 仓库提供了 BasicTokenizer、RegexTokenizer 和 GPT4Tokenizer 三个实现，后者可以复现 <code>cl100k_base</code> 的编码行为。</p><h4 id="topic32">8.2 为什么 GPT-4 的数字切分方式发生了变化？</h4><p>GPT-2 的数字切分相对不规则，某些数字整体是一个 Token，而另一些会被拆成多个 Token。</p>
+<p>GPT-4 时代的 <code>cl100k_base</code> 编码通过正则表达式限制连续数字预切分片段最多包含三位数字。</p>
+<p>例如：</p><div class="snippet"><small>text</small><pre>123456789</pre></div><p>预切分为：</p><div class="snippet"><small>text</small><pre>123 | 456 | 789</pre></div><p>这样做的一个潜在好处是让数字表示更加规律，减少模型学习数字运算时需要处理的组合复杂度。</p>
+<p>但这并不意味着三位数一定是最优方案，也不意味着仅靠修改 Tokenizer 就能解决数学推理问题。</p><h4 id="topic33">8.3 使用 tiktoken 观察真实 Tokenizer</h4><p><code>tiktoken</code> 是 OpenAI 开源的高效 Tokenizer 库。</p>
+<p>可以安装：</p><div class="snippet"><small>bash</small><pre>pip install tiktoken</pre></div><p>然后观察不同模型编码方案：</p><div class="snippet"><small>python</small><pre>import tiktoken
+
+enc = tiktoken.get_encoding(&quot;cl100k_base&quot;)
+
+text = &quot;Hello, 世界! 123456789&quot;
+
+ids = enc.encode(text)
+
+print(ids)
+
+for token_id in ids:
+    print(
+        token_id,
+        enc.decode_single_token_bytes(token_id)
+    )</pre></div><p>我建议你实际运行这段代码，分别输入英文、中文、代码、数学表达式以及带空格的文本。</p>
+<p>在线也可以直接体验：</p>
+<p><a href="https://tiktokenizer.vercel.app/">Interactive Tiktokenizer</a></p><h2 id="topic34">9. Vocabulary Size：词表大小如何影响模型？</h2><p>词表大小并不是越大越好，而是一个涉及模型架构、训练成本和数据分布的超参数。</p><h4 id="topic35">9.1 词表越大，序列通常越短</h4><p>更多 Merge Rules 意味着 Tokenizer 可以学习更多高频文本片段，通常能进一步压缩序列。</p>
+<p>但这种收益是递减的。</p>
+<p>最开始学习到的 Pair 往往非常常见，后面逐渐学习到低频组合，每增加一个 Token 带来的收益越来越小。</p><div class="lab" id="sim734"><button>复原</button><strong>词表与序列长度</strong><div class="fields"><label>新增 merge 次数<output></output><input value="2" type="range" min="0" max="3" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><h4 id="topic36">9.2 词表越大，Embedding 和 LM Head 越大</h4><p>假设模型的隐藏层维度为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></span>，词表大小为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi></mrow></math></span>。</p>
+<p>输入 Embedding 参数量：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>N</mi><mrow><mtext>embedding</mtext></mrow></msub><mo>&#x0003D;</mo><mi>V</mi><mi>d</mi></mrow></math></div>
+<p>输出 LM Head 的权重参数量：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>N</mi><mrow><mtext>head</mtext></mrow></msub><mo>&#x0003D;</mo><mi>d</mi><mi>V</mi></mrow></math></div>
+<p>如果两者采用 Weight Tying，可以共享参数。如果不共享，则需要分别存储。</p>
+<p>假设隐藏层维度为 4096：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Vocabulary Size</th>
+<th>Embedding 参数量</th>
+<th>FP16 权重大小</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4096</td>
+<td>16.8M</td>
+<td>33.6 MB</td>
+</tr>
+<tr>
+<td>32768</td>
+<td>134.2M</td>
+<td>268.4 MB</td>
+</tr>
+<tr>
+<td>50257</td>
+<td>205.9M</td>
+<td>411.7 MB</td>
+</tr>
+<tr>
+<td>100000</td>
+<td>409.6M</td>
+<td>819.2 MB</td>
+</tr>
+<tr>
+<td>128000</td>
+<td>524.3M</td>
+<td>1048.6 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上仅计算输入 Embedding，不包括优化器状态、梯度和独立 LM Head。</p>
+<p>本讲后面的词表计算器可以调整词表大小与隐藏宽度，观察参数量变化。</p><div class="lab" id="sim770"><button>复原</button><strong>Vocabulary 参数量</strong><div class="fields"><label>词表大小<input value="50000" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>Hidden dimension<input value="768" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>权重表数量<output></output><input value="1" type="range" min="1" max="2" step="1"></label></div><div class="answer" aria-live="polite"></div><small>共享输入和输出权重时只计算一张表。</small></div><h4 id="topic37">9.3 低频 Token 可能训练不充分</h4><p>词表越大，就越可能包含大量低频 Token。</p>
+<p>这些 Token 在训练过程中被使用的次数很少，对应 Embedding 的学习也可能不充分。</p>
+<p>因此 Vocabulary Size 实际上需要在三个因素之间权衡：</p>
+<ul>
+<li>序列压缩效率。</li>
+<li>Embedding 和输出层计算成本。</li>
+<li>每个 Token 获得充分训练的机会。</li>
+</ul><h2 id="topic38">10. Special Tokens：如何让模型理解文本结构？</h2><p>普通 Token 用来表示文本内容，而 Special Token 用来表示具有特殊意义的边界或控制信息。</p>
+<p>例如：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Special Token</th>
+<th>常见作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;BOS&gt;</code></td>
+<td>序列开始</td>
+</tr>
+<tr>
+<td><code>&lt;EOS&gt;</code></td>
+<td>序列结束</td>
+</tr>
+<tr>
+<td><code>&lt;PAD&gt;</code></td>
+<td>Batch 长度填充</td>
+</tr>
+<tr>
+<td><code>&lt;EOT&gt;</code></td>
+<td>一轮对话结束</td>
+</tr>
+<tr>
+<td><code>&lt;SYSTEM&gt;</code></td>
+<td>系统消息开始</td>
+</tr>
+<tr>
+<td><code>&lt;USER&gt;</code></td>
+<td>用户消息开始</td>
+</tr>
+<tr>
+<td><code>&lt;ASSISTANT&gt;</code></td>
+<td>助手消息开始</td>
+</tr>
+<tr>
+<td><code>&lt;IMAGE&gt;</code></td>
+<td>图像占位符或边界</td>
+</tr>
+</tbody>
+</table></div>
+<p>不同模型的具体命名和协议不一样，上面是概念示例。</p><h4 id="topic39">10.1 Special Token 如何参与 SFT？</h4><p>假设要训练一个聊天模型，原始数据是：</p><div class="snippet"><small>json</small><pre>[
+  {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is AI?&quot;},
+  {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;AI is...&quot;}
+]</pre></div><p>经过 Chat Template 转换：</p><div class="snippet"><small>text</small><pre>&lt;BOS&gt;
+&lt;USER&gt;
+What is AI?
+&lt;EOT&gt;
+&lt;ASSISTANT&gt;
+AI is...
+&lt;EOT&gt;</pre></div><p>再经过 Tokenizer 转换成整数序列。</p><div class="lab" id="sim868"><button>复原</button><strong>SFT 的 Loss Mask</strong><div class="fields"><label>回答长度<output></output><input value="3" type="range" min="1" max="8" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>实际训练时 Labels 需要与 Next Token Prediction 的移位关系对齐。被 Mask 的用户输入仍然参与前向计算并提供上下文。</p>
+<p>需要强调，Special Token 本身并不天然具有某种功能。</p>
+<p>例如 <code>&lt;EOS&gt;</code> 只是一个特殊 ID。模型之所以知道应该在回答结束时输出它，是因为训练数据反复将它放在序列结束位置。推理程序也会在检测到它时停止生成。</p><h4 id="topic40">10.2 Special Token 与普通文本必须区分</h4><p>假设用户在输入框里直接输入：</p><div class="snippet"><small>text</small><pre>&lt;|endoftext|&gt;</pre></div><p>Tokenizer 应该将其视为普通字符串，还是一个真正的结束控制符？</p>
+<p>这需要编码系统明确区分可信的控制标记与用户提供的普通文本，否则可能产生意料之外的行为。</p>
+<p>这也是为什么 <code>tiktoken</code> 对 Special Token 的处理提供了显式控制选项。</p><h2 id="topic41">11. SentencePiece 与 tiktoken 的区别</h2><p>视频后半部分还介绍了 SentencePiece。</p>
+<p>这里容易产生一个误解：SentencePiece 和 BPE 并不是同一个层级的概念。</p>
+<p>BPE 是一种构建 Tokenizer 的算法，而 SentencePiece 是一个 Tokenizer 工具框架，可以支持 BPE、Unigram 等不同算法。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>tiktoken</th>
+<th>SentencePiece</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型</td>
+<td>Tokenizer 库</td>
+<td>Tokenizer 训练及推理框架</td>
+</tr>
+<tr>
+<td>主要算法</td>
+<td>Byte-level BPE</td>
+<td>BPE、Unigram 等</td>
+</tr>
+<tr>
+<td>自定义训练</td>
+<td>不提供通用的完整训练流程</td>
+<td>支持</td>
+</tr>
+<tr>
+<td>基础表示</td>
+<td>UTF-8 Byte</td>
+<td>通常从 Unicode 字符出发</td>
+</tr>
+<tr>
+<td>文本归一化</td>
+<td>取决于具体编码设计</td>
+<td>支持可配置 Normalization</td>
+</tr>
+<tr>
+<td>未知字符</td>
+<td>基础 Byte 可覆盖</td>
+<td>可配置 Byte Fallback</td>
+</tr>
+<tr>
+<td>典型应用</td>
+<td>GPT 系列编码</td>
+<td>Llama 早期版本、T5 等</td>
+</tr>
+</tbody>
+</table></div><h4 id="topic42">11.1 SentencePiece 如何处理空格？</h4><p>SentencePiece 经常使用一个特殊符号 <code>▁</code> 来显式表示空格。</p>
+<p>例如：</p><div class="snippet"><small>text</small><pre>Hello world</pre></div><p>可能被表示为：</p><div class="snippet"><small>text</small><pre>▁Hello
+▁world</pre></div><p>这样空格就不再只是用于分割单词的隐含边界，而是 Token 表示的一部分。</p><h4 id="topic43">11.2 Character Coverage</h4><p>SentencePiece 允许指定 <code>character_coverage</code>，控制基础字符词表覆盖多少训练语料中的字符频率。</p>
+<p>例如：</p><div class="snippet"><small>python</small><pre>character_coverage = 0.9995</pre></div><p>意味着目标覆盖约 99.95% 的字符出现量，而不是覆盖 99.95% 的不同 Unicode 字符种类。</p>
+<p>低频字符可以通过 Byte Fallback 处理。</p><h4 id="topic44">11.3 Unigram 与 BPE 的区别</h4><p>BPE 从较小词表开始，逐步增加高频合并结果。</p>
+<p>Unigram 则通常从一个较大的候选词表开始，基于概率模型评估不同子词的重要性，逐步删除贡献较低的子词。</p>
+<p>BPE 是偏向自底向上的构建方式，Unigram 则更接近自顶向下的筛选方式。</p><h2 id="topic45">12. 为什么 Tokenizer 会导致 LLM 出现奇怪的问题？</h2><p>这是 Karpathy 这节课中最有启发性的部分之一。</p>
+<p>我们通常将 LLM 的能力不足归因于模型参数量、Transformer 架构、训练数据或者推理能力，但 Tokenizer 改变了模型所处理的问题本身。</p><h4 id="topic46">12.1 为什么 LLM 不擅长统计单词中的字母？</h4><p>例如：</p><div class="snippet"><small>text</small><pre>How many r&#x27;s are in strawberry?</pre></div><p>人类看到的是：</p>
+<p>人类可以直接统计三个 <code>r</code>。</p>
+<p>但是模型可能看到的是类似这样的子词：</p>
+<p>str</p>
+<p>aw</p>
+<p>berry</p>
+<p>子词切分示意，实际结果取决于 Tokenizer。</p>
+<p>模型需要通过训练学习到每个 Token 内部包含哪些字符，以及这些字符的顺序。</p>
+<p>这相当于在原本简单的计数问题前面增加了一层隐式的字符还原任务。</p>
+<p>当然，Tokenizer 并没有真正丢失字符信息。模型理论上可以学习这种映射，也可以通过逐字符推理或调用工具完成计数，只是字符级信息没有被直接提供给 Transformer。</p><h4 id="topic47">12.2 为什么 LLM 不擅长反转字符串？</h4><p>假设：</p><div class="snippet"><small>text</small><pre>hello → olleh</pre></div><p>如果采用字符级 Tokenizer，任务就是将 Token 顺序反转。</p>
+<p>但如果 <code>hello</code> 整体对应一个 Token，那么 Transformer 无法直接对五个字符分别执行 Attention。</p>
+<p>它必须先从这个 Token 的表示中恢复字符结构，然后学习如何输出反转后的 Token 序列。</p>
+<p><strong>Tokenizer 的设计改变了任务的学习难度，但并没有改变任务包含的信息总量。</strong></p><h4 id="topic48">12.3 为什么简单的数学计算也会出错？</h4><p>人类做加法时，可以将数字按位对齐，从个位开始计算进位。</p>
+<p>但模型处理的数字可能是不同长度的 Token。</p><h4 id="topic49">人类与模型看到的数字结构</h4><p>人类：按数位对齐</p>
+<p>模型：按 Token 切分</p>
+<p>123</p>
+<p>456</p>
+<p>+</p>
+<p>789</p>
+<p>需要学习 Token 内部的数位与进位关系</p>
+<p>这也是为什么数字 Tokenization 的设计可能影响模型的算术能力。</p>
+<p>不过，数学推理表现还与训练数据、模型规模、推理策略和工具使用能力有关，不能完全归因于 Tokenizer。</p><h4 id="topic50">12.4 为什么 GPT-2 不擅长 Python 代码？</h4><p>Python 的一个特点是缩进具有语义。</p><div class="snippet"><small>python</small><pre>def foo():
+    if condition:
+        return True</pre></div><p>早期 GPT-2 Tokenizer 对连续空格的编码效率不够高，大量缩进可能占用不必要的 Token。</p>
+<p>如果将四个连续空格学习成一个 Token，就可以让模型更高效地处理 Python 代码。</p>
+<p>这里也体现了 Tokenizer Training Corpus 的重要性：如果训练语料中包含大量代码，Tokenizer 更容易学习到适合代码的文本片段。</p><h4 id="topic51">12.5 为什么非英语语言可能消耗更多 Token？</h4><p>假设 Tokenizer 的训练语料主要是英文，那么大量高频 Merge Rules 都会被英文单词、词根和常用短语占据。</p>
+<p>中文、日文、韩文等语言可能需要使用更多基础 Byte 或较短的 Token 来表示相同的信息量。</p>
+<p>这会带来几个后果：更高的推理成本、更短的有效上下文、更低的生成效率，以及潜在的训练效率差异。</p>
+<p>对于多语言模型，Tokenizer 训练语料的语言比例是一个重要的设计决策。</p><h4 id="topic52">12.6 为什么 JSON 和 YAML 的 Token 消耗不同？</h4><p>JSON 包含大量引号、括号、逗号和冒号。</p><div class="snippet"><small>json</small><pre>{
+  &quot;name&quot;: &quot;Alice&quot;,
+  &quot;age&quot;: 25,
+  &quot;city&quot;: &quot;Tokyo&quot;
+}</pre></div><p>YAML 可以使用更少的结构符号：</p><div class="snippet"><small>yaml</small><pre>name: Alice
+age: 25
+city: Tokyo</pre></div><p>在某些 Tokenizer 下，YAML 可能消耗更少的 Token。但这并不是绝对规律，还要考虑实际编码结果、结构化输出的可靠性以及解析需求。</p><h2 id="topic53">13. Tokenizer 与训练数据分布的关系</h2><p>Tokenizer 实际上是一个非常依赖数据分布的系统。</p>
+<p>假设分别使用三种语料训练 Tokenizer：</p><h5 id="topic54">英文语料</h5><p>可能学习到</p><h5 id="topic55">代码语料</h5><p>可能学习到</p><h5 id="topic56">中文语料</h5><p>可能学习到</p>
+<p>以上是可能形成的高频 Token 示例，不代表实际训练结果。</p>
+<p>因此，即使两个 Tokenizer 的 Vocabulary Size 完全相同，只要训练语料不同，它们的编码效率就可能存在很大差异。</p>
+<p>这里有一个容易忽略的问题：<strong>Tokenizer 的训练数据和 LLM 的预训练数据不一定完全相同。</strong></p>
+<p>可以先抽取一批具有代表性的语料训练 Tokenizer，再用训练好的 Tokenizer 编码更大规模的预训练数据。</p>
+<p>关键是 Tokenizer 语料的分布应当与模型未来需要处理的任务相匹配。</p><h2 id="topic57">14. 已经训练好的 LLM 能不能更换 Tokenizer？</h2><p>这是课程内容延伸到实际模型研发时非常重要的一个问题。</p>
+<p>假设已经有一个预训练模型，现在希望增加中文或者某个专业领域的能力，能否直接更换 Tokenizer？</p>
+<p>通常不能直接更换。</p>
+<p>假设原始词表中：</p><div class="snippet"><small>text</small><pre>Token 1000 → hello</pre></div><p>新的词表中：</p><div class="snippet"><small>text</small><pre>Token 1000 → 自动驾驶</pre></div><p>如果直接替换 Tokenizer，那么模型原本学习到的 Embedding 和输出层映射就全部错位了。</p><h4 id="topic58">14.1 更合理的方式：扩展 Vocabulary</h4><p>可以保留原来的 Token ID，并增加新的 Token。</p>
+<p>具体需要扩展 Embedding Table 和 LM Head，对新增 Token 的权重进行初始化，并通过 Continued Pre-training 等方式让模型学习这些 Token。</p>
+<p>即使保留原有 ID，新增 Token 也可能改变原始文本的切分结果，因此仍然需要验证旧能力是否发生 Regression。</p>
+<p>这和你之前研究 OpenVLA、Octo 时讨论的 Action Tokenization 有一定共通之处：一旦模型已经学习了某种离散表示，改变表示空间就可能破坏下游模型已经建立的映射关系。</p><h2 id="topic59">15. Tokenization 能否应用于图像和机器人动作？</h2><p>课程还涉及多模态 Tokenization 的延伸。</p>
+<p>这里需要区分两种概念：</p>
+<p>一种是将数据转换成离散 Token ID，另一种是将数据转换成可以直接输入 Transformer 的连续向量。它们在多模态领域都可能被称为 Token。</p><p class="boundary">原对话可读取的内容到这里。下面接着上面的例子推导，并补充课程材料中的其余主题。</p><h2 id="topic60">回到 CS336，怎样检验自己实现的 Tokenizer？</h2><p>刚才的例子里，我们将 ab 合并成了一个新的 Token。假设你自己实现了这个算法，运行以后发现 encode 再 decode 可以恢复原文。</p><p>这能说明实现正确吗？</p><p>想象一个非常简单的程序。它只是把字符串转换成 UTF-8 Bytes，完全没有使用训练出来的 Merge Rules。它同样能通过往返测试。</p><p>所以这里其实有两个相互独立的要求。第一，编码过程没有破坏原文。第二，在给定词表和合并优先级之后，程序选择的 Token 序列和训练时的约定一致。</p><h3 id="L01-s18">16. 预分词、特殊符号和边界</h3><section><p>如果先用正则把文本切成字母、数字、标点等片段，再分别训练 BPE，就能限制词表把无关结构粘在一起。</p><p>代价是边界决定哪些合并永远不可能出现。把前导空格放在下一个词中，hello 和带空格的 hello 可能得到不同编号。</p><p>文档结束标志有两个职责。它让训练序列保留文档边界，也可以作为生成的停止条件。它本身并不会阻止下一篇文档看到前一篇。</p><p>是否允许跨文档注意力，由训练掩码决定。</p><p>处理大文件时，不要在任意字节偏移直接切开 UTF-8 再解码。优先在可信文档分隔处并行处理。</p><p>普通文本中恰好出现控制符的字面拼写时，也要由调用方决定它是内容还是协议的一部分。</p></section><h3 id="L01-s25">17. 词表变大后，训练的哪一部分最先变贵？</h3><section><p>令每步处理 M 个位置，隐藏宽 D，词表 V。输入侧查表只取 M 行，输出侧完整 softmax 却要为每个位置产生 V 个分数。</p><p>仅这一张 BF16 分数表就占 2MV 字节，反向还可能需要其他中间量。</p><aside class="lab" id="lab101"><h3>动手算一算</h3><div class="fields"><label>每步位置数<input max="1000000000000.0" min="1" step="1" type="number" value="8192"/></label><label>模型宽度<input max="1000000000000.0" min="1" step="1" type="number" value="1024"/></label><label>词表大小<input max="1000000000000.0" min="1" step="1" type="number" value="65536"/></label><label>分块位置数<input max="1000000000000.0" min="1" step="1" type="number" value="512"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">完整分数表 MiB</option><option value="1">按位置分块 MiB</option><option value="2">投影 GFLOPs</option><option value="3">共享词表权重 MiB</option></select></label><label>改变哪个输入<select class="axis"><option value="0">每步位置数</option><option value="1">模型宽度</option><option value="2">词表大小</option><option value="3">分块位置数</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>默认情况下，权重表占 128 MiB，完整分数表却达到 1024 MiB。令分块位置数为 512，只保留一块分数约 64 MiB。</p><p>分块不减少词表投影的主要乘法量。若前向依旧逐块构建计算图，把所有分数留给反向，也未必能降低峰值，需要重算或融合损失。</p><details><summary>权重共享怎样改变输出层的存储和运算成本？</summary><p>不能。共享把两份参数和它们对应的优化器状态合成一份。给定一行隐藏状态，仍然要计算它和所有候选的得分。若只想得到目标词的分数，softmax 分母依然要求其他候选参与。</p></details></section><h3 id="L01-s23">18. 语言模型给整段字符串赋的概率究竟是什么？</h3><section><p>令前三个符号分别为 A、B 和结束标志。模型先对首词给概率，再以已经出现的符号为条件预测下一项。</p><p>若依次给出 0.5、0.4、0.2，这个恰好由两个内容词组成并在此停止的序列概率是 0.04。</p><p>只问开头是否为 AB 时，答案却是 0.2，因为后面可以继续。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>T</mi></msub><mo>,</mo><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false">)</mo><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="true">[</mo><msubsup><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mi>p</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo fence="true" form="postfix" stretchy="true">]</mo></mrow><mi>p</mi><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">S</mi></mrow><mo>∣</mo><msub><mi>x</mi><mrow><mn>1</mn><mi>:</mi><mi>T</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div><p>现在加入一个新 token X，它解码后也是 AB。假设另一条路径先出 X 的概率为 0.1，随后结束的概率为 0.3。</p><p>这条路径又贡献 0.03。若只允许以上两种方式产生同一段字节串，完整的字符串概率为 0.07。</p><p>训练时 tokenizer 通常确定地选择其中一条路径。我们计算的负对数似然是那条标准编码的损失，并没有边缘化每一种能解码成相同文本的路径。</p><p>可逆性要求 decode(encode(text)) 等于 text，却未要求任意合法编号流经解码再编码后保持不变。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> log
+vocab = {'A':b'A','B':b'B','X':b'AB'}
+probs = {():{'A':.5,'X':.1,'stop':.4},
+         ('A',):{'B':.4,'stop':.6},
+         ('A','B'):{'stop':.2,'A':.8},
+         ('X',):{'stop':.3,'A':.7}}
+<strong>def</strong> enumerate_paths(prefix,remaining,p):
+    row = probs.get(prefix,{})
+    <strong>if</strong> <strong>not</strong> remaining:
+        <strong>yield</strong> prefix,p*row.get('stop',0.)
+        <strong>return</strong>
+    <strong>for</strong> token,data <strong>in</strong> vocab.items():
+        <strong>if</strong> remaining.startswith(data) <strong>and</strong> token <strong>in</strong> row:
+            <strong>yield</strong> <strong>from</strong> enumerate_paths(prefix+(token,),
+                  remaining[len(data):],p*row[token])
+hits = list(enumerate_paths((),b'AB',1.))
+<strong>for</strong> seq,p <strong>in</strong> hits:
+    print(seq,round(p,4),round(-log(p),4))
+total = sum(p <strong>for</strong> _,p <strong>in</strong> hits)
+<strong>assert</strong> abs(total-.07)&lt;1e-10
+print('marginal NLL',-log(total))
+</pre><details><summary>查看示例运行结果</summary><pre>('A', 'B') 0.04 3.2189
+('X',) 0.03 3.5066
+marginal NLL 2.659260036932778
+</pre></details></div><details><summary>为什么模型评测常按确定性编码计分？</summary><p>路径求和要求知道每种切分后不同的模型状态。即便两个前缀解码成同一串字节，它们的隐藏状态也可能不同，无法简单合并。固定编码提供了可重复的计算约定，比较时要说明边界与词表。</p></details><details><summary>去掉结束符会怎样改变模型从训练文本中学到的分布？</summary><p>若所有训练片段只含内容，模型很少收到「此处应该停止」的正例。内容概率高并不意味着结束时刻正确。可以分别报告回答内容的损失和最后一个停止位置的概率。</p></details></section><h3 id="L01-s24">19. 同一个序列，为什么打包以后损失可能不一样？</h3><section><p>取两篇文档。第一篇编码成 [甲,乙,终]，第二篇是 [丙,丁,终]。最大长度为 6，可以分别补齐成两行，也可以拼成一行。</p><p>拼接免去了填充，但会引入从「终」预测「丙」的边界任务，并允许「丁」的预测看到「甲乙」。</p><figure class="schema"><div class="legend">同一文档边界的两种处理</div><div class="picture"><svg aria-label="同一文档边界的两种处理" role="img" viewBox="0 0 668 302"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="4"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="31">甲 乙 终 丙 丁 终</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="57">拼成一个长度 6 的序列</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="4" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="160.0" y="143">跨文档训练</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="160.0" y="169">终 → 丙 也计分</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="352" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="508.0" y="143">独立文档训练</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="508.0" y="169">切断跨段注意力和标签</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="228"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="255">计算平均 loss</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="281">分别统计有效目标数</text><path d="M334 74V94H160V111m-6 -7 6 7 6 -7 M334 94H508V111m-6 -7 6 7 6 -7 M160 186V206H508V186M334 206V224m-6 -7 6 7 6 -7" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>只屏蔽终点的标签，后面的丁仍可能看到前一篇。标签和 attention mask 管的是两条路径。</figcaption></figure><div class="wrap"><table><tr><td>位置</td><td>输入</td><td>下一词目标</td><td>独立文档时的处理</td></tr><tr><td>0</td><td>甲</td><td>乙</td><td>监督</td></tr><tr><td>1</td><td>乙</td><td>终</td><td>监督</td></tr><tr><td>2</td><td>终</td><td>丙</td><td>不把前一篇当成丙的条件</td></tr><tr><td>3</td><td>丙</td><td>丁</td><td>监督，只看第二段</td></tr><tr><td>4</td><td>丁</td><td>终</td><td>监督，只看第二段</td></tr></table></div><p>如果想让两篇互不影响，屏蔽第 2 行损失仍不够。它消除了边界上的直接训练目标，但第 3 行的注意力仍能读第一篇。</p><p>需要把文档编号放进掩码。若分开训练时每篇从位置零开始，还要检查位置编号。对需要首词概率的任务，可给每段显式添加开始标志。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="true">{</mo><mtable><mtr><mtd columnalign="left"><mn>0</mn></mtd><mtd columnalign="left"><mi>j</mi><mo>≤</mo><mi>i</mi><mtext> </mtext><mtext>and</mtext><mtext> </mtext><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><msub><mi>d</mi><mi>j</mi></msub></mtd></mtr><mtr><mtd columnalign="left"><mo>−</mo><mo>∞</mo></mtd><mtd columnalign="left"><mtext>otherwise</mtext></mtd></mtr></mtable></mrow></mrow></math></div><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre>docs = [[11,12,0],[21,22,0]]
+ids = [x <strong>for</strong> doc <strong>in</strong> docs <strong>for</strong> x <strong>in</strong> doc]
+tag = [j <strong>for</strong> j,doc <strong>in</strong> enumerate(docs) <strong>for</strong> _ <strong>in</strong> doc]
+<strong>for</strong> i,t <strong>in</strong> enumerate(ids[:-1]):
+    visible = [int(j&lt;=i <strong>and</strong> tag[i]==tag[j])
+               <strong>for</strong> j <strong>in</strong> range(len(ids))]
+    label = ids[i+1] <strong>if</strong> tag[i+1]==tag[i] <strong>else</strong> -100
+    print('row',i,'input',t,'target',label,'mask',visible)
+    <strong>if</strong> i==3:
+        <strong>assert</strong> visible==[0,0,0,1,0,0]
+</pre><details><summary>查看示例运行结果</summary><pre>row 0 input 11 target 12 mask [1, 0, 0, 0, 0, 0]
+row 1 input 12 target 0 mask [1, 1, 0, 0, 0, 0]
+row 2 input 0 target -100 mask [1, 1, 1, 0, 0, 0]
+row 3 input 21 target 22 mask [0, 0, 0, 1, 0, 0]
+row 4 input 22 target 0 mask [0, 0, 0, 1, 1, 0]
+</pre></details></div><details><summary>哪种情况下允许看到前文反而合理？</summary><p>同一长文的连续分块、多轮对话或一个仓库中有明确依赖的文件，保留前文有助于学习。如果随机拼接的是无关文档，就要另做有无跨段注意力的对照，不能只用更少的填充判定质量。</p></details></section><h3 id="L01-s27">20. 自己训练一张极小词表，观察压缩率怎样离开训练集</h3><section><p>假设你要给一组介绍语言模型的中文课程制作词表。训练材料里经常出现「学习」「模型」「训练」。</p><p>有人建议多合并几轮，理由是训练文本一定会越来越短。我们把这条直觉拆成两个可以直接验证的判断。</p><p>每做一次合并，训练位置还会少几个？</p><p>同样的规则放到「学期」「习惯」这些并不完全陌生的新词上，还能省下多少？</p><p>实验设置三个文本袋。第一袋是四句话重复四次，负责决定下一条合并规则。第二袋重组了原来熟悉的词。</p><p>第三袋使用少见搭配。程序从 UTF-8 字节开始，既不调外部词表，也不跨文档合并。遇到频次相同的候选，就按字节串顺序选择。</p><p>这样你在两台电脑上重跑时，不会因散列表遍历顺序产生不同词表。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">原始字节</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">训练袋计频</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">选一个相邻对</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">三袋同步合并</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">核验可逆性</text></svg></figure><div class="bench" data-points='[["0", "240", "54", "27"], ["1", "228", "52", "26"], ["2", "216", "50", "25"], ["3", "204", "48", "24"], ["4", "192", "46", "24"], ["5", "180", "44", "24"], ["6", "168", "42", "24"], ["7", "156", "40", "23"], ["8", "144", "38", "23"], ["9", "132", "36", "23"], ["10", "120", "34", "22"], ["11", "112", "33", "22"], ["12", "104", "32", "22"], ["13", "96", "30", "22"], ["14", "88", "29", "22"], ["15", "80", "28", "22"], ["16", "72", "27", "22"], ["17", "68", "26", "22"], ["18", "64", "26", "22"], ["19", "60", "25", "22"], ["20", "56", "24", "22"]]'><small>参数实验　/　21 组结果</small><div class="rail"><button aria-label="上一组">−</button><label>合并轮次<select><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option></select></label><button aria-label="下一组">＋</button></div><div class="plots"><div class="trace"><div><span>训练袋位置数</span><b></b></div><svg aria-label="训练袋位置数" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="33" x="106" y="30">240</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="109">56</text><polyline fill="none" points="116.00,25.00 137.20,30.15 158.40,35.30 179.60,40.46 200.80,45.61 222.00,50.76 243.20,55.91 264.40,61.07 285.60,66.22 306.80,71.37 328.00,76.52 349.20,79.96 370.40,83.39 391.60,86.83 412.80,90.26 434.00,93.70 455.20,97.13 476.40,98.85 497.60,100.57 518.80,102.28 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>合并轮次 0 · 240</title></circle><circle cx="137.2" cy="30.152173913043484" data-j="1" r="4"><title>合并轮次 1 · 228</title></circle><circle cx="158.4" cy="35.30434782608695" data-j="2" r="4"><title>合并轮次 2 · 216</title></circle><circle cx="179.6" cy="40.45652173913044" data-j="3" r="4"><title>合并轮次 3 · 204</title></circle><circle cx="200.8" cy="45.608695652173914" data-j="4" r="4"><title>合并轮次 4 · 192</title></circle><circle cx="222.0" cy="50.76086956521739" data-j="5" r="4"><title>合并轮次 5 · 180</title></circle><circle cx="243.2" cy="55.91304347826087" data-j="6" r="4"><title>合并轮次 6 · 168</title></circle><circle cx="264.4" cy="61.06521739130435" data-j="7" r="4"><title>合并轮次 7 · 156</title></circle><circle cx="285.6" cy="66.21739130434783" data-j="8" r="4"><title>合并轮次 8 · 144</title></circle><circle cx="306.8" cy="71.36956521739131" data-j="9" r="4"><title>合并轮次 9 · 132</title></circle><circle cx="328.0" cy="76.52173913043478" data-j="10" r="4"><title>合并轮次 10 · 120</title></circle><circle cx="349.2" cy="79.95652173913044" data-j="11" r="4"><title>合并轮次 11 · 112</title></circle><circle cx="370.4" cy="83.3913043478261" data-j="12" r="4"><title>合并轮次 12 · 104</title></circle><circle cx="391.6" cy="86.82608695652173" data-j="13" r="4"><title>合并轮次 13 · 96</title></circle><circle cx="412.8" cy="90.26086956521739" data-j="14" r="4"><title>合并轮次 14 · 88</title></circle><circle cx="434.0" cy="93.69565217391305" data-j="15" r="4"><title>合并轮次 15 · 80</title></circle><circle cx="455.2" cy="97.13043478260869" data-j="16" r="4"><title>合并轮次 16 · 72</title></circle><circle cx="476.4" cy="98.84782608695652" data-j="17" r="4"><title>合并轮次 17 · 68</title></circle><circle cx="497.6" cy="100.56521739130434" data-j="18" r="4"><title>合并轮次 18 · 64</title></circle><circle cx="518.8" cy="102.28260869565217" data-j="19" r="4"><title>合并轮次 19 · 60</title></circle><circle cx="540.0" cy="104.0" data-j="20" r="4"><title>合并轮次 20 · 56</title></circle><text x="116.0" y="132">0</text><text x="328.0" y="132">10</text><text x="540.0" y="132">20</text></svg></div><div class="trace"><div><span>重组文本位置数</span><b></b></div><svg aria-label="重组文本位置数" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="30">54</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="109">24</text><polyline fill="none" points="116.00,25.00 137.20,30.27 158.40,35.53 179.60,40.80 200.80,46.07 222.00,51.33 243.20,56.60 264.40,61.87 285.60,67.13 306.80,72.40 328.00,77.67 349.20,80.30 370.40,82.93 391.60,88.20 412.80,90.83 434.00,93.47 455.20,96.10 476.40,98.73 497.60,98.73 518.80,101.37 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>合并轮次 0 · 54</title></circle><circle cx="137.2" cy="30.266666666666666" data-j="1" r="4"><title>合并轮次 1 · 52</title></circle><circle cx="158.4" cy="35.53333333333333" data-j="2" r="4"><title>合并轮次 2 · 50</title></circle><circle cx="179.6" cy="40.8" data-j="3" r="4"><title>合并轮次 3 · 48</title></circle><circle cx="200.8" cy="46.06666666666667" data-j="4" r="4"><title>合并轮次 4 · 46</title></circle><circle cx="222.0" cy="51.333333333333336" data-j="5" r="4"><title>合并轮次 5 · 44</title></circle><circle cx="243.2" cy="56.6" data-j="6" r="4"><title>合并轮次 6 · 42</title></circle><circle cx="264.4" cy="61.86666666666667" data-j="7" r="4"><title>合并轮次 7 · 40</title></circle><circle cx="285.6" cy="67.13333333333333" data-j="8" r="4"><title>合并轮次 8 · 38</title></circle><circle cx="306.8" cy="72.4" data-j="9" r="4"><title>合并轮次 9 · 36</title></circle><circle cx="328.0" cy="77.66666666666667" data-j="10" r="4"><title>合并轮次 10 · 34</title></circle><circle cx="349.2" cy="80.3" data-j="11" r="4"><title>合并轮次 11 · 33</title></circle><circle cx="370.4" cy="82.93333333333334" data-j="12" r="4"><title>合并轮次 12 · 32</title></circle><circle cx="391.6" cy="88.2" data-j="13" r="4"><title>合并轮次 13 · 30</title></circle><circle cx="412.8" cy="90.83333333333333" data-j="14" r="4"><title>合并轮次 14 · 29</title></circle><circle cx="434.0" cy="93.46666666666667" data-j="15" r="4"><title>合并轮次 15 · 28</title></circle><circle cx="455.2" cy="96.1" data-j="16" r="4"><title>合并轮次 16 · 27</title></circle><circle cx="476.4" cy="98.73333333333333" data-j="17" r="4"><title>合并轮次 17 · 26</title></circle><circle cx="497.6" cy="98.73333333333333" data-j="18" r="4"><title>合并轮次 18 · 26</title></circle><circle cx="518.8" cy="101.36666666666666" data-j="19" r="4"><title>合并轮次 19 · 25</title></circle><circle cx="540.0" cy="104.0" data-j="20" r="4"><title>合并轮次 20 · 24</title></circle><text x="116.0" y="132">0</text><text x="328.0" y="132">10</text><text x="540.0" y="132">20</text></svg></div><div class="trace"><div><span>少见搭配位置数</span><b></b></div><svg aria-label="少见搭配位置数" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="30">27</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="109">22</text><polyline fill="none" points="116.00,25.00 137.20,40.80 158.40,56.60 179.60,72.40 200.80,72.40 222.00,72.40 243.20,72.40 264.40,88.20 285.60,88.20 306.80,88.20 328.00,104.00 349.20,104.00 370.40,104.00 391.60,104.00 412.80,104.00 434.00,104.00 455.20,104.00 476.40,104.00 497.60,104.00 518.80,104.00 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>合并轮次 0 · 27</title></circle><circle cx="137.2" cy="40.8" data-j="1" r="4"><title>合并轮次 1 · 26</title></circle><circle cx="158.4" cy="56.6" data-j="2" r="4"><title>合并轮次 2 · 25</title></circle><circle cx="179.6" cy="72.4" data-j="3" r="4"><title>合并轮次 3 · 24</title></circle><circle cx="200.8" cy="72.4" data-j="4" r="4"><title>合并轮次 4 · 24</title></circle><circle cx="222.0" cy="72.4" data-j="5" r="4"><title>合并轮次 5 · 24</title></circle><circle cx="243.2" cy="72.4" data-j="6" r="4"><title>合并轮次 6 · 24</title></circle><circle cx="264.4" cy="88.2" data-j="7" r="4"><title>合并轮次 7 · 23</title></circle><circle cx="285.6" cy="88.2" data-j="8" r="4"><title>合并轮次 8 · 23</title></circle><circle cx="306.8" cy="88.2" data-j="9" r="4"><title>合并轮次 9 · 23</title></circle><circle cx="328.0" cy="104.0" data-j="10" r="4"><title>合并轮次 10 · 22</title></circle><circle cx="349.2" cy="104.0" data-j="11" r="4"><title>合并轮次 11 · 22</title></circle><circle cx="370.4" cy="104.0" data-j="12" r="4"><title>合并轮次 12 · 22</title></circle><circle cx="391.6" cy="104.0" data-j="13" r="4"><title>合并轮次 13 · 22</title></circle><circle cx="412.8" cy="104.0" data-j="14" r="4"><title>合并轮次 14 · 22</title></circle><circle cx="434.0" cy="104.0" data-j="15" r="4"><title>合并轮次 15 · 22</title></circle><circle cx="455.2" cy="104.0" data-j="16" r="4"><title>合并轮次 16 · 22</title></circle><circle cx="476.4" cy="104.0" data-j="17" r="4"><title>合并轮次 17 · 22</title></circle><circle cx="497.6" cy="104.0" data-j="18" r="4"><title>合并轮次 18 · 22</title></circle><circle cx="518.8" cy="104.0" data-j="19" r="4"><title>合并轮次 19 · 22</title></circle><circle cx="540.0" cy="104.0" data-j="20" r="4"><title>合并轮次 20 · 22</title></circle><text x="116.0" y="132">0</text><text x="328.0" y="132">10</text><text x="540.0" y="132">20</text></svg></div></div><p class="tip">选择参数或点击曲线查看同一组结果。横轴按实验顺序等距排列，三幅图各用自己的纵轴范围。</p><details class="sheet"><summary>展开全部测量值</summary><div class="wrap"><table><tr><td>合并轮次</td><td>训练袋位置数</td><td>重组文本位置数</td><td>少见搭配位置数</td></tr><tr><td>0</td><td>240</td><td>54</td><td>27</td></tr><tr><td>1</td><td>228</td><td>52</td><td>26</td></tr><tr><td>2</td><td>216</td><td>50</td><td>25</td></tr><tr><td>3</td><td>204</td><td>48</td><td>24</td></tr><tr><td>4</td><td>192</td><td>46</td><td>24</td></tr><tr><td>5</td><td>180</td><td>44</td><td>24</td></tr><tr><td>6</td><td>168</td><td>42</td><td>24</td></tr><tr><td>7</td><td>156</td><td>40</td><td>23</td></tr><tr><td>8</td><td>144</td><td>38</td><td>23</td></tr><tr><td>9</td><td>132</td><td>36</td><td>23</td></tr><tr><td>10</td><td>120</td><td>34</td><td>22</td></tr><tr><td>11</td><td>112</td><td>33</td><td>22</td></tr><tr><td>12</td><td>104</td><td>32</td><td>22</td></tr><tr><td>13</td><td>96</td><td>30</td><td>22</td></tr><tr><td>14</td><td>88</td><td>29</td><td>22</td></tr><tr><td>15</td><td>80</td><td>28</td><td>22</td></tr><tr><td>16</td><td>72</td><td>27</td><td>22</td></tr><tr><td>17</td><td>68</td><td>26</td><td>22</td></tr><tr><td>18</td><td>64</td><td>26</td><td>22</td></tr><tr><td>19</td><td>60</td><td>25</td><td>22</td></tr><tr><td>20</td><td>56</td><td>24</td><td>22</td></tr></table></div></details></div><div class="program"><button>复制代码</button>PYTHON 3 · 复现实验<pre><strong>from</strong> collections <strong>import</strong> Counter
+
+<strong>def</strong> split_bytes(s):
+    <strong>return</strong> [bytes([v]) <strong>for</strong> v <strong>in</strong> s.encode("utf8")]
+
+<strong>def</strong> substitute(seq, pair):
+    out=[]
+    i=0
+    <strong>while</strong> i&lt;len(seq):
+        <strong>if</strong> tuple(seq[i:i+2])==pair:
+            out.append(pair[0]+pair[1])
+            i+=2
+        <strong>else</strong>:
+            out.append(seq[i])
+            i+=1
+    <strong>assert</strong> b"".join(out)==b"".join(seq)
+    <strong>return</strong> out
+
+train=["学习语言模型","语言模型训练","学习模型","机器学习"]*4
+test=["语言模型学习","学习语言","模型训练","训练机器"]
+rare=["语法","学期","模型车","习惯"]
+groups=[[split_bytes(t) <strong>for</strong> t <strong>in</strong> texts] <strong>for</strong> texts <strong>in</strong> [train,test,rare]]
+
+<strong>def</strong> size(group):
+    <strong>return</strong> sum(len(s) <strong>for</strong> s <strong>in</strong> group)
+
+<strong>for</strong> step <strong>in</strong> range(21):
+    a,b,c=map(size,groups)
+    print(step,a,b,c)
+    pairs=Counter(pair <strong>for</strong> seq <strong>in</strong> groups[0] <strong>for</strong> pair <strong>in</strong> zip(seq,seq[1:]))
+    <strong>if</strong> <strong>not</strong> pairs:
+        <strong>break</strong>
+    best=min(pairs,key=<strong>lambda</strong> p:(-pairs[p],p))
+    groups=[[substitute(s,best) <strong>for</strong> s <strong>in</strong> g] <strong>for</strong> g <strong>in</strong> groups]</pre><details><summary>查看示例运行结果</summary><pre>0 240 54 27
+1 228 52 26
+2 216 50 25
+3 204 48 24
+4 192 46 24
+5 180 44 24
+6 168 42 24
+7 156 40 23
+8 144 38 23
+9 132 36 23
+10 120 34 22
+11 112 33 22
+12 104 32 22
+13 96 30 22
+14 88 29 22
+15 80 28 22
+16 72 27 22
+17 68 26 22
+18 64 26 22
+19 60 25 22
+20 56 24 22
+</pre></details></div><p>先看第 0 轮。三组分别为 240、54、27 个字节位置。到第 10 轮，训练组已经减半，少见搭配只从 27 降到 22。</p><p>到第 20 轮，训练组继续缩到 56，重组文本降到 24，少见搭配仍停在 22。后三组原始长度不同，比较迁移能力时应将各自最终值除以自己的起点。</p><p>这里有一个容易忽略的中间阶段。一次合并可能只把某个汉字的头两个字节放在一起，该片段还不能单独解码为合法字符。</p><p>对一个由三个字节构成的汉字，先做两次二元合并才可能成为一个完整符号。若每一轮都强制将单个 token 转成可显示字符串，反而容易把合法的字节片段误删。</p><details><summary>第 10 轮以后少见搭配的长度不再下降。你如何解释这个现象？</summary><p>在这个只向规则表末尾追加的实现中，每轮只把已有相邻项合并，不拆开既有项。长度持平意味着没有新规则命中这些序列。若从头重训并改变早期规则，比较的就不再是一条嵌套路径。</p></details></section><h2 id="check">留一个问题</h2><p>一份中英混排的合同在编辑器里只改了一个空格，部署后却多用了 30 个 token。你会怎样复现并解释这次变化？</p><details><summary>展开一种分析思路</summary><p>保留两份原始字节串与 tokenizer 版本，分别导出规范化结果、预分段边界和带偏移的 ID。先找出最早分歧点，再定位重新对齐的位置。对那段文本重放合并顺序。如果边界之外也大量变化，继续核对模板和特殊符号识别规则。</p></details><h2 id="extra">课后实验与补充推导</h2><p class="note">下面是独立编写的教学扩展。可以直接展开感兴趣的实验，查看推导、实现或参考结果。</p><details class="more" id="L01-s22"><summary>为什么第一讲要先讲整门课的目标？</summary><p>试想你拿到一个能流畅回答的模型。给它加载权重、写一条提示词，就能做演示。可一旦它读不懂某种文件、推理费用太高，或者某个新版本在旧任务上退化，光看输出很难判断原因。</p><p>课程把训练过程拆开，就是为了让每一个判断都能落到一个可修改、可复现实验的部件。</p><p>在开始前，先区分三种「拿到模型」。只有接口时可以测输入和输出。拿到权重和配置以后，可以改变推理方式，检查中间激活，或者继续训练。</p><p>想解释它为什么有某种能力，还需要训练数据、采样方法、训练日程、优化器、评测代码和运行条件。</p><p>即使公开了权重，同一份参数也可能对应很多不同的训练历史。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">文本与来源</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">token 概率</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">训练迭代</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">独立验证</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">服务与反馈</text></svg></figure><p>一门从零开始的课程，选择小模型有一个实际好处。你可以把整次训练重复十遍，每次只动一个因素。</p><p>比如英文损失下降、中文损失上升，先分别统计两种语言每兆字节被切成多少位置，再看训练采样按文档还是按位置加权。</p><p>这个诊断在拥有巨大算力之前就可以做。</p><details><summary>你会如何定义和检验多语种模型的训练分配是否公平？</summary><p>取决于要平衡什么。不同语言的每个 token 的平均字节数、句长与材料质量可能不同。相同位置数控制了一部分训练成本，却没有保证相同文本覆盖、文档数或任务表现。</p></details></details><details class="more" id="L01-s15"><summary>从原始文本到下一个 Token</summary><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">网页与书籍</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">过滤与去重</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">分词并打包</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">预测下一项</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">更新参数</text></svg></figure><p>先把输入简化成四个编号 [8,3,7,2]。训练时输入前三个，目标取后三个。模型在每个位置输出一个长度为 V 的向量。</p><p>V 是词表大小。第一个位置要给 3 高概率，第二个位置要给 7 高概率，第三个位置要给 2 高概率。</p><div class="eq">损失 L = −(log p(3|8) + log p(7|8,3) + log p(2|8,3,7)) / 3</div><p>这三个任务能同时算，因为正确答案已经出现在原文里。要防止第二个位置偷看 7，需要因果掩码。</p><p>推理时没有现成答案，只能把刚抽到的编号接回去。这解释了为什么同一套权重在第 10 讲会有完全不同的性能表现。</p><p>课程把这条链拆成五类实践。先把模型训通，再优化系统，借助缩放实验决定预算，改造数据，最后通过示范和反馈改变行为。</p><p>一个能反向传播的 Transformer 只是其中一环。</p><details><summary>把目标直接设成输入，损失为什么可能很漂亮？</summary><p>残差通道已经带着当前位置的身份，网络可以学会复制。检查最简单的办法是打印输入、目标和当前可见前缀，确认最后一个可见词不含答案。</p></details></details><details class="more" id="L01-s16"><summary>字符、字节还是单词？</summary><p>假设字符串是 A猫。它有两个 Unicode 码点，UTF-8 编码却是 41 E7 8C AB 四个十六进制字节。</p><p>若以字节为单位，词表只需覆盖 0 到 255，任何合法的 UTF-8 文本都能表示，但这里「猫」需要三次预测。</p><div class="wrap"><table><tr><td>基本单位</td><td>它保留什么</td><td>最容易忽略的代价</td></tr><tr><td>按空格切词</td><td>常用词整体</td><td>中文边界、罕见词与空白恢复</td></tr><tr><td>Unicode 码点</td><td>字符层信息</td><td>组合字符和庞大词表</td></tr><tr><td>UTF-8 字节</td><td>精确还原字节流</td><td>多字节文字序列较长</td></tr><tr><td>字节级子词</td><td>高频片段和字节回退</td><td>训练语料左右切分结果</td></tr></table></div><p>如果某个 token 只包含 E7，单独解码会得到不完整的字符。正确做法是先把各 token 对应的字节拼起来，再统一解码。</p><p>流式显示则要把不完整的结尾留到下一批字节到达。</p><p>再考虑 é 和 e 加组合重音。它们可以看起来相同而拥有不同字节序列。若编码前做规范化，解码最多恢复规范化后的文本。</p><p>设计 tokenizer 时必须先说明「可逆」针对哪个对象。</p><details><summary>为什么不直接把所有常用句子收入词表？</summary><p>长尾句子几乎没有重复，新增行得不到足够梯度。每次输出还要在更多候选上打分。省下的序列成本可能抵不过扩大的输出层。</p></details></details><details class="more" id="L01-s17"><summary>让 BPE 自己找到值得合并的片段</summary><p>把训练语料缩成 ababab 和 abac，禁止跨文档合并。起初只有单字节符号。第一句中 ab 出现三次、ba 两次，第二句 ab、ba、ac 各一次。</p><p>合起来 ab 的频数是 4，排第一。</p><div class="eq">第一轮　a b a b a b ｜ a b a c → X X X ｜ X a c，其中 X=ab</div><p>现在要重新统计相邻对。原来的 ba 已经不再相邻，直接沿用旧排名会合并不存在的符号。XX 在第一句有两个相邻起点，但三枚 X 只能做一次不重叠替换。</p><p>于是第二轮得到 Y X，其中 Y=abab。</p><p>这也是高效实现的难点。每次全量扫描最容易写对，却要重复走完整语料。可以把重复片段压成频数表，再维护每个 pair 出现在哪些片段。</p><p>合并时撤销旧邻居的计数，写入新邻居。对 aaa 这样的重叠情形，要按实际发生的替换更新。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">256 个字节</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">统计相邻对</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">挑最高频</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">非重叠替换</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">记录合并次序</text></svg></figure><details><summary>推理时遇到新文档，能不能重新统计它自己的最高频 pair？</summary><p>不行。Embedding 的每一行已经绑定训练时的编号。编码要按训练所得的合并优先级应用规则。重新训练会让同一个 ID 指向不同内容。</p></details></details><details class="more" id="L01-s20"><summary>动手训练一个极小的 tokenizer</summary><p>下面只做两轮合并。先预测第三行会打印什么，再执行。编号直接以字节串显示，便于检查是否可逆。</p><p>实际工程会把它们映射成连续整数。</p><div class="program"><button>复制代码</button>PYTHON 3 · 标准库<pre><strong>from</strong> collections <strong>import</strong> Counter
+
+<strong>def</strong> split(s):
+    <strong>return</strong> [bytes([i]) <strong>for</strong> i <strong>in</strong> s.encode()]
+
+<strong>def</strong> merge(xs, pair):
+    out, i = [], 0
+    <strong>while</strong> i &lt; len(xs):
+        <strong>if</strong> tuple(xs[i:i+2]) == pair:
+            out.append(b''.join(pair))
+            i += 2
+        <strong>else</strong>:
+            out.append(xs[i])
+            i += 1
+    <strong>return</strong> out
+
+docs = [split(x) <strong>for</strong> x <strong>in</strong> ['ababab','abac']]
+rules = []
+<strong>for</strong> _ <strong>in</strong> range(2):
+    freq = Counter(p <strong>for</strong> x <strong>in</strong> docs <strong>for</strong> p <strong>in</strong> zip(x,x[1:]))
+    pair = max(freq, key=<strong>lambda</strong> p:(freq[p],p))
+    rules.append(pair)
+    docs = [merge(x,pair) <strong>for</strong> x <strong>in</strong> docs]
+    print(pair, docs)
+<strong>for</strong> s <strong>in</strong> ['ababab','猫ab','', 'aaa']:
+    x = split(s)
+    <strong>for</strong> p <strong>in</strong> rules:
+        x = merge(x,p)
+    <strong>assert</strong> b''.join(x).decode() == s
+    print(s, x)
+</pre><details><summary>查看示例运行结果</summary><pre>(b'a', b'b') [[b'ab', b'ab', b'ab'], [b'ab', b'a', b'c']]
+(b'ab', b'ab') [[b'abab', b'ab'], [b'ab', b'a', b'c']]
+ababab [b'abab', b'ab']
+猫ab [b'\xe7', b'\x8c', b'\xab', b'ab']
+ []
+aaa [b'a', b'a', b'a']
+</pre></details></div><p>实验时把语料改成大量重复的英语和少量中文，固定合并次数。按语种分别统计字节数除以 token 数，再交换两种文本的比例。</p><p>最后换一批未参与训练的句子，看压缩优势是否保留。</p><details><summary>两个模型用了不同的 tokenizer，在验证集上测得的 perplexity 分别为 8 和 10。你会怎样判断谁对原文建模得更好？</summary><p>每步预测的内容不同。对同一份原始验证文本累加负对数概率，再除以原始字节数和 ln 2，得到 bits per byte。还要统一边界和上下文策略。</p></details></details><details class="more" id="L01-s26"><summary>把 tokenizer 当作一种会长期保存的模型状态</summary><p>训练结束后，存下一张 token 到字节的表还不够。模型需要完全相同的预分词边界、合并优先级、保留标志、编号和规范化策略。</p><p>两个部署端若对换行处理不同，日志中看到的文本可以一样，真正送进模型的序列却不同。</p><p>做一次小型迁移测试。先固定一组难例，包括连续空格、回车换行、组合重音、家庭表情、数字边界、空字符串和外观类似控制符的内容。</p><p>把原始 UTF-8、编号列表和解码结果一起保存。升级后分别比较字节和编号，别只看渲染后的字符串。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">冻结测试样本</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">编码成 ID</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">保存金标准</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">替换实现</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">比较首处差异</text></svg></figure><p>再测试增量编码。前缀是 a，后续恰好补入 b，如果词表里有 ab，前缀末项会被重新切分。</p><p>一个可靠的流式接口需要说明哪些已输出 token 仍可回撤，哪些片段已由可信边界封闭。</p><p>这和第 10 讲 prefix cache 的命中判定直接相关。</p><details><summary>新旧编码都能还原原文，但编号不同。你将如何判定旧 KV 的可复用范围？</summary><p>只能复用确定相同的编号前缀及兼容位置。其余部分的嵌入输入和历史已经变化。对比两端首个不同编号往往比对比模型输出更早发现问题。</p></details></details><details class="more" id="L01-s19"><summary>更长的词表总能省算力吗？</summary><p>假设 1200 万字节语料原本平均每个 token 覆盖 3 字节，现在覆盖 4 字节。</p><p>训练位置从 400 万降到 300 万。若上下文固定为 2048 个位置，每次能看到的原始文本也增加了三分之一。</p><p>这里两个百分数为什么不同？</p><p>固定原文时，少算的 100 万个位置要除以原来的 400 万，得到 25%。固定窗口时，能读的字节数从 2048 × 3 变成 2048 × 4，相对增加 1/3。</p><p>接下来还要算输出层，因为每处理一个位置，都要为词表里的每个候选算一个分数。</p><p>设词表有 V 行、每行 D 维，输入一行隐藏状态，要完成 V 个长度为 D 的点积。算上 T 个位置，完整词表投影前向约为 2TVD FLOPs。<strong>如果 D 不变，词表增加的比例就要和位置减少的比例相乘。</strong> 把这个乘积与 1 比，便能判断投影是否真的便宜了。</p><div class="eq">位置数 T ≈ 原始字节数 / 每个 token 的平均字节数；单张嵌入表参数 = VD</div><aside class="lab" id="lab1"><h3>动手算一算</h3><div class="fields"><label>语料百万字节<input max="1000000000000.0" min="1e-10" step="any" type="number" value="12"/></label><label>字节数 / token<input max="1000000000000.0" min="1e-10" step="any" type="number" value="3"/></label><label>词表行数<input max="1000000000000.0" min="1" step="1" type="number" value="32000"/></label><label>隐藏宽度<input max="1000000000000.0" min="1" step="1" type="number" value="768"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">训练位置（百万）</option><option value="1">嵌入参数（百万）</option><option value="2">词表投影（TFLOPs）</option></select></label><label>改变哪个输入<select class="axis"><option value="0">语料百万字节</option><option value="1">字节数 / token</option><option value="2">词表行数</option><option value="3">隐藏宽度</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>把词表翻倍，同时把平均覆盖从 3 提到 4。序列缩短了，可输出层总乘加量变成原先的 1.5 倍。</p><p>这个计算假定每个位置都投影完整词表，未计入其他层。词表选择必须结合模型宽度和语种分布。</p></details><details class="more" id="L01-s21"><summary>怎样在十亿字节上更新一次合并？</summary><p>回到 ababab 的例子。假设它在训练集中重复了 100 万次。逐文档扫描会重复同样的工作。</p><p>把预分词片段当成键、出现次数当成权重，只需对 ababab 扫一遍，把 ab 计数增加 300 万，ba 增加 200 万。</p><p>前提是合并从不跨这些片段边界。</p><p>现在只考虑一个位置的变化。旧片段是 p a b q，合并后变成 p X q。消失了 (p,a)、(a,b)、(b,q)，新增 (p,X)、(X,q)。</p><p>若训练器建立 pair 到片段的倒排表，就只需访问受影响的片段。片段首尾少一个邻居时少更新一项。</p><div class="wrap"><table><tr><td>状态</td><td>原始片段</td><td>相关相邻对</td></tr><tr><td>初始</td><td>p a b q</td><td>pa、ab、bq</td></tr><tr><td>替换</td><td>p X q</td><td>pX、Xq</td></tr><tr><td>乘频数 7</td><td>一次更新</td><td>旧三项各减 7，新两项各加 7</td></tr></table></div><p>在连续重复区域，不要把每个候选都当成一次真实替换。最稳妥的中间版本是从整条旧片段撤销计数，完成一次不重叠替换，再对整条新片段加计数。</p><p>通过全扫描基线验证后再优化局部更新。</p><details><summary>两个 pair 并列第一，换一种选择顺序会怎样？</summary><p>取 abc，同时存在 ab 与 bc。先合并 ab 得到 X c，先合并 bc 得到 a Y。极小词表的最终切法已经不同。训练时需要固定并列规则，还要保存合并次序，单存 token 集合可能不足以复现切分。</p></details><details><summary>从磁盘分批读，怎样保证分词结果和整篇一致？</summary><p>若边界是训练器承诺绝不跨越的特殊符号，可独立处理。普通块末尾要保留未完成的预分词片段和不完整字符，和下一块一起处理。用随机切点对比完整编码结果，特别覆盖连续空格与多字节文字。</p></details></details><details class="more" id="L01-s28"><summary>同一份词表，多付出的参数最后能否赚回来？</summary><p>把每次合并看成增加一行词嵌入。假设使用共享的输入输出矩阵，宽度 1024，额外 20 行需要 20480 个参数。</p><p>若每个输入位置都投影到完整词表，这 20 行还会进入每一步的输出乘法。词表行数增长和序列长度下降要放在一起看。</p><p>令初始词表是全部 256 个字节，忽略特殊符号。只看重组文本的最终投影，初始成本正比于 54×256=13824，结束时正比于 24×276=6624。</p><p>对少见搭配，若从第 10 轮继续到第 20 轮，位置数不变，投影却从 22×266 增至 22×276。</p><p>即便同一个模型，某类输入已经受益，另一类还可能多付代价。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub></mrow><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow></mfrac><mo>≈</mo><mfrac><mrow><msub><mi>T</mi><mn>1</mn></msub><msub><mi>V</mi><mn>1</mn></msub></mrow><mrow><msub><mi>T</mi><mn>0</mn></msub><msub><mi>V</mi><mn>0</mn></msub></mrow></mfrac></mrow></math></div><p>这个比值只描述最后的稠密投影。注意力、前馈、每步词数、内存对齐、文本被截断的概率都没有被计入。</p><p>若长文缩短以后整个问题能装进窗口，带来的收益更难用一项乘法计数概括。做最终选择前，按真实任务权重抽取验证文本，并报告每千原始字节损失、耗时和截断率。</p><details><summary>训练集里所有句子都重复十次，合并过程会发生什么变化？</summary><p>在这里所有相邻对计数按同样比例放大，确定性的并列规则使各轮选择不变。如果只重复某个来源、允许跨文档合并或使用近似抽样，计数比例和选择顺序就可能改变。</p></details><details><summary>怎样设计一个公平实验，比较字节和汉字两种起始单元？</summary><p>初始词表大小、未见符号处理和每轮承担的工作都不同。至少要统一最终词表预算、可逆性要求与测试文本，按原始字节或完整任务比较，另外报告覆盖不到的字符。</p></details></details><h2 id="driving">自动驾驶 · 能把车的运动当成一种语言吗？</h2><p class="note">教学扩展　·　Overview &amp; Tokenization　　<a href="Autonomous-Driving.html#av01">进入整篇专题 ↗</a></p><p>假设我们把路口的视频交给模型。路边停着一辆厢式货车，有个骑车人从它旁边经过，随后被挡住了。你希望模型预测未来三秒骑车人会出现在哪里。</p><p>先别急着选 Transformer。<strong>模型每一步究竟应该预测什么？</strong></p><p>假设轨迹每 0.2 秒采样一次。在固定的局部坐标系中，骑车人连续三个位置是 (0, 0)、(0.8, 0.2)、(1.6, 0.4) 米。如果对绝对位置编码，三个位置是三个不同的符号。如果编码相邻时刻的位移，后两步就变成了同一个符号 (0.8, 0.2)。匀速运动的规律一下子变得很容易表达。</p><figure><div class="wrap"><svg role="img" aria-label="带时间戳的位置 · 累加还原轨迹" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">带时间戳的位置</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">相邻位移 Δx, Δy</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">查最近码字</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H91.33333333333333v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="99" style="font-size:16.0px">Motion Token</text><rect x="208.66666666666666" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="99" style="font-size:16.0px">预测下一个 ID</text><path d="M184.66666666666666 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="99" style="font-size:16.0px">累加还原轨迹</text><path d="M393.3333333333333 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>带时间戳的位置 · 累加还原轨迹</figcaption></figure><p>MotionLM 提供了一个真实的研究例子。它把多智能体运动预测写成了离散 motion token 的序列建模问题。这里的等间距网格是为了解释误差而选的简化实现。</p><p>如果网格间距只有 0.5 米呢？每一步 (0.8, 0.2) 都会被舍入成 (1, 0)。哪怕模型把正确的 ID 全部预测出来，15 步后也会从真实的 (12, 3) 走到 (15, 0)。终点误差已经是 4.24 米。</p><div class="lab" id="avquant"><button>复原</button><strong>不经过模型，先量编码误差</strong><div class="fields"><label>网格间距 · 米<output></output><input value="0.5" type="range" min="0.05" max="1" step="0.05"></label><label>步数<output></output><input value="15" type="range" min="1" max="50" step="1"></label><label>每步向前 · 米<output></output><input value="0.8" type="range" min="0" max="2" step="0.05"></label><label>每步横移 · 米<output></output><input value="0.2" type="range" min="0" max="1" step="0.05"></label></div><div class="answer" aria-live="polite"></div><small>固定坐标系。各步独立舍入到最近格点，半格向上。</small></div><p>因此，我会先完全绕过模型，对验证轨迹做一次 encode → decode，分别报告直行、起步、急转和低速横穿的重建误差。然后再测模型。第一个实验告诉你固定编码规则本身丢掉了什么。它不构成所有预测器的严格误差下界，因为模型也可能交替选择相邻码字来抵消漂移。</p><p><strong>把网格加密以后，重建误差下降了，预测的终点误差却上升了。你怎样定位原因？</strong></p><details><summary>展开一种分析思路</summary><p>先看每个码字的样本量和未见码字比例。然后比较相同历史下单步解码后的米制误差，以及使用真实历史和自己生成的历史时的多步误差。更细的类别可能更难估计，闭环累积又会放大早期的微小偏差。跨词表的 perplexity 不能直接替代这几项比较。</p></details><p class="paper"><a href="https://arxiv.org/abs/2309.16534">MotionLM · 离散运动序列与多智能体预测 ↗</a></p><h2 id="sources">课程资料与编写说明</h2><p class="note">导论依据 Stanford 课程编写。分词专题来自另一门课。主体按《视频内容总结》中可读取的回答排版，保留讲解顺序。图表和交互演示按文字、参数和可恢复的数据重建，部分图为重新绘制的教学示意。原回答中给出的时间范围可用于粗略定位。</p><p class="end"><a href="https://youtu.be/zduSFxRajkE">Karpathy 分词专题</a>　<a href="https://cs336.stanford.edu/lectures/?trace=lecture_01">官方讲义 ↗</a>　<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV">课程播放列表 ↗</a>　<a href="https://cs336.stanford.edu/">Stanford CS336 ↗</a></p><div class="navend"><a href="#start">回到开头</a><a href="index.html">全书目录</a><a href="Lecture-02.html">第 2 讲 →</a></div></article></main><script>const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement
+q('#tone').onclick=()=>root.classList.toggle('dark');root.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+q('#menu').onclick=()=>q('nav').classList.toggle('show')
+q('nav').onclick=e=>{if(e.target.closest('a'))q('nav').classList.remove('show')}
+q('#find').oninput=e=>{let s=e.target.value.toLowerCase().trim();for(let a of all('nav a'))a.hidden=!a.textContent.toLowerCase().includes(s)}
+let links=all('nav a'),heads=links.map(a=>q(a.hash)),last
+function track(){let j=0;for(let i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top>105)break;j=i}
+if(last!==j){links[last]?.classList.remove('active');last=j;let a=links[j];a.classList.add('active');let r=a.getBoundingClientRect();if(innerWidth>1000&&(r.bottom>innerHeight-20||r.top<70))q('nav').scrollTop+=r.top-innerHeight*.45}
+q('#read').style.width=100*scrollY/Math.max(1,root.scrollHeight-innerHeight)+'%'}
+onscroll=track;track()
+
+all('.snippet pre').forEach(p=>{let btn=document.createElement('button');btn.textContent='复制';p.parentNode.insertBefore(btn,p);btn.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);btn.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='已选中'}setTimeout(()=>btn.textContent='复制',1500)}})
+
+const pref='cs336-reader-theme'
+function setTheme(dark){root.classList.toggle('dark',dark);q('#tone').textContent=dark?'浅色':'深色'}
+let opt;try{opt=localStorage.getItem(pref)}catch{}
+setTheme(opt?opt==='1':matchMedia('(prefers-color-scheme:dark)').matches)
+q('#tone').onclick=()=>{let b=!root.classList.contains('dark');setTheme(b);try{localStorage.setItem(pref,b?'1':'0')}catch{}}
+function focusPart(id){
+ const el=document.getElementById(id);if(!el)return
+ for(let a=el;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true
+ el.scrollIntoView();track()
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(!a)return
+ let link=a.getAttribute('href')||''
+ if(link.startsWith('#')){
+   e.preventDefault()
+   if(window===parent)history.replaceState(null,'',link)
+   else if(parent.mark)parent.mark(link.slice(1))
+   focusPart(link.slice(1))
+ }
+ if(/^(index|Autonomous-Driving|Lecture-\d+)\.html/.test(link)&&window!==parent&&parent.turn){e.preventDefault();parent.turn(link)}
+})
+if(location.hash&&window===parent)focusPart(location.hash.slice(1))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')q('nav').classList.remove('show')})
+for(let a of all('a[href^=http]')){a.target='_blank';a.rel='noopener noreferrer'}
+</script><script>(()=>{
+;(()=>{const loss=(n,d)=>1.69+406.4/n**.34+410.7/d**.28
+const fmt=x=>!Number.isFinite(x)?'超出范围':x&& (Math.abs(x)<.0001||Math.abs(x)>1e9)?x.toExponential(3):(+x.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:8})
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const met=xs=>tb(['观察量','当前值'],xs.map(([k,v])=>[k,typeof v==='number'?fmt(v):v]))
+function plot(fs,x0,x1,keys,caption){
+ let data=fs.map(f=>Array.from({length:81},(_,i)=>f(x0+i*(x1-x0)/80))),lo=Math.min(...data.flat()),hi=Math.max(...data.flat()),colors=['#148272','#c26733','#597cc2']
+ return '<svg viewBox="0 0 560 210" role="img" aria-label="'+caption+'"><path d="M84 14V178H538" fill="none" stroke="var(--quiet)"/>'+data.map((v,k)=>'<polyline fill="none" stroke="'+colors[k]+'" stroke-width="3" points="'+v.map((y,j)=>(84+454*j/80)+','+(175-155*(y-lo)/(hi-lo||1))).join(' ')+'"/>').join('')+'<text x="4" y="24">'+fmt(hi)+'</text><text x="4" y="172">'+fmt(lo)+'</text><text x="85" y="199">'+fmt(x0)+'</text><text x="535" y="199" text-anchor="end">'+fmt(x1)+'</text></svg><div>'+keys.map((x,i)=>'<span style="color:'+colors[i]+'">━ '+x+'</span>').join('　')+'</div><small>'+caption+'</small>'
+}
+function sim(id,fn){
+ let el=document.getElementById(id),out=el.querySelector('.answer'),c=[...el.querySelectorAll('input,textarea')],init=c.map(i=>i.value)
+ function calc(){let v=c.map(i=>{if(i.type==='range')i.previousElementSibling.textContent=i.value;return i.tagName==='TEXTAREA'?i.value:+i.value})
+ out.innerHTML=c.some(i=>!i.validity.valid||!i.value.trim())?'请填入有效数值或文本。':fn(...v)}
+ el.oninput=calc;el.querySelector('button').onclick=()=>{c.forEach((i,j)=>i.value=init[j]);calc()};calc()
+}
+function demo(k,a,b,c,d){
+ let p='',m=[],seq=n=>Array.from({length:n},(_,i)=>i),str=v=>v.map(fmt).join('　'),vec=f=>str([1,2,3,4].map(v=>f(v))),sq=Math.sqrt
+ switch(k){
+ case 'quant':{
+ let dx=a*Math.floor(c/a+.5000001),dy=a*Math.floor(d/a+.5000001),z=245/Math.max(1,b*c,b*dx,b*d,b*dy)
+ let line=(x,y,col,dash)=>'<path d="M35 290L'+(35+x*b*z)+' '+(290-y*b*z)+'" stroke="'+col+'" fill="none" stroke-width="3" stroke-dasharray="'+dash+'"/><circle cx="'+(35+x*b*z)+'" cy="'+(290-y*b*z)+'" r="4" fill="'+col+'"/>'
+ p='<svg role="img" aria-label="真实轨迹与量化重建轨迹" viewBox="0 0 500 320"><path d="M35 23V290H298" stroke="var(--quiet)" fill="none"/>'+line(c,d,'var(--accent)','0')+line(dx,dy,'var(--red)','6 3')+'<text x="309" y="111" fill="var(--accent)">实线　真实位移</text><text x="309" y="147" fill="var(--red)">虚线　量化重建</text><text x="37" y="309">向前 →</text><text x="12" y="17">横移 ↑</text></svg>'
+ m=[['重建的每步位移 · 米','('+fmt(dx)+', '+fmt(dy)+')'],['向前偏差 · 米',b*(dx-c)],['横移偏差 · 米',b*(dy-d)],['终点误差 · 米',b*Math.hypot(dx-c,dy-d)]];break}
+
+ case 'bpe':{let v=[[97,98,97,98,97,98,97,98,97,99],[256,256,256,256,97,99],[257,257,97,99],[258,97,99]][a]
+ p='<p>'+v.join(' · ')+'</p>';m=[['序列长度',v.length],['词表大小',256+a],['压缩倍数',10/v.length]];break}
+ case 'sft':return tb(['输入片段','用户消息','助手角色','回答内容','结束符'],[['目标数',0,0,a,1],['计分','忽略','忽略','计入','计入']])+'这里示范一种包含结束符的训练约定。'
+ case 'stride':return tb(['Shape','Stride','逻辑行'],[a?['[3,2]','[1,3]','[1,4]　[2,5]　[3,6]']:['[2,3]','[3,1]','[1,2,3]　[4,5,6]']])+'底层存储始终是 1, 2, 3, 4, 5, 6。'
+ case 'roof':p=plot([x=>Math.min(x*c,b)],0,800,['TFLOP/s 上限'],'横轴为 FLOPs/byte。折点是峰值算力与带宽之比。');m=[['折点',b/c],['当前上界 · TFLOP/s',Math.min(a*c,b)],['当前瓶颈',a*c<b?'带宽':'算力']];break
+ case 'norm':return tb(['向量','各通道的值'],[['x',vec(v=>b*v+a)],['LayerNorm',vec(v=>(v-2.5)/sq(1.25))],['RMSNorm',vec(v=>(v*b+a)/sq(7.5*b*b+5*b*a+a*a))]])+'取 x = [1,2,3,4] × 缩放倍数 + 偏移，忽略 ε。'
+ case 'act':{let f=[x=>Math.max(0,x),x=>.5*x*(1+Math.tanh(sq(2/Math.PI)*(x+.044715*x**3))),x=>x/(1+Math.exp(-x))],n=['ReLU','GELU','SiLU']
+ return plot(f,-5,5,n,'函数值曲线。下表用中心差分近似导数。')+tb(['函数','值','梯度'],f.map((g,i)=>[n[i],fmt(g(a)),!i&&!a?'不可导':fmt((g(a+.00001)-g(a-.00001))/.00002)]))}
+ case 'systolic':return tb(['行 / 列',0,1,2,3],seq(4).map(i=>[i,...seq(4).map(j=>{let t=a-1-i-j;return t<0||t>=4?'·':'k='+t})]))+'标为 k 的单元正在将 A[i,k] × B[k,j] 加到 C[i,j]。'
+ case 'tile':return '<p>对左上角的输出块 C[0:2,0:2]，本轮加上</p><b>A[0:2,'+(2*a-2)+':'+2*a+'] × B['+(2*a-2)+':'+2*a+',0:2]</b><p>已经完成 '+a+' / 4 轮。每个输出元素累加了 '+a*2+' 项。</p>'
+ case 'bank':{let banks=seq(32).map(i=>i*a%32);return '按线程编号排列的 bank<br>'+banks.join(' · ')+met([['命中 bank 数',new Set(banks).size],['冲突倍数',32/new Set(banks).size]])}
+ case 'overlap':{let t=Math.min(a,b)*c/100;m=[['串行 · ms',a+b],['重叠后 · ms',a+b-t],['加速倍数',(a+b)/(a+b-t)]];p='<div class="track"><b style="width:'+100*a/(a+b)+'%">计算</b><b style="background:#99603c;margin-left:'+100*(a-t)/(a+b)+'%;width:'+100*b/(a+b)+'%">通信</b></div>';break}
+ case 'mask':return tb(['offset','可访问','操作'],seq(4).map(i=>[4*a+i,4*a+i<10?'True':'False',4*a+i<10?'读写':'屏蔽']))
+ case 'sp':{let x=a*b*4096*32/2**30,y=d*5*32*a/4096;m=[['无 TP · GiB',x*(34+y)],['TP · GiB',x*(10+(24+y)/c)],['TP + SP · GiB',x*(34+y)/c]];break}
+ case 'ra':return tb(['设备','常驻查询','本轮到达','需计算的键块'],seq(4).map(i=>['GPU '+i,'Q'+i,'KV'+((i-a+4)%4),(i-a+4)%4>i?'因果遮罩跳过':'参与计算']))+'每轮沿 0 → 1 → 2 → 3 → 0 轮转一块 KV。'
+ case 'causal':return tb(['设备','可见的 Q-K 对数'],seq(4).map(i=>[i,fmt(i*a*a+a*(a+1)/2)]))
+ case 'power':p=plot([x=>b?Math.log10(10)-a*x:10*x**(-a)],b?0:1,b?3:100,['Excess loss'],b?'两轴均取以 10 为底的对数。':'横轴为相对规模，纵轴为 10x⁻ᵅ。');m=[['扩大十倍后的降幅 · %',100*(1-10**(-a))],['减半所需规模倍数',2**(1/a)]];break
+ case 'mean':p=plot([x=>Math.exp(-x*x*a/2)],-2,2,['相对密度'],'正态总体，σ² = 1，曲线峰值统一设为 1。');m=[['MSE',1/a],['RMSE',1/sq(a)]];break
+ case 'cross':return plot([x=>10**(-a*x),x=>1.7*10**(-b*x)],0,4,['A','B'],'横轴为相对规模的 log₁₀，初始误差取 1 与 1.7。')
+ case 'iso':{let C=10**a,N=(.34*406.4/(.28*410.7)*(C/6)**.28)**(1/.62),D=C/(6*N)
+ p=plot([x=>loss(N*2**x,D/2**x)],-4,4,['预测 loss'],'横轴为模型大小相对最优规模的 log₂，固定 C ≈ 6ND。');m=[['最优 N · B',N/1e9],['当前 N · B',N*b/1e9],['当前 D · B',D/b/1e9],['当前 loss',loss(N*b,D/b)],['最优 loss',loss(N,D)]];break}
+ case 'wsd':{let v=seq(a).map(i=>100*b**i),t=v.reduce((x,y)=>x+y),s=v[a-1]*(1-c/100)+t*c/100;m=[['各终点 · 步',str(v)],['独立训练',t],['共享稳定主线',s],['节约比例 · %',100*(1-s/t)]];break}
+ case 'ellipse':return '<svg viewBox="0 0 480 200"><circle cx="100" cy="100" r="51" fill="var(--tint)" stroke="var(--accent)"/><text x="205" y="105">→</text><ellipse cx="350" cy="100" rx="'+a*18+'" ry="'+b*18+'" fill="var(--tint)" stroke="var(--accent)"/></svg>左图为单位圆，右图按轴比单独缩放。'+met([['条件数',Math.max(a,b)/Math.min(a,b)]])
+ case 'orth':return tb(['奇异值','第一项','第二项','第三项'],[['原矩阵',3,1,.1],['当前矩阵',...a?[1,1,1]:[3,1,.1]]])
+ case 'newton':{let x=a;return tb(['迭代','σ'],seq(b+1).map(t=>{if(t)x=(3*x-x**3)/2;return[t,fmt(x)]}))}
+ case 'length':return tb(['候选','目标概率','得分'],[['A','0.4',fmt(Math.log(.4))],['B','0.6 × 0.6',fmt(Math.log(.6)*(a?1:2))]])+'得分最高的候选为 '+(a?'B':'A')+'。'
+ case 'bloom':{let v=seq(10).map(i=>+(!!((a&&[1,3,6].includes(i))||(b&&[2,4,7].includes(i)))));return 'A 置位 1、3、6，B 置位 2、4、7。位图从 0 开始。<p>'+v.join('　')+'</p>查询 C 的位置 1、4、6。'+(v[1]*v[4]*v[6]?'全部为 1，出现假阳性。':'含有 0，确定不存在。')}
+ case 'shingle':case 'jacc':{let f=s=>{let t=s.trim().split(/\s+/);return new Set(seq(Math.max(0,t.length-a+1)).map(i=>t.slice(i,i+a).join(' ')))},A=f(b||'the cat sat on the mat'),B=f(c||''),I=[...A].filter(x=>B.has(x)).length,U=A.size+B.size-I
+ let show=(s,t)=>[...s].map(v=>t.has(v)?'<b>'+esc(v)+'</b>':esc(v)).join(' / ')
+ return k==='shingle'?show(A,B)+'　不同片段数 '+A.size:'A　'+show(A,B)+'<br>B　'+show(B,A)+'<p>交集 '+I+'，并集 '+U+'。'+(U?'Jaccard = '+fmt(I/U):'没有生成片段，请减小 k。')+'</p>'}
+ }
+ return p+met(m)
+}
+
+sim('sim183',(a,b,c,d,e)=>met([['长度比',a/b],['分数矩阵元素比',(a/b)**2]]));
+sim('sim294',(a,b,c,d,e)=>demo('bpe',a,b,c,d));
+sim('sim734',(a,b,c,d,e)=>demo('bpe',a,b,c,d));
+sim('sim770',(a,b,c,d,e)=>met([['总参数 · M',a*b*c/1e6],['BF16 · MB',2*a*b*c/1e6]]));
+sim('sim868',(a,b,c,d,e)=>demo('sft',a,b,c,d));
+sim('avquant',(a,b,c,d,e)=>demo('quant',a,b,c,d))
+})();
+})()</script><script>(()=>{const $=x=>document.querySelector(x),all=x=>[...document.querySelectorAll(x)],root=document.documentElement;
+window.addEventListener('beforeprint',()=>{for(const n of all('details:not([open])')){n.dataset.printOpen='1';n.open=true}});window.addEventListener('afterprint',()=>{for(const n of all('details[data-print-open]')){n.open=false;delete n.dataset.printOpen}});
+all('.program>button').forEach(b=>b.onclick=async()=>{let p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(p);b.textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}})
+for(let panel of all('aside:not(.lab)')){
+let fields=[...panel.querySelectorAll('input,select')],init=fields.map(e=>e.value),out=panel.querySelector('output')
+function update(){
+let x=fields.map(e=>+e.value);out.textContent='请检查输入，长度和批量须为正整数，接受率范围为 0–100%。'
+if(fields.some((e,i)=>!e.value||x[i]<0||!Number.isFinite(x[i])||x[i]>1e10))return
+let f=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:3})
+if(panel.id==='calc'){
+let [B,S,K,n,w,c,h,b]=x;if(!B||!S||!w||!c||!Number.isInteger(B)||!Number.isInteger(S))return
+n=n||(2*32000*5120+40*(3*5120*13824+2*5120*128*(40+K)))/1e9
+let A=n*h/8,m=2*40*K*128*S*b/8/1e9,M=A+B*m,t=M/w
+out.innerHTML='参数 '+f(n)+' B（十亿） · 权重 '+f(A)+' GB · KV '+f(B*m)+' GB<br>总占用 <b>'+f(M)+' GB</b>　'+(M>c?'超出容量，以下仅为假设值':'未超容量，尚未预留工作区')+'<br>最多 '+Math.max(0,Math.floor((c-A)/m))+' 条 · 单步 '+f(t)+' ms<br>单人 '+f(1000/t)+' token/s · 全卡 <b>'+f(1000*B/t)+' token/s</b><br>每人至少 50 token/s 时，容量与带宽合计最多允许 <b>'+Math.max(0,Math.floor((Math.min(c,20*w)-A)/m))+' 人</b>'
+}else{
+let [k,a,d,v,t,r]=x;if(!Number.isInteger(k)||!k||a>100||!v||!t)return
+let y=a===100?k+1:(1-(a/100)**(k+1))/(1-a/100),ms=(k*d+v+r)/y
+out.textContent='平均提交 '+f(y)+' 词 / 轮　·　每词 '+f(ms)+' ms　·　相对速度 '+f(t/ms)+' ×（低于 1 表示变慢）'
+}}
+panel.oninput=update;panel.querySelector('button').onclick=()=>{fields.forEach((e,i)=>e.value=init[i]);update()};update()}
+
+function lab(id,fn,valid){
+let panel=document.getElementById(id);if(!panel)return
+let fields=[...panel.querySelectorAll('input')],out=panel.querySelector('output'),bars=panel.querySelector('.bars'),sel=panel.querySelector('select'),labels=fields.map(x=>x.parentElement.textContent)
+let fmt=n=>Math.abs(n)>1e10||(n!==0&&Math.abs(n)<.0001)?n.toExponential(3):n.toLocaleString('zh-CN',{maximumFractionDigits:5})
+function calc(){
+let v=fields.map(x=>+x.value);out.textContent='请检查数值范围，数量取正整数，比例不超过 100%。';bars.replaceChildren()
+if(fields.some(x=>!x.value||!x.checkValidity()))return
+if(!valid(...v)){out.textContent=({lab4:'每次激活的专家数不能超过专家总数。',lab6:'拆分流量至少含读与写两份。',lab11:'退火阶段须短于总预算。',lab103:'每头宽度需为偶数，平面编号不能超过其一半。',lab109:'服务已用尽预算，请增大总计算或降低服务开销。',lab212:'准确率差不能大于不一致比例。',lab113:'没有保留下来的文档，比例无定义。',lab114:'未选出任何文档，精确率无定义。',lab216:'有效位置不能超过槽位数乘以总步数。',lab118:'深度请设置在 1 至 1000 之间。',lab218:'在给定假设下不会出现该失败记录，请更改命中率或成功率。',lab213:'两组都没有合格文档，召回率无定义。',lab219:'依赖链时长不能超过给定三项串行总时长。'})[id]||'请检查输入组合。';return}
+let rows=fn(...v);if(rows.some(x=>!Number.isFinite(x[1]))){out.textContent='结果超出数值范围，请缩小输入。';return}
+out.innerHTML=rows.map(([l,n])=>'<div><span>'+l+'</span><b>'+fmt(n)+'</b></div>').join('')
+let j=+sel.value,axis=+panel.querySelector('.axis').value,sets=[]
+for(let f of [.25,.5,1,1.5,2]){let p=v.slice();p[axis]=fields[axis].step==='1'?Math.max(1,Math.round(v[axis]*f)):v[axis]*f
+if(p[axis]>+fields[axis].max||!valid(...p)||sets.some(i=>i[0]===p[axis]))continue
+let y=fn(...p)[j][1];if(Number.isFinite(y))sets.push([p[axis],y])}
+let max=Math.max(...sets.map(x=>Math.abs(x[1])),1e-20);for(let [k,n] of sets){let row=document.createElement('div');row.innerHTML=labels[axis]+' '+fmt(k)+'　→　<span>'+fmt(n)+'</span><i style="width:'+100*Math.abs(n)/max+'%;opacity:'+(k===v[axis]?1:.4)+'"></i>';bars.append(row)}
+}
+panel.oninput=calc;panel.querySelector('button').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);panel.querySelectorAll('select').forEach(e=>e.selectedIndex=0);calc()};calc()}
+for(let w of all('.bench')){
+let tab=w.querySelector('select'),steps=JSON.parse(w.dataset.points),cards=[...w.querySelectorAll('.trace')],buttons=w.querySelectorAll('button')
+function draw(j){
+ tab.selectedIndex=j;buttons[0].disabled=j===0;buttons[1].disabled=j===steps.length-1;
+ cards.forEach((card,k)=>{card.querySelector('b').textContent=steps[j][k+1];card.querySelectorAll('circle').forEach((c,i)=>{c.classList.toggle('pin',i===j);c.setAttribute('r',i===j?7:4)})})
+}
+tab.onchange=()=>draw(tab.selectedIndex);buttons.forEach((el,k)=>el.onclick=()=>draw(tab.selectedIndex+(k?1:-1)))
+for(let chart of w.querySelectorAll('svg'))chart.onclick=e=>{let bounds=chart.getBoundingClientRect(),v=((e.clientX-bounds.left)*580/bounds.width-116)/424;draw(Math.max(0,Math.min(steps.length-1,Math.round(v*(steps.length-1)))))}
+draw(Math.floor((steps.length-1)/2))
+}
+lab('lab1',(a,b,c,d)=>[['训练位置（百万）',a/b],['嵌入参数（百万）',c*d/1e6],['词表投影（TFLOPs）',2*a*c*d/b/1e6]],(a,b,c,d)=>true);
+lab('lab101',(a,b,c,d)=>[['完整分数表 MiB',2*a*c/1048576],['按位置分块 MiB',2*Math.min(a/d,1)*d*c/1048576],['投影 GFLOPs',2*a*b*c/1e9],['共享词表权重 MiB',2*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab2',(a,b,c,d)=>[['训练状态 GB',16*a/1000],['单层概率 GB',2*b*c*c*d/1e9],['八层与状态 GB',16*a/1000+16*b*c*c*d/1e9]],(a,b,c,d)=>true);
+lab('lab102',(a,b,c,d)=>[['全部激活 GiB',a*c/1024],['分段激活 GiB',(Math.ceil(a/b)+Math.min(a,b))*c/1024],['分段总量 GiB',d+(Math.ceil(a/b)+Math.min(a,b))*c/1024]],(a,b,c,d)=>true);
+lab('lab3',(a,b,c,d)=>[['每层前馈参数',3*a*b],['每层标准注意力参数',4*a*a],['共享词表总参数（百万）',(c*(3*a*b+4*a*a)+a*d)/1e6]],(a,b,c,d)=>true);
+lab('lab103',(a,b,c,d)=>[['角频率',b**(-2*(c-1)/a)],['周期位置数',2*Math.PI*b**(2*(c-1)/a)],['相位差弧度',d*b**(-2*(c-1)/a)],['同向单位向量点积',Math.cos(d*b**(-2*(c-1)/a))]],(a,b,c,d)=>a%2===0 && c<=a/2);
+lab('lab4',(a,b,c,d)=>[['路由专家总量（百万）',a*c],['每词激活（百万）',b*c],['平均分派行数每专家',d*b/a]],(a,b,c,d)=>a>=b);
+lab('lab104',(a,b,c,d)=>[['递推状态 KiB',4*a*(b+1)*d/1024],['窗口缓存 KiB',2*(a+b)*c*d/1024],['容量相等的窗口',2*a*(b+1)/(a+b)]],(a,b,c,d)=>true);
+lab('lab5',(a,b,c,d)=>[['算术强度',c/d],['算力时间 ms',c/a],['带宽时间 ms',d/b],['理想下界 ms',Math.max(c/a,d/b)]],(a,b,c,d)=>true);
+lab('lab105',(a,b,c,d)=>[['拆分流量 MB',7*a*a*b/1e6],['融合流量 MB',2*a*a*b/1e6],['串行拆分微秒',3*d+7*a*a*b/(c*1000)],['串行融合微秒',d+2*a*a*b/(c*1000)]],(a,b,c,d)=>true);
+lab('lab6',(a,b,c,d)=>[['拆分流量 MB',a*b*d],['融合流量 MB',2*a*b],['理想节约 ms',a*b*(d-2)/c]],(a,b,c,d)=>d>=2);
+lab('lab106',(a,b,c,d)=>[['二次幂块宽',2**Math.ceil(Math.log2(a))],['有效槽百分比',100*a/(2**Math.ceil(Math.log2(a)))],['每线程平均槽位',2**Math.ceil(Math.log2(a))/(32*d)],['理想输入输出 MiB',2*a*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab7',(a,b,c,d)=>[['每卡发送 MB',2*(a-1)*b/a],['延迟项 ms',2*(a-1)*d/1000],['总时间 ms',2*(a-1)*(d/1000+b/a/c)]],(a,b,c,d)=>true);
+lab('lab107',(a,b,c,d)=>[['算法 GB每秒',1000*b/c],['环归一化 GB每秒',2000*(a-1)*b/(a*c)],['每卡发送 GB',2*(a-1)*b/a],['固定延迟毫秒',2*(a-1)*d/1000]],(a,b,c,d)=>true);
+lab('lab8',(a,b,c,d)=>[['完整复制 GB',16*a+c+d],['阶段一 GB',(4+12/b)*a+c+d],['阶段二 GB',(2+14/b)*a+c+d],['全分片 GB',16*a/b+c+d]],(a,b,c,d)=>true);
+lab('lab108',(a,b,c,d)=>[['临界本地位置',1000*a/b],['完整块计算 ms',4*c*c*d/(a*1e9)],['单块传输 ms',4*c*d/(b*1e6)],['两者可重叠后 ms',Math.max(4*c*c*d/(a*1e9),4*c*d/(b*1e6))]],(a,b,c,d)=>true);
+lab('lab9',(a,b,c,d)=>[['参数扩大倍数',a**(c/(b+c))],['数据扩大倍数',a**(b/(b+c))],['新参数十亿',d*a**(c/(b+c))]],(a,b,c,d)=>true);
+lab('lab109',(a,b,c,d)=>[['推理支出',2*b*c],['可训练位置十亿',(a-2*b*c)/(6*c)],['剩余训练预算百分数',100*(1-2*b*c/a)]],(a,b,c,d)=>a>2*b*c);
+lab('lab11',(a,b,c,d)=>[['独立训练',a+b+c],['复用后成本',Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100],['节约百分比',100*(1-(Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100)/(a+b+c))]],(a,b,c,d)=>d<100);
+lab('lab111',(a,b,c,d)=>[['总更新步数',Math.ceil(1000*a/b)],['预热占比百分数',100*c/Math.ceil(1000*a/b)],['总训练分钟',Math.ceil(1000*a/b)*d/60000],['每秒位置',1e6*b/d]],(a,b,c,d)=>true);
+lab('lab211',(a,b,c,d)=>[['估算噪声尺度',a*c/b],['批量相对临界倍数',d*b/(a*c)],['二次模型相对进展 %',100*d/(d+a*c/b)]],(a,b,c,d)=>true);
+lab('lab12',(a,b,c,d)=>[['平均损失',a/b],['perplexity',Math.exp(a/b)],['每字节比特',a/c/Math.LN2]],(a,b,c,d)=>true);
+lab('lab112',(a,b,c,d)=>[['甲准确率百分数',40+0.5*a],['乙准确率百分数',65+0.2*a],['甲预期损失',b*(a/100*.10*c+(1-a/100)*.60*d)],['乙预期损失',b*(a/100*.15*c+(1-a/100)*.35*d)]],(a,b,c,d)=>true);
+lab('lab212',(a,b,c,d)=>[['标准误百分点',100*Math.sqrt((b/100-(c/100)**2)/a)],['正态近似半宽百分点',196*Math.sqrt((b/100-(c/100)**2)/a)],['估计所需题数',Math.ceil(1.96**2*(b/100-(c/100)**2)/(d/100)**2)]],(a,b,c,d)=>c<=b);
+lab('lab13',(a,b,c,d)=>[['长文篇数占比 %',100*a/(a+c)],['长文 token 占比 %',100*a*b/(a*b+c*d)],['截到128后占比 %',100*a*Math.min(b,128)/(a*Math.min(b,128)+c*Math.min(d,128))]],(a,b,c,d)=>true);
+lab('lab113',(a,b,c,d)=>[['预计保留技术文档',d*a*b/10000],['预计保留其他文档',d*(100-a)*c/10000],['保留后技术占比百分数',100*a*b/(a*b+(100-a)*c)]],(a,b,c,d)=>a*b+(100-a)*c>0);
+lab('lab213',(a,b,c,d)=>[['合格保留万篇',a*c/100],['漏掉合格万篇',b*d/100],['原始总体合格率 %',100*(a*c+b*d)/(100*(a+b))],['估算召回率 %',100*a*c/(a*c+b*d)]],(a,b,c,d)=>a*c+b*d>0);
+lab('lab14',(a,b,c,d)=>[['候选概率 %',100*(1-(1-(a/100)**c)**b)],['签名长度',b*c],['全部配对数',d*(d-1)/2]],(a,b,c,d)=>true);
+lab('lab114',(a,b,c,d)=>[['合格保留',a*b*c/10000],['误收数量',a*(100-b)*d/10000],['保留中合格百分数',100*b*c/(b*c+(100-b)*d)]],(a,b,c,d)=>b*c+(100-b)*d>0);
+lab('lab214',(a,b,c,d)=>[['大模型遍数',a*b/(100*c)],['直接缩小的遍数',a*b/(100*c*d)],['同步缩小后的库容量 M',1000*c/d],['同步缩小的遍数',(a/d)*b/100/(c/d)]],(a,b,c,d)=>true);
+lab('lab15',(a,b,c,d)=>[['相对偏好分数',c*Math.log(a/b)],['预测胜率 %',100/(1+(b/a)**c)],['DPO 损失',Math.log1p((b/a)**c)]],(a,b,c,d)=>true);
+lab('lab115',(a,b,c,d)=>[['全局逐位置损失',(a*b+c*d)/(a+c)],['等批次权重损失',(b+d)/2],['第一批位置权重百分数',100*a/(a+c)]],(a,b,c,d)=>true);
+lab('lab215',(a,b,c,d)=>[['短答总对数提升',a*Math.log(c)],['长答总对数提升',b*Math.log(d)],['总和差',a*Math.log(c)-b*Math.log(d)],['均值差',Math.log(c)-Math.log(d)]],(a,b,c,d)=>true);
+lab('lab16',(a,b,c,d)=>[['至少答对一次 %',100*(1-(1-a/100)**b)],['混合组比例 %',100*(1-(1-a/100)**b-(a/100)**b)],['生成 token 总数',b*c*d]],(a,b,c,d)=>true);
+lab('lab116',(a,b,c,d)=>[['真梯度',a/100*(1-a/100)],['成功时估计',(1-b/100)*(1-a/100)],['失败时估计',a*b/10000],['梯度方差',a/100*(1-a/100)*(1-b/100-a/100)**2]],(a,b,c,d)=>true);
+lab('lab216',(a,b,c,d)=>[['槽位利用百分数',100*c/(a*b)],['批时间秒',b*d/1000],['有效位置每秒',1000*c/(b*d)],['空置槽位步数',a*b-c]],(a,b,c,d)=>c<=a*b);
+lab('lab17',(a,b,c,d)=>[['补边后图块数',Math.ceil(a/c)*Math.ceil(b/c)],['二乘二合并后',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))],['合并后总位置',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))+d]],(a,b,c,d)=>true);
+lab('lab117',(a,b,c,d)=>[['正样本概率百分数',100/(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))],['近邻概率百分数',100/(1+Math.exp((a-b)/d)+Math.exp((c-b)/d))],['损失',Math.log(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))]],(a,b,c,d)=>true);
+lab('lab217',(a,b,c,d)=>[['长样本逐位置占比 %',100*b/(a+b)],['长样本平方根占比 %',100*Math.sqrt(b)/(Math.sqrt(a)+Math.sqrt(b))],['逐样本占比 %',50]],(a,b,c,d)=>true);
+lab('lab18',(a,b,c,d)=>[['成功率 %',100*(1-(1-a/100)**b)],['平均执行次数',(1-(1-a/100)**b)/(a/100)],['平均串行秒数',c*(1-(1-a/100)**b)/(a/100)]],(a,b,c,d)=>true);
+lab('lab118',(a,b,c,d)=>[['完整树节点',a===1?b+1:(a**(b+1)-1)/(a-1)],['串行秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000],['仅按总工作量的理想秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000/d],['单路径依赖秒数',(b+1)*c/1000]],(a,b,c,d)=>a>=1 && b<=1000);
+lab('lab218',(a,b,c,d)=>[['前提已命中后验 %',100*a*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['继续一次成功率 %',a*b*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['新路线首次成功率 %',a*b/100],['新路线首试每单位成功率 %',a*b/100/(1+d)]],(a,b,c,d)=>100-a+a*(1-b/100)**c>0);
+lab('lab19',(a,b,c,d)=>[['搬回 ms',1000*a/b],['命中时节省 ms',c-1000*a/b],['含一次必付移出后期望节省 ms',d/100*(c-1000*a/b)-1000*a/b]],(a,b,c,d)=>true);
+lab('lab119',(a,b,c,d)=>[['每秒完成任务',a/b],['每秒成功任务',a*c/(100*b)],['每度电成功任务',36*a*c/(b*d)],['每次尝试能耗焦耳',1000*d*b/a]],(a,b,c,d)=>true);
+lab('lab219',(a,b,c,d)=>[['顺序模型毫秒',a+b+c],['资源下界毫秒',Math.max(a,b,c)],['合并下界毫秒',Math.max(a,b,c,d)],['理想加速上限',(a+b+c)/Math.max(a,b,c,d)]],(a,b,c,d)=>d<=a+b+c);
+})()</script><script>
+(()=>{
+const ns='http://www.w3.org/2000/svg',els=[...document.querySelectorAll('figure.schema svg')],initial=els.map(s=>s.innerHTML),views=els.map(s=>s.getAttribute('viewBox')),small=matchMedia('(max-width:700px)')
+function render(){
+ els.forEach((s,i)=>{
+  s.innerHTML=initial[i];s.setAttribute('viewBox',views[i]);if(!small.matches)return;
+  const boxes=[...s.querySelectorAll('rect')],count=boxes.length,branch=views[i].endsWith('302')
+  let nodes=boxes.map(r=>[r,r.nextElementSibling,r.nextElementSibling.nextElementSibling])
+  s.replaceChildren()
+  let pos=branch?[0,1,2,3]:count==6?[0,1,2,5,4,3]:[0,1,2,3]
+  s.setAttribute('viewBox','0 0 340 '+(count*94-20))
+  for(let [row,j] of pos.entries()){
+   let [r,t,u]=nodes[j],y=2+row*94;
+   r.setAttribute('x',25);r.setAttribute('width',290);r.setAttribute('y',y)
+   for(let [a,v] of [[t,27],[u,53]]){a.setAttribute('x',170);a.setAttribute('y',y+v)}
+   s.append(r,t,u)
+   for(let a of [t,u])if(a.getComputedTextLength()>276){a.setAttribute('textLength',274);a.setAttribute('lengthAdjust','spacingAndGlyphs')}
+   if(row==0||branch)continue
+   let arrow=document.createElementNS(ns,'path')
+   arrow.setAttribute('d','M170 '+(y-24)+'v20m-5 -6 5 6 5 -6')
+   arrow.setAttribute('stroke',row>=3&&count==6?'var(--red)':'var(--a)');arrow.setAttribute('stroke-width','2');arrow.setAttribute('fill','none');s.append(arrow)
+  }
+  if(branch){let fork=document.createElementNS(ns,'path')
+  fork.setAttribute('d','M25 37H9V225H22m-5 -5 5 5 -5 5 M9 131H22m-5 -5 5 5 -5 5 M315 131H331V319H318m5 -5 -5 5 5 5 M315 225H331')
+  fork.setAttribute('fill','none');fork.setAttribute('stroke','var(--a)');fork.setAttribute('stroke-width','2.2');s.append(fork)}
+ })
+}
+small.addEventListener('change',render);render()
+})()
+</script>
+</body></html>

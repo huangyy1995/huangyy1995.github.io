@@ -1,0 +1,1167 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 13 · Data Sources &amp; Datasets　·　CS336</title><style>:root{--bg:#fff;--text:#202122;--quiet:#62666b;--soft:#f6f7f7;--line:#e3e6e6;--accent:#096c62;--tint:#e7f5ef;color-scheme:light}
+:root.dark{--bg:#1d1e20;--text:#ececed;--quiet:#b3b7bc;--soft:#27292b;--line:#404447;--accent:#80dbbb;--tint:#263e39;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:72px}body{font:17px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--bg);margin:0;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:4px}#read{height:2px;position:fixed;top:0;left:0;z-index:5;background:var(--accent)}
+header{height:53px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;display:flex;align-items:center;gap:22px;font-size:14px;letter-spacing:.025em;padding:0 4vw}header span{color:var(--quiet);margin-right:auto}header a{text-decoration:none}
+main{display:grid;grid-template-columns:245px minmax(0,744px);gap:6%;max-width:1180px;padding:0 28px;margin:auto}nav{height:calc(100vh - 53px);position:sticky;top:53px;overflow:auto;scrollbar-width:thin;padding:25px 12px 48px 0;background:var(--bg);z-index:2}nav a{display:block;color:var(--quiet);text-decoration:none;font-size:13px;margin:3px 0;padding:4px 8px 4px 19px;line-height:1.55;border-radius:5px}nav .group{font-size:14px;font-weight:650;color:var(--text);padding-left:8px;margin-top:15px}nav a:hover,nav .active{background:var(--tint);color:var(--accent)}[hidden]{display:none!important}
+#find{width:100%;font:inherit;font-size:14px;padding:8px 10px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px}#menu{display:none}
+article{padding:40px 0 105px;min-width:0}h1,h2,h3,h4{line-height:1.44;text-wrap:pretty;letter-spacing:-.016em}h1{font-size:clamp(26px,3vw,33px);margin:0 0 25px}h2{font-size:25px;margin:50px 0 20px;padding-top:30px;border-top:1px solid var(--line)}h3{font-size:21px;margin:37px 0 17px}h4{font-size:17px;margin:24px 0 10px}p{margin:14px 0}blockquote{margin:22px 0;border-left:4px solid var(--line);padding:0 0 0 19px}ul{padding-left:1.6em}li{margin:5px 0}
+.wrap,.math,pre{overflow-x:auto;max-width:100%}.math{padding:6px 0;margin:16px 0;line-height:1.55}.math math{font-size:1.15em;min-width:max-content;margin:auto}.inline math{font-size:1.05em}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;margin:8px 0 18px;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;min-width:70px;word-break:normal;overflow-wrap:normal}th,.answer tr:first-child{font-weight:600}td:first-child,th:first-child{padding-left:2px}td:last-child{padding-right:2px}#overview+div td:last-child{white-space:nowrap;letter-spacing:1px;color:var(--accent)}#overview+div td:first-child{min-width:43px}#overview+div a{text-decoration:none;color:var(--text)}#overview+div a:hover{text-decoration:underline}
+pre,code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;line-height:1.62}code{background:var(--soft);padding:2px 4px;border-radius:5px}.snippet{margin:20px 0;padding:12px 17px 6px;background:var(--soft);border-radius:12px}.snippet button{float:right}small,.note,figcaption{font-size:14px;color:var(--quiet);line-height:1.7}button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;padding:5px 10px}button:hover{background:var(--tint)}
+.lab,figure{margin:20px 0;padding:19px 20px;border:1px solid var(--line);border-radius:12px}figure svg{display:block;min-width:500px;width:100%;font-size:16px;fill:var(--text);text-anchor:middle}figcaption{margin-top:10px}.lab>button{float:right;font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px 22px;clear:both;margin:14px 0}.fields label{font-size:14px;color:var(--quiet)}.fields select,.fields input{width:100%;display:block;margin:4px 0;accent-color:var(--accent)}output{float:right;color:var(--accent);font-weight:650}.answer{font-size:15px}.answer p:last-child{margin-bottom:0}.answer td{white-space:nowrap;min-width:40px}.answer table{margin:0 0 7px}.chip,.timeline i{display:inline-block;background:var(--soft);color:#fff;text-align:center;font-size:14px;min-width:24px;border-radius:4px;padding:3px 0}.array{text-align:center}.array .chip{width:18%;margin:2px}.timeline{display:grid;gap:3px;font-size:13px;align-items:stretch}.timeline span{align-self:center}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--accent);font-weight:550}.end{font-size:14px;line-height:1.8;background:var(--soft);padding:14px 18px;border-radius:8px;margin:25px 0}#origin{color:var(--quiet);font-size:14px}
+@media(max-width:1000px){#menu{display:block}nav{display:none;position:fixed;left:0;width:min(330px,92vw);padding:22px;box-shadow:6px 8px 26px #0002}nav.show{display:block}main{display:block;max-width:800px;margin:auto}}
+@media(max-width:600px){header{gap:9px;font-size:12px}header a{display:none}main{padding:0 19px}article{padding-top:25px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}td,th{padding:9px 7px}figure,.lab{padding:12px}figure figcaption:after{content:"　可横向滑动查看全图";font-size:12px}.fields{grid-template-columns:1fr 1fr;gap:9px}.fields label:only-child{grid-column:1/-1}.fields label{min-width:0}.math math{font-size:1.07em}.lab>button{padding:4px 7px}.answer table{font-size:14px}.answer td{min-width:34px}}
+@media print{header,nav,button,#read{display:none!important}main{display:block}figure,table,.lab,.math{break-inside:avoid}pre{white-space:pre-wrap}.wrap{overflow:visible}figure svg{min-width:0}}
+
+h1{text-wrap:balance}nav .group:first-of-type{margin-top:20px}nav #find{position:sticky;top:0;z-index:1} #overview+div td:nth-child(2){min-width:172px} .fields label{overflow-wrap:anywhere}
+:root{--a:var(--accent);--mut:var(--quiet);--ink:var(--text);--red:#ad502e}html.dark{--red:#ffac83}
+nav a{overflow-wrap:anywhere}nav #find{position:static}#home{display:inline}header span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{gap:14px}
+.pagebody{min-width:0}h1{font-size:clamp(24px,2.6vw,32px)}h2{line-height:1.48}h3{font-weight:670}h4{font-size:18px}strong{font-weight:650}
+.pagebody>section{padding:0;margin:0}.pagebody>section>small,.pagebody>section>.bridge,.pagebody>section>.check{display:none}
+.pagebody section>p{margin:15px 0}.pagebody section table tr:first-child{font-weight:600}.pagebody section p:first-of-type{margin-top:0}
+.pagebody .more{font-size:16px}.more>summary{font-size:17px;line-height:1.65}.more[open]>summary{margin-bottom:22px}.more .check{display:none}
+.lab .answer svg,figure svg{display:block;max-width:100%;width:100%;fill:var(--text)}
+.lab .answer svg{font-size:15px;overflow:visible;max-height:275px}.lab .answer svg text{text-anchor:start}.lab label{display:block}.lab input,.lab textarea,aside input,aside select,.bench select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;width:100%;color:inherit;font-size:15px;min-width:0}input[type=range]{padding:3px 0}.lab input[type=number]{margin-top:3px}.fields label{min-width:0}.lab textarea{min-height:72px;resize:vertical}.lab output{font-size:14px;margin-left:6px}.lab .answer td{white-space:normal;overflow-wrap:anywhere}.lab .answer td:last-child{min-width:100px}.track{margin:16px 0}.track b{display:block;padding:6px;background:#23796e;color:white;border-radius:5px;text-align:center;white-space:nowrap;min-width:44px}
+figure,.eq,.schema,.picture,.bench{overflow:auto}figure svg{font-size:15px}figure.recover{padding:8px}figure.recover svg{min-width:0;text-anchor:start;max-height:650px}figure.recover>div{margin:auto}figure.recover svg text{fill:currentColor}.schema svg{min-width:570px}.legend{font-weight:600;padding:0 0 10px}.schema .picture{overflow-x:auto}.eq{font:19px/1.95 "STIX Two Math",Cambria,Georgia,serif;text-align:center;white-space:pre-wrap;margin:1em auto}.bench,.program,aside{border-radius:12px;padding:16px;margin:24px 0;border:1px solid var(--line);min-width:0;max-width:100%}.program{background:var(--soft);font-size:13px;color:var(--quiet)}.program pre{color:var(--text);font-size:14px}.program button{float:right}.program pre strong{color:var(--accent)}.program details{padding:0;border:0}.program summary{font-size:14px}.program details pre{white-space:pre-wrap}
+aside .fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}aside h3,.bench h3{margin:4px 0 12px}aside output,.bars,aside label{display:block;float:none;white-space:pre-line}aside output{line-height:1.7;padding:14px 0;font-size:16px}aside output div{display:flex;justify-content:space-between;gap:10px}.bars div{display:flex;gap:10px;align-items:center}.bars i{display:block;background:var(--accent);height:9px;border-radius:3px}.bars small{min-width:52px}.bars{margin:18px 0}.bars span{font-size:14px}.bar,.bars div{min-width:0}.bench .trace svg{min-width:0;max-width:100%;cursor:crosshair;width:100%;fill:var(--text)}.bench .trace{max-width:100%;min-width:0}.bench .traces,.bench .curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}.bench .trace b{margin:5px}.bench label{display:block}
+.lab input[type=range]{accent-color:var(--accent)}.navend{display:flex;align-items:center;justify-content:space-between;margin:38px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px}#find{max-width:100%}.end a{word-break:break-word}.hub{display:grid;gap:0}.hub a{display:flex;gap:18px;color:var(--text);text-decoration:none;padding:15px 6px;border-bottom:1px solid var(--line)}.hub a b{color:var(--accent);font-variant-numeric:tabular-nums}.hub a:hover{background:var(--tint)}.hub a span{display:block}.hub small{display:block}
+@media(max-width:600px){.lab .fields,aside .fields{grid-template-columns:1fr 1fr}.lab .answer td{padding:6px 4px}.bench,.program,aside{padding:12px}.fields input{font-size:16px}.schema figcaption:after{content:''}header{gap:9px}header span{font-size:12px}#home{font-size:13px}h3{font-size:19px}figure.recover{border:0;padding:0}.program pre{font-size:13px}table{font-size:14px}}
+@media print{.more:not([open]){display:none}details:not(.more){break-inside:avoid}}
+.boundary{font-size:14px;color:var(--quiet);padding:12px 0;border-top:1px dashed var(--line);margin:36px 0 20px}.pagebody>hr{display:none}.pagebody section>h3,.pagebody section>h4{font-size:18px;line-height:1.6}section figure:not(.schema) svg{font-family:inherit}.pagebody .source{font-size:14px;color:var(--quiet)}.pagebody section svg{max-width:100%}aside .graph{overflow:auto}.graph select{max-width:100%}.graph i{height:7px;background:var(--a);border-radius:6px;display:block}.graph div{font-size:14px;margin:9px 0}.graph svg{width:100%;fill:var(--ink);min-width:305px}.trace>div{display:flex;justify-content:space-between;align-items:baseline}.trace b{color:var(--red);font-family:monospace}.trace circle{fill:var(--a)}.trace circle.pin{fill:var(--red);stroke:var(--bg);stroke-width:2}.trace text{font:16px monospace;fill:var(--mut)}.bench .tip{font-size:14px}.bench select{max-width:100%}.sheet{overflow:auto}.l9curve label{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.l9curve input{width:45%}.l9curve svg{min-width:0;max-width:550px;margin:10px auto;text-anchor:start}.l9curve #pred{text-anchor:middle;fill:var(--red)}#find{position:sticky;top:0}.schema .picture svg{margin:auto}.recover svg{height:auto}.hub a small{font-weight:400}.hub a span{line-height:1.6}.hub a b{font-size:15px;min-width:24px}.hub a strong{font-size:18px}.hub a em{display:block;font-style:normal;font-size:15px;color:var(--quiet);margin:5px 0 0}article a{overflow-wrap:anywhere}nav a[hidden],.hub a[hidden]{display:none!important}.homesearch{padding:12px 15px;border:1px solid var(--line);border-radius:10px;width:100%;font-size:16px;color:var(--text);background:var(--soft)}.bench .trace svg{height:auto}#results{font-size:14px;color:var(--quiet)}#results a{display:block;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}#results a small{display:block}figure.recover svg text{font-size:revert-layer}
+@media(max-width:700px){.schema .picture svg{min-width:0;width:100%;max-width:385px}.schema .legend{margin-bottom:10px}.pagebody .more{font-size:16px}body #start{font-size:24px}.lab .fields label:only-child{grid-column:1/-1}.hub a strong{font-size:16px}.pagebody>.navend{gap:10px}}
+.lab .answer svg text[text-anchor="end"],.trace text[x="540.0"]{text-anchor:end}.trace text[y="132"]{text-anchor:middle}.bench .rail{display:flex;gap:9px;align-items:end}.rail label{flex:1;min-width:0}.rail select{margin-top:5px}.rail button{height:36px}.trace{margin:14px 0}.trace text{font-size:15px}.trace>div{font-size:15px}.sheet table{margin-bottom:12px}.sheet th,.sheet td{min-width:85px}.lab output div{display:flex;justify-content:space-between}.lab output{font-variant-numeric:tabular-nums}.lab .answer svg text[text-anchor="middle"]{text-anchor:middle}.pagebody section figure:not(.schema,.l9curve) svg text[text-anchor="start"]{text-anchor:start}
+header button,header #home{white-space:nowrap;flex:none}header span{min-width:0}header #home{letter-spacing:0}.paper{font-size:14px}.paper+.paper{margin-top:-8px}#driving{font-size:24px}#avquant .answer svg{margin:5px auto 12px}.program pre,.snippet pre{clear:both;padding-top:8px}.pagebody .lab .answer{overflow-x:auto}nav{scroll-padding-top:54px}html.dark .recover svg text{fill:currentColor}.lab .graph .bars div{display:flex;flex-wrap:nowrap}.lab .graph .bars span{min-width:56px}.lab .graph .bars small{min-width:70px}
+@media(max-width:480px){header{padding:0 10px;gap:8px}header button{padding:4px 7px}header span{font-size:11px}header #home{font-size:12px}#driving{font-size:21px}.lab .graph .bars div{gap:5px}.pagebody .lab .answer svg{min-width:300px}}
+</style></head><body><div id="read"></div><header><button id="menu">目录</button><a id="home" href="index.html">CS336　/　13 / 19</a><span>预训练数据从哪里来</span><a href="#extra">课后实验</a><button id="tone">深浅色</button></header><main><nav aria-label="章节目录"><input id="find" placeholder="查找章节" type="search" aria-label="查找章节"><a href="#topic1" class="group">本节课的整体框架</a><a href="#topic2" class="group">一　为什么 Data 是大模型最重要的部分之一？</a><a href="#topic3" class="minor">1. 从 Model-centric AI 到 Data-centric AI</a><a href="#topic4" class="minor">2. 从数学上理解数据如何决定模型能力</a><a href="#topic5" class="minor">3. 数据混合与 Gradient Conflict</a><a href="#topic6" class="group">二　不同训练阶段需要什么数据？</a><a href="#topic7" class="minor">4. Pretraining、Mid-training 和 Post-training</a><a href="#topic8" class="minor">5. 不同阶段的数据结构</a><a href="#topic13" class="group">三　互联网数据到底是怎么来的？</a><a href="#topic14" class="minor">6. LLM 并不是在整个互联网之上训练的</a><a href="#topic15" class="minor">7. Web Crawler 的工作原理</a><a href="#topic16" class="minor">8. 工业级 Crawler 架构</a><a href="#topic17" class="group">四　Common Crawl</a><a href="#topic18" class="minor">9. Common Crawl 是什么？</a><a href="#topic19" class="minor">10. WARC、WAT、WET 的区别</a><a href="#topic20" class="minor">11. HTML Extraction 为什么如此重要？</a><a href="#topic21" class="minor">12. Text Extraction 也可能损失有价值的信息</a><a href="#topic22" class="group">五　数据获取与版权问题</a><a href="#topic23" class="minor">13. 能够访问的数据，不一定能够用于训练</a><a href="#topic24" class="minor">14. robots.txt 是什么？</a><a href="#topic25" class="minor">15. 数据来源的 Provenance</a><a href="#topic26" class="minor">16. 美国版权法中的 Fair Use</a><a href="#topic27" class="group">六　主要的数据来源</a><a href="#topic28" class="minor">17. Web Data</a><a href="#topic29" class="minor">18. Books</a><a href="#topic30" class="minor">19. Academic Papers</a><a href="#topic31" class="minor">20. PDF Parsing</a><a href="#topic32" class="minor">21. Code Data</a><a href="#topic33" class="minor">22. GitHub 数据的组织方式</a><a href="#topic34" class="minor">23. Forum 与 Q&amp;A Data</a><a href="#topic35" class="group">七　预训练数据集的发展历史</a><a href="#topic36" class="minor">24. 代表性数据集</a><a href="#topic37" class="minor">25. WebText：利用人类行为寻找高质量网页</a><a href="#topic38" class="minor">26. C4：Rule-based Filtering</a><a href="#topic39" class="minor">27. CCNet：利用 Language Model 进行质量判断</a><a href="#topic40" class="minor">28. The Pile：多领域混合</a><a href="#topic41" class="minor">29. RefinedWeb</a><a href="#topic42" class="minor">30. RedPajama 与 Dolma</a><a href="#topic43" class="group">八　FineWeb、FineWeb-Edu 与 DCLM</a><a href="#topic44" class="minor">31. FineWeb</a><a href="#topic45" class="minor">32. FineWeb-Edu</a><a href="#topic46" class="minor">33. 为什么不直接使用 LLM 对所有网页打分？</a><a href="#topic47" class="minor">34. Quality Classifier 如何训练？</a><a href="#topic48" class="minor">35. Quality Threshold 的权衡</a><a href="#topic49" class="minor">36. DCLM：DataComp for Language Models</a><a href="#topic50" class="minor">37. Nemotron-CC</a><a href="#topic51" class="group">九　Data Quality 到底是什么？</a><a href="#topic52" class="minor">38. 高质量数据不是一个绝对概念</a><a href="#topic53" class="minor">39. Data Quality 与 Data Utility</a><a href="#topic54" class="minor">40. 从 Gradient 的角度理解 Data Utility</a><a href="#topic55" class="group">十　数据规模应该如何计算？</a><a href="#topic56" class="minor">41. Documents、Words、Bytes 与 Tokens</a><a href="#L13-s4" class="minor">42. 相同文件数为什么给出完全不同的训练占比？</a><a href="#L13-s21" class="minor">43. 抽一页网页和抽一个字节，看到的是同一个互联网吗？</a><a href="#L13-s6" class="minor">44. 抽查比多加一道过滤器更有用吗？</a><a href="#L13-s7" class="minor">45. 用抽样估计一批语料值不值得处理</a><a href="#L13-s23" class="minor">46. 不能把整库加载进内存，怎样在流式扫描时保留一个随机位置？</a><a href="#L13-s24" class="minor">47. 从抽查结果反推整库，怎样让被拒绝的样本也有发言权？</a><a href="#L13-s25" class="minor">48. 交付一份可重复使用的来源审计</a><a href="#check" class="group">留一个问题</a><a href="#extra" class="group">课后实验与补充推导</a><a href="#L13-s8" class="minor">「公开语料」里的公开究竟指哪一样东西？</a><a href="#L13-s1" class="minor">一次抓取留下了哪些东西？</a><a href="#L13-s9" class="minor">WARC、WAT、WET 应该从哪一份开始？</a><a href="#L13-s10" class="minor">动手做一次保留结构的网页抽取</a><a href="#L13-s5" class="minor">给语料建立一份能查错的清单</a><a href="#L13-s2" class="minor">换一种来源，模型学到的分布会怎样变？</a><a href="#L13-s3" class="minor">从 WebText 到大规模混合数据集</a><a href="#L13-s11" class="minor">从 WebText 看懂代理信号会筛出什么</a><a href="#L13-s12" class="minor">CCNet 和 C4 为什么会在同一个网页上作出不同选择？</a><a href="#L13-s13" class="minor">从书籍到 The Pile：怎样衡量长文的额外价值？</a><a href="#L13-s14" class="minor">代码数据：一份文件到底算几个样本？</a><a href="#L13-s15" class="minor">学术论文和问答社区的隐含标签</a><a href="#L13-s16" class="minor">从混合数据到网页基线，怎么读一次研究结论？</a><a href="#L13-s17" class="minor">DCLM 如何把数据清洗变成一个能对比的研究任务？</a><a href="#L13-s18" class="minor">Nemotron-CC 的再表述思路会改变什么？</a><a href="#L13-s22" class="minor">为什么一次看五篇，几乎总会低估长文？</a><a href="#L13-s19" class="minor">做一份能离线核对的数据谱系表</a><a href="#L13-s20" class="minor">一次来源替换会不会改变模型擅长的任务？</a><a href="#L13-s26" class="minor">一个训练作业重启后，怎样发现恰好多读了一个分片？</a><a href="#L13-s27" class="minor">一份来源清单要保存到什么程度，才足以解释一次损失异常？</a><a href="#driving" class="group">自动驾驶 · 训练日志里的「没有骑车人」，到底是什么意思？</a><a href="#sources" class="group">课程资料与编写说明</a></nav><article class="pagebody"><h1 id="start">Stanford CS336 Lecture 13：Data Sources &amp; Datasets</h1><p>前面十二节课，我们已经学习了模型架构、GPU 计算、Kernel 优化、分布式训练、Scaling Laws、Inference 和 Evaluation。</p>
+<p>从这一节开始，正式进入大模型的 <strong>Data Engineering（数据工程）</strong> 部分。</p>
+<p>假设我们已经拥有：</p>
+<ul>
+<li>一个设计合理的 Transformer 架构。</li>
+<li>一套高效的分布式训练框架。</li>
+<li>充足的 GPU 算力。</li>
+<li>一套经过验证的模型评测体系。</li>
+</ul>
+<p>接下来还有一个非常根本的问题：<strong>到底应该让模型学习什么？</strong></p>
+<p>在传统深度学习中，Dataset 通常是一个已经准备好的输入。但在大语言模型研发中，构建 Dataset 本身就是一项核心研究工作。</p>
+<p>即使使用完全相同的模型架构、训练 Token 数量和计算资源，不同的数据来源、质量和分布，也可能导致模型最终能力出现巨大差异。</p>
+<p>本节课主要解决数据从哪里来的问题，下一节 Lecture 14 则会进一步讨论如何清洗、筛选、去重和混合这些数据。</p><h2 id="topic1">本节课的整体框架</h2><figure><div class="wrap"><svg role="img" aria-label="从数据来源到模型评测" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">采集与归档</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">抽取、筛选和去重</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">混合与分词</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H143.5v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="143.5" y="99" style="font-size:16.0px">预训练</text><rect x="313.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="456.5" y="99" style="font-size:16.0px">评测</text><path d="M289.0 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>从数据来源到模型评测</figcaption></figure><p>这一节主要关注上半部分：数据来源、数据集构建、数据分布，以及数据本身对模型能力的影响。</p>
+<p>本节课由 Percy Liang 主讲，授课日期为 2026 年 5 月 11 日，视频时长约 82 分钟。</p>
+<p>课程资源：<a href="https://www.youtube.com/watch?v=-qm0ln33G24">课程视频</a> · <a href="https://cs336.stanford.edu/lectures/?trace=lecture_13">官方交互课件</a> · <a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_13.py">Python 课件源码</a>。</p>
+<p>以下按照知识依赖关系重新组织课程内容，参考官方课程安排及公开课程笔记，未逐帧核验完整视频。数学推导、工程实现和自动驾驶类比属于补充教学内容。</p><h2 id="topic2">第一部分：为什么 Data 是大模型最重要的部分之一？</h2><h3 id="topic3">1. 从 Model-centric AI 到 Data-centric AI</h3><p>传统机器学习研究通常遵循这样的范式：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Fixed&#x000A0;Dataset</mtext><mo>&#x02192;</mo><mtext>Different&#x000A0;Models</mtext><mo>&#x02192;</mo><mtext>Compare&#x000A0;Performance</mtext></mrow></math></div>
+<p>例如在 ImageNet 上比较：</p>
+<ul>
+<li>AlexNet</li>
+<li>VGG</li>
+<li>ResNet</li>
+<li>Vision Transformer</li>
+</ul>
+<p>研究者固定 Dataset，主要研究模型架构的变化。</p>
+<p>但是在现代 LLM 研发中，主流架构已经在相当程度上趋同。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>常见技术选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Architecture</td>
+<td>Decoder-only Transformer</td>
+</tr>
+<tr>
+<td>Normalization</td>
+<td>RMSNorm</td>
+</tr>
+<tr>
+<td>Position Encoding</td>
+<td>RoPE</td>
+</tr>
+<tr>
+<td>FFN</td>
+<td>SwiGLU</td>
+</tr>
+<tr>
+<td>Attention</td>
+<td>GQA、MLA 等</td>
+</tr>
+<tr>
+<td>Optimizer</td>
+<td>AdamW 等</td>
+</tr>
+<tr>
+<td>Training Objective</td>
+<td>Next Token Prediction</td>
+</tr>
+</tbody>
+</table></div>
+<p>虽然架构创新仍然重要，但数据配方已经成为决定模型能力的重要差异化因素。</p><figure><div class="wrap"><svg role="img" aria-label="保持模型规模不变，更换训练数据" viewBox="0 0 600 112"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">7B 模型 A</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">训练集 A</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">在公共测试集评测</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="91.33333333333333" y="90" style="font-size:16.0px">7B 模型 B</text><rect x="208.66666666666666" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="300.0" y="90" style="font-size:16.0px">训练集 B</text><path d="M184.66666666666666 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="508.66666666666663" y="90" style="font-size:16.0px">在同一测试集评测</text><path d="M393.3333333333333 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>保持模型规模不变，更换训练数据</figcaption></figure><p>假设两个模型具有完全相同的架构、参数量和训练 Token 数量，但数据配比不同。</p>
+<p>Model B 可能具有更强的数学和代码能力，但这并不意味着它一定在所有任务上优于 Model A。</p>
+<p><strong>Dataset 实际上定义了模型在训练过程中所接触的世界。</strong></p><h3 id="topic4">2. 从数学上理解数据如何决定模型能力</h3><p>回顾语言模型的训练目标：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="script">L</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi mathvariant="double-struck">E</mi><mrow><mi>x</mi><mi>&#x0007E;</mi><msub><mi>P</mi><mrow><mtext>data</mtext></mrow></msub></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msubsup><mo>&#x02211;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>T</mi></mrow></msubsup><mi>log</mi><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false">&#x0007C;</mo><msub><mi>x</mi><mrow><mo>&#x0003C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">]</mo></mrow></mrow></math></div>
+<p>我们过去主要关注：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>p</mi><mi>&#x003B8;</mi></msub></mrow></math></div>
+<p>也就是模型架构和参数。</p>
+<p>但是这里还有一个同样重要的变量：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mtext>data</mtext></mrow></msub></mrow></math></div>
+<p>即训练数据分布。</p>
+<p>假设训练数据来自多个 Domain：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mtext>data</mtext></mrow></msub><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>K</mi></mrow></msubsup><msub><mi>w</mi><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>i</mi></msub></mrow></math></span>：某个领域的数据分布。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>w</mi><mi>i</mi></msub></mrow></math></span>：该领域在训练中的采样权重。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span>。</li>
+</ul>
+<p>那么训练目标可以写成：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi mathvariant="script">L</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>K</mi></mrow></msubsup><msub><mi>w</mi><mi>i</mi></msub><msub><mi mathvariant="script">L</mi><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo></mrow></menclose></mrow></math></div>
+<p>进一步求梯度：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mo>&#x02207;</mo><mi>&#x003B8;</mi></msub><mi mathvariant="script">L</mi><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>K</mi></mrow></msubsup><msub><mi>w</mi><mi>i</mi></msub><msub><mo>&#x02207;</mo><mi>&#x003B8;</mi></msub><msub><mi mathvariant="script">L</mi><mi>i</mi></msub></mrow></menclose></mrow></math></div>
+<p>这个公式非常重要。</p>
+<p>它意味着改变数据配比，本质上是在改变不同任务、不同知识领域对模型参数更新的贡献。</p>
+<p>如果提高数学数据的采样权重，就相当于提高数学数据产生的梯度在整体优化过程中的权重。</p>
+<p>当然，不同领域之间可能存在正迁移，也可能存在梯度冲突，因此最终能力不会简单地与数据比例成正比。</p><h3 id="topic5">3. 数据混合与 Gradient Conflict</h3><figure class="recover"><div style="max-width:537px"><svg viewBox="0 0 340 245" width="100%"><defs><marker id="arrb" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#2563eb" /></marker><marker id="arrg" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#0d9488" /></marker><marker id="arro" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#d97706" /></marker></defs><path d="M20 175 H320 M150 20 V225" stroke="currentColor" opacity=".2" /><circle cx="150" cy="175" r="4" fill="currentColor" /><path d="M150 175 L278 65" stroke="#2563eb" stroke-width="3" marker-end="url(#arrb)" /><path d="M150 175 L65 65" stroke="#0d9488" stroke-width="3" marker-end="url(#arrg)" /><path d="M150 175 L172 65" stroke="#d97706" stroke-width="3" marker-end="url(#arro)" /><text x="280" y="50" font-size="12" text-anchor="middle" fill="#2563eb">Math Gradient</text><text x="63" y="50" font-size="12" text-anchor="middle" fill="#0d9488">General Gradient</text><text x="177" y="32" font-size="11" text-anchor="middle" fill="#d97706">Mixed Gradient</text><text x="150" y="240" font-size="10" text-anchor="middle" fill="currentColor">Parameter Space（二维示意）</text></svg></div></figure><p>不同数据领域可能产生方向不同的梯度，数据权重决定最终更新方向。</p>
+<p>可以使用 Cosine Similarity 衡量两个领域梯度之间的关系：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>cos</mi><mo stretchy="false">&#x00028;</mo><msub><mi>g</mi><mi>i</mi></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mi>j</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><msubsup><mi>g</mi><mi>i</mi><mo>&#x022A4;</mo></msubsup><msub><mi>g</mi><mi>j</mi></msub></mrow><mrow><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>i</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>g</mi><mi>j</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo></mrow></mfrac></mrow></math></div>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Cosine Similarity</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接近 1</td>
+<td>两个梯度方向一致</td>
+</tr>
+<tr>
+<td>接近 0</td>
+<td>局部一阶意义下近似正交</td>
+</tr>
+<tr>
+<td>小于 0</td>
+<td>存在梯度冲突</td>
+</tr>
+<tr>
+<td>接近 -1</td>
+<td>更新方向相反</td>
+</tr>
+</tbody>
+</table></div>
+<p>这为你之前遇到的自动驾驶 Safety SFT 后其他场景退化的问题，提供了另一个分析角度。</p>
+<p>不只是训练方法会影响 Regression，<strong>训练数据分布本身就是优化目标的一部分。</strong></p><h2 id="topic6">第二部分：不同训练阶段需要什么数据？</h2><h3 id="topic7">4. Pretraining、Mid-training 和 Post-training</h3><p>现代 LLM 的训练通常不再是简单的 Pretraining + Fine-tuning 两阶段。</p>
+<p>示意图：通常越往后，数据规模越小、训练目标越明确。条形长度不代表真实规模比例。</p><h3 id="topic8">5. 不同阶段的数据结构</h3><h4 id="topic9">Pretraining</h4><p>最简单的数据形式是自然文本：</p><div class="snippet"><small>json</small><pre>{
+  &quot;text&quot;: &quot;The transformer architecture uses attention...&quot;
+}</pre></div><p>模型对文本执行 Next Token Prediction。</p><h4 id="topic10">SFT</h4><p>数据变成明确的交互结构：</p><div class="snippet"><small>json</small><pre>{
+  &quot;messages&quot;: [
+    {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;content&quot;: &quot;Explain attention.&quot;
+    },
+    {
+      &quot;role&quot;: &quot;assistant&quot;,
+      &quot;content&quot;: &quot;Attention is a mechanism...&quot;
+    }
+  ]
+}</pre></div><p>通常重点监督 Assistant Response。</p><h4 id="topic11">Preference Training</h4><p>数据变成成对偏好：</p><div class="snippet"><small>json</small><pre>{
+  &quot;prompt&quot;: &quot;Explain attention.&quot;,
+  &quot;chosen&quot;: &quot;Attention computes...&quot;,
+  &quot;rejected&quot;: &quot;Attention is simply...&quot;
+}</pre></div><h4 id="topic12">RLVR</h4><p>数据可以只包含问题和可验证答案：</p><div class="snippet"><small>json</small><pre>{
+  &quot;prompt&quot;: &quot;Solve 17 * 19.&quot;,
+  &quot;answer&quot;: &quot;323&quot;,
+  &quot;verifier&quot;: &quot;exact_math&quot;
+}</pre></div><p>Response 由当前 Policy 在线生成，再由 Verifier 计算 Reward。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>数据主要提供什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pretraining</td>
+<td>自然语言与知识分布</td>
+</tr>
+<tr>
+<td>Mid-training</td>
+<td>针对性的能力分布</td>
+</tr>
+<tr>
+<td>SFT</td>
+<td>期望的行为示范</td>
+</tr>
+<tr>
+<td>DPO / RLHF</td>
+<td>行为之间的相对偏好</td>
+</tr>
+<tr>
+<td>RLVR</td>
+<td>任务及其正确性判断机制</td>
+</tr>
+</tbody>
+</table></div>
+<p>从这个角度看，训练阶段越往后，数据越不只是 Text，而是对模型行为施加约束的信息。</p><h2 id="topic13">第三部分：互联网数据到底是怎么来的？</h2><h3 id="topic14">6. LLM 并不是在整个互联网之上训练的</h3><p>这是一个常见误解。</p>
+<p>互联网不是一个统一的数据库，而是大量分散运行的服务器、网页、API 和动态服务。</p>
+<p>每一层都可能丢失信息、引入选择偏差，并改变最终训练数据分布。</p>
+<p>大量内容不会出现在普通网页爬取数据中，例如登录后内容、私人数据库、付费内容、部分 App 内容、动态生成页面以及不允许抓取的网站。</p>
+<p>因此：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mtext>training</mtext></mrow></msub><mo>&#x02260;</mo><msub><mi>P</mi><mrow><mtext>internet</mtext></mrow></msub><mo>&#x02260;</mo><msub><mi>P</mi><mrow><mtext>human&#x000A0;knowledge</mtext></mrow></msub></mrow></math></div>
+<p>训练数据只是人类知识经过多层选择后的有限样本。</p><h3 id="topic15">7. Web Crawler 的工作原理</h3><p>Web Crawler 本质上是在遍历一个巨大的有向图。</p>
+<p>每个网页是一个 Node。</p>
+<p>网页中的 Hyperlink 是连接不同 Node 的 Edge。</p>
+<p>从 Seed URLs 开始，获取页面内容并发现新的链接，再继续抓取。</p>
+<p>一个简化的爬虫算法：</p><div class="snippet"><small>python</small><pre>from collections import deque
+
+frontier = deque(seed_urls)
+visited = set()
+
+while frontier:
+    url = frontier.popleft()
+
+    if url in visited:
+        continue
+
+    if not allowed_to_crawl(url):
+        continue
+
+    html = fetch(url)
+    visited.add(url)
+
+    store(url, html)
+
+    for link in extract_links(html):
+        if link not in visited:
+            frontier.append(link)</pre></div><p>实际工业级 Crawler 远比这复杂。</p>
+<p>它需要处理 URL 去重、域名调度、抓取频率、失败重试、DNS、HTTP 状态码、动态页面、存储以及分布式任务调度。</p><h3 id="topic16">8. 工业级 Crawler 架构</h3><figure><div class="wrap"><svg role="img" aria-label="爬虫循环" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">种子 URL</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">优先级队列</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">下载与存档</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H143.5v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="143.5" y="99" style="font-size:16.0px">抽取新链接</text><rect x="313.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="456.5" y="99" style="font-size:16.0px">回到队列</text><path d="M289.0 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>爬虫循环</figcaption></figure><p>这里已经开始涉及非常典型的 Data Infra 问题：</p>
+<p>如何在不重复执行任务、不压垮目标服务器的前提下，实现高吞吐、可恢复的分布式数据采集。</p><h2 id="topic17">第四部分：Common Crawl</h2><h3 id="topic18">9. Common Crawl 是什么？</h3><p>Common Crawl 是一个非营利的开放网页归档项目。</p>
+<p>它定期抓取大量公开网页，并将网页快照以归档文件的形式提供给研究人员。</p>
+<p>官方入口：<a href="https://commoncrawl.org/">commoncrawl.org</a>。</p>
+<p>对于 LLM 研发者而言，它的价值在于不需要从零搭建整个互联网爬取系统，就能够获得大规模网页原始数据。</p>
+<p>但是：</p>
+<p><strong>Common Crawl 不是一个可以直接用于 LLM 训练的高质量文本数据集。</strong></p>
+<p>它更接近一个原始数据仓库。</p>
+<p>C4、FineWeb、RefinedWeb、DCLM 等数据集，都是通过不同的数据处理方法，从大规模网页数据中构建训练语料的代表性工作。</p><h3 id="topic19">10. WARC、WAT、WET 的区别</h3><p>Common Crawl 提供几种不同类型的数据文件。</p>
+<p><strong>WARC — Web ARChive</strong></p>
+<p>原始网页响应与归档记录</p><div class="snippet"><small>html</small><pre>&lt;html&gt;
+  &lt;nav&gt;Home | About&lt;/nav&gt;
+  &lt;article&gt;Attention is...&lt;/article&gt;
+&lt;/html&gt;</pre></div><p><strong>WAT</strong></p>
+<p>提取后的元数据</p>
+<p>URL、HTTP Headers、Links、Metadata</p>
+<p><strong>WET</strong></p>
+<p>提取后的纯文本</p>
+<p>Home &#124; About Attention is...</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>格式</th>
+<th>主要内容</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WARC</td>
+<td>原始网页归档</td>
+<td>信息最完整</td>
+<td>数据量大、解析复杂</td>
+</tr>
+<tr>
+<td>WAT</td>
+<td>元数据</td>
+<td>适合分析链接和来源</td>
+<td>不包含完整正文</td>
+</tr>
+<tr>
+<td>WET</td>
+<td>提取文本</td>
+<td>容易直接处理</td>
+<td>可能存在噪声和结构丢失</td>
+</tr>
+</tbody>
+</table></div>
+<p>早期研究往往直接使用 WET。</p>
+<p>而更复杂的现代数据处理 Pipeline，可能从 WARC 重新提取正文，因为 HTML Extraction 本身就会影响训练数据质量。</p><h3 id="topic20">11. HTML Extraction 为什么如此重要？</h3><p>假设原始网页包含：</p><div class="snippet"><small>html</small><pre>&lt;html&gt;
+  &lt;header&gt;Website Logo&lt;/header&gt;
+
+  &lt;nav&gt;
+    Home | Login | Subscribe
+  &lt;/nav&gt;
+
+  &lt;article&gt;
+    &lt;h1&gt;What is FlashAttention?&lt;/h1&gt;
+    &lt;p&gt;FlashAttention reduces memory IO...&lt;/p&gt;
+  &lt;/article&gt;
+
+  &lt;aside&gt;Recommended products&lt;/aside&gt;
+
+  &lt;footer&gt;Privacy Policy | Copyright&lt;/footer&gt;
+&lt;/html&gt;</pre></div><p>如果直接删除 HTML Tags，就会得到大量导航栏、广告和版权声明。</p>
+<p><strong>Original Webpage</strong></p>
+<p><strong>Extracted Document</strong></p>
+<p>Article Title</p>
+<p>Main Content</p>
+<p>Code Example</p>
+<p>去除与正文无关的 Boilerplate。</p>
+<p>HTML Extraction 工具包括：</p>
+<ul>
+<li><a href="https://github.com/adbar/trafilatura">Trafilatura</a></li>
+<li><a href="https://github.com/chatnoir-eu/chatnoir-resiliparse">Resiliparse</a></li>
+<li>BeautifulSoup</li>
+<li>Readability</li>
+</ul>
+<p>课程讨论了正文提取策略对最终训练效果的影响。</p><h3 id="topic21">12. Text Extraction 也可能损失有价值的信息</h3><p>假设一个网页包含下面的代码：</p><div class="snippet"><small>python</small><pre>def attention(q, k, v):
+    scores = q @ k.transpose(-1, -2)
+    return scores.softmax(dim=-1) @ v</pre></div><p>如果提取器没有保留换行和缩进，可能变成：</p><div class="snippet"><small>text</small><pre>def attention(q, k, v): scores = q @
+k.transpose(-1, -2) return scores.softmax(dim=-1) @ v</pre></div><p>对于普通自然语言，这种变化可能影响不大。</p>
+<p>但是对于代码，缩进和换行可能具有明确的语法意义。</p>
+<p>数学公式、HTML Table、列表、引用和 Markdown 也有类似的问题。</p>
+<p>因此，不同类型的数据可能需要不同的 Parser。</p><h2 id="topic22">第五部分：数据获取与版权问题</h2><h3 id="topic23">13. 能够访问的数据，不一定能够用于训练</h3><p>课程专门讨论了数据获取方式与法律权利之间的区别。</p>
+<p>需要区分几个概念：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Publicly Accessible</td>
+<td>可以公开访问</td>
+</tr>
+<tr>
+<td>Public Domain</td>
+<td>不受相关版权专有权限制</td>
+</tr>
+<tr>
+<td>Open License</td>
+<td>权利人按照特定许可授权使用</td>
+</tr>
+<tr>
+<td>Terms of Service</td>
+<td>服务提供者规定的使用条件</td>
+</tr>
+<tr>
+<td>Fair Use</td>
+<td>美国版权法中特定情况下的合理使用</td>
+</tr>
+<tr>
+<td>Consent</td>
+<td>数据相关权利人的授权或同意</td>
+</tr>
+</tbody>
+</table></div>
+<p>一个网页可以公开访问，并不意味着其中的内容没有版权。</p>
+<p>同样，一个 GitHub Repository 可以公开浏览，也不意味着可以不受限制地使用其中的代码。</p><h3 id="topic24">14. robots.txt 是什么？</h3><p>网站可以通过 <code>robots.txt</code> 向遵循 Robots Exclusion Protocol 的爬虫表达抓取规则。</p>
+<p>例如：</p><div class="snippet"><small>text</small><pre>User-agent: *
+Disallow: /private/
+Disallow: /account/
+
+User-agent: ExampleBot
+Disallow: /</pre></div><p>第一部分表示普通爬虫不应该抓取指定目录。</p>
+<p>第二部分表示 ExampleBot 不应该抓取该网站的任何路径。</p>
+<p>需要注意：</p>
+<ul>
+<li>robots.txt 不是访问控制系统。</li>
+<li>robots.txt 不等同于版权许可证。</li>
+<li>没有禁止抓取，也不自动意味着获得了训练授权。</li>
+</ul>
+<p>工程上应该同时考虑抓取规则、服务条款、内容许可、隐私以及适用法律。</p><h3 id="topic25">15. 数据来源的 Provenance</h3><p>Provenance 指数据的来源和处理历史。</p>
+<p>一个成熟的数据集不应该只有：</p><div class="snippet"><small>json</small><pre>{
+  &quot;text&quot;: &quot;Some document...&quot;
+}</pre></div><p>还应该尽可能保留：</p><div class="snippet"><small>json</small><pre>{
+  &quot;document_id&quot;: &quot;doc_00001&quot;,
+  &quot;text&quot;: &quot;Some document...&quot;,
+  &quot;source&quot;: &quot;web&quot;,
+  &quot;source_url&quot;: &quot;https://example.com/article&quot;,
+  &quot;crawl_timestamp&quot;: &quot;2026-01-01&quot;,
+  &quot;license&quot;: &quot;unknown&quot;,
+  &quot;language&quot;: &quot;en&quot;,
+  &quot;content_hash&quot;: &quot;sha256:...&quot;,
+  &quot;parser_version&quot;: &quot;v2&quot;,
+  &quot;dataset_version&quot;: &quot;v1&quot;
+}</pre></div><p>这样，当后续发现某个来源存在问题时，可以追踪：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Source</mtext><mo>&#x02192;</mo><mtext>Document</mtext><mo>&#x02192;</mo><mtext>Dataset&#x000A0;Version</mtext><mo>&#x02192;</mo><mtext>Training&#x000A0;Run</mtext><mo>&#x02192;</mo><mtext>Checkpoint</mtext></mrow></math></div>
+<p>Data Lineage：记录数据如何进入最终模型。</p>
+<p>这种能力不仅对版权和隐私治理重要，也直接影响模型实验的可复现性。</p>
+<p>删除原始训练数据并不会自动消除模型已经学习到的信息，这也是为什么训练之前的数据治理特别重要。</p><h3 id="topic26">16. 美国版权法中的 Fair Use</h3><p>课程还涉及美国版权法中合理使用的四项主要考虑因素：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>因素</th>
+<th>关注内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose and Character</td>
+<td>使用目的与性质</td>
+</tr>
+<tr>
+<td>Nature of the Work</td>
+<td>原作品的性质</td>
+</tr>
+<tr>
+<td>Amount Used</td>
+<td>使用的数量与实质性</td>
+</tr>
+<tr>
+<td>Market Effect</td>
+<td>对原作品潜在市场的影响</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些因素需要结合具体事实综合判断。</p>
+<p>AI Training 是否构成 Fair Use，不能脱离数据获取方式、使用目的、模型输出和司法管辖区给出统一结论。</p>
+<p>对于个人研究项目，比较稳妥的工程选择是优先使用来源清晰、许可明确的数据，并记录 Data Provenance。</p><h2 id="topic27">第六部分：主要的数据来源</h2><h3 id="topic28">17. Web Data</h3><p>Web Data 通常是现代通用 LLM 预训练数据的重要组成部分。</p>
+<p>优点：</p>
+<ul>
+<li>规模非常大。</li>
+<li>涵盖广泛的主题。</li>
+<li>包含自然语言、专业知识和真实表达。</li>
+<li>可以持续更新。</li>
+</ul>
+<p>缺点则是噪声、重复、事实错误、语言分布不均衡，以及来源权利不明确。</p>
+<p>尤其需要注意，网页数量不等于独立知识数量。</p>
+<p>大量网页可能只是在重复转载同一篇文章。</p><h3 id="topic29">18. Books</h3><p>书籍数据与普通网页存在明显差异。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>特征</th>
+<th>网页</th>
+<th>书籍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文档长度</td>
+<td>通常较短</td>
+<td>通常较长</td>
+</tr>
+<tr>
+<td>主题连续性</td>
+<td>不稳定</td>
+<td>较强</td>
+</tr>
+<tr>
+<td>语言组织</td>
+<td>差异较大</td>
+<td>通常更系统</td>
+</tr>
+<tr>
+<td>Boilerplate</td>
+<td>较多</td>
+<td>较少</td>
+</tr>
+<tr>
+<td>长距离依赖</td>
+<td>相对有限</td>
+<td>通常更丰富</td>
+</tr>
+</tbody>
+</table></div>
+<p>书籍可能帮助模型学习长文本结构、叙事、专业论述以及跨章节的语义关联。</p>
+<p>可研究的数据来源包括 <a href="https://www.gutenberg.org/">Project Gutenberg</a>，但需要注意作品的公版状态可能因国家和地区而异。</p><h3 id="topic30">19. Academic Papers</h3><p>论文数据包括：</p>
+<ul>
+<li>arXiv</li>
+<li>PubMed Central 的开放获取内容</li>
+<li>Semantic Scholar 相关开放数据</li>
+<li>其他开放学术出版物</li>
+</ul>
+<p>学术论文的价值不只是包含专业知识，还包含一种特定的信息组织形式：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Problem</mtext><mo>&#x02192;</mo><mtext>Hypothesis</mtext><mo>&#x02192;</mo><mtext>Method</mtext><mo>&#x02192;</mo><mtext>Experiment</mtext><mo>&#x02192;</mo><mtext>Conclusion</mtext></mrow></math></div>
+<p>对于模型的科学推理、技术表达和专业问答可能具有价值。</p>
+<p>但论文数据处理存在一个很大的挑战：PDF 并不是天然适合语言模型训练的格式。</p><h3 id="topic31">20. PDF Parsing</h3><p>PDF 本质上主要描述页面上的内容如何显示，而不一定提供正确的逻辑阅读顺序。</p>
+<p>PDF Parsing 需要恢复阅读顺序、公式、标题层级、表格及图文关系。</p>
+<p>可以将 PDF 转换成结构化 Markdown、LaTeX 或 JSON，再用于训练。</p>
+<p>典型工具包括 Docling、MinerU、GROBID 等。</p>
+<p>对于 arXiv 论文，如果可以合法获得 LaTeX Source，有时直接处理源文件会比从 PDF 恢复结构更加可靠。</p><h3 id="topic32">21. Code Data</h3><p>代码数据是现代 LLM 中非常重要的一个 Domain。</p>
+<p>因为代码具有自然语言所不具备的一些特性：</p>
+<ul>
+<li>严格的语法规则。</li>
+<li>明确的变量依赖。</li>
+<li>层次化结构。</li>
+<li>可以执行。</li>
+<li>可以通过测试验证正确性。</li>
+</ul>
+<p>例如：</p><div class="snippet"><small>python</small><pre>def fibonacci(n):
+    if n &lt;= 1:
+        return n
+
+    return fibonacci(n - 1) + fibonacci(n - 2)</pre></div><p>模型不仅需要预测下一个 Token，还需要从大量代码样本中学习变量作用域、递归、控制流、数据结构和函数组合等规律。</p>
+<p>代码训练可能对逻辑推理能力产生正迁移，但不能简单认为增加代码数据一定会提升所有推理任务。</p><h3 id="topic33">22. GitHub 数据的组织方式</h3><p>代码数据可以按不同粒度组织。</p>
+<p><strong>Repository</strong></p>
+<p>File-level<br />
+单独学习每个文件</p>
+<p>Repository-level<br />
+学习跨文件依赖</p>
+<p>File-level Training 更容易处理和打包。</p>
+<p>Repository-level Training 则可能帮助模型学习跨文件引用、项目结构和大型代码库中的依赖关系。</p>
+<p>这对后续 Coding Agent 的能力尤其重要。</p>
+<p>但它也会带来长上下文训练、文件排序、依赖解析和重复数据等问题。</p><h3 id="topic34">23. Forum 与 Q&amp;A Data</h3><p>论坛和问答数据具有另一种结构：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Question</mtext><mo>&#x02192;</mo><mtext>Answer</mtext><mo>&#x02192;</mo><mtext>Discussion</mtext></mrow></math></div>
+<p>典型来源包括 Stack Exchange 等具有明确问答结构的平台。</p>
+<p>这类数据介于自然文本与 Instruction Data 之间。</p>
+<p>它可能天然包含：</p>
+<ul>
+<li>问题描述。</li>
+<li>解决方案。</li>
+<li>多种答案。</li>
+<li>社区投票。</li>
+<li>对错误答案的纠正。</li>
+</ul>
+<p>例如，Accepted Answer 和社区投票可以作为质量筛选的弱监督信号。</p>
+<p>但社区投票并不等同于正确性，而且平台内容仍然需要按照相应许可使用。</p><h2 id="topic35">第七部分：预训练数据集的发展历史</h2><p>理解这些数据集的演进非常重要，因为它反映了研究者对 Data Quality 的认识是如何变化的。</p><h3 id="topic36">24. 代表性数据集</h3><h3 id="topic37">25. WebText：利用人类行为寻找高质量网页</h3><p>GPT-2 使用的 WebText 数据集采用了一个很有意思的思路。</p>
+<p>互联网上存在大量网页，如何找到相对有价值的网页？</p>
+<p>OpenAI 当时利用 Reddit 中获得一定社区认可的外部链接作为网页选择信号。</p><figure><div class="wrap"><svg role="img" aria-label="WebText 的候选网页从哪里来" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">Reddit 帖子</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">社区反馈</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">外部链接</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H143.5v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="143.5" y="99" style="font-size:16.0px">抽取正文</text><rect x="313.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="456.5" y="99" style="font-size:16.0px">WebText</text><path d="M289.0 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>WebText 的候选网页从哪里来</figcaption></figure><p>这个方法的本质是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Human&#x000A0;Behavior</mtext><mo>&#x02192;</mo><mtext>Weak&#x000A0;Quality&#x000A0;Label</mtext></mrow></math></div>
+<p>它不需要人工逐篇阅读和标注网页。</p>
+<p>但是这种方法会引入 Reddit 用户群体的兴趣、文化和语言偏差。</p><h3 id="topic38">26. C4：Rule-based Filtering</h3><p>C4 全称 Colossal Clean Crawled Corpus，是 T5 使用的重要训练语料。</p>
+<p>其基本思路是从 Common Crawl 中，通过人工设计的规则过滤网页文本。</p>
+<p>例如：</p>
+<ul>
+<li>语言识别。</li>
+<li>文本长度过滤。</li>
+<li>异常字符过滤。</li>
+<li>重复内容处理。</li>
+<li>低质量文本过滤。</li>
+</ul>
+<p>这种方法的优点是规则明确、容易解释、计算成本相对较低。</p>
+<p>缺点是规则很难覆盖所有语言、领域和边界情况。</p>
+<p>例如，规定文档必须包含一定数量的完整句子，可能能够过滤垃圾网页，却也可能误删高质量代码、数学公式和简洁的技术说明。</p><h3 id="topic39">27. CCNet：利用 Language Model 进行质量判断</h3><p>CCNet 使用了另一种思路：训练语言模型，再利用 Perplexity 衡量网页文本与参考高质量语料的接近程度。</p>
+<p>假设参考语料主要来自 Wikipedia。</p>
+<p>训练一个语言模型：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>p</mi><mrow><mtext>ref</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>然后计算网页文档的：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mi>P</mi><msub><mi>L</mi><mrow><mtext>ref</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>如果一个网页具有较低的 Perplexity，说明参考模型更容易预测它。</p>
+<p>它可能在语言风格和结构上更接近参考语料。</p><figure><div class="wrap"><svg role="img" aria-label="参考语料决定了打分倾向" viewBox="0 0 600 53"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">Wikipedia</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">拟合参考语言模型</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">为网页打分</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>参考语料决定了打分倾向</figcaption></figure><p>但是，低 Perplexity 不等于高质量。</p>
+<p>例如：</p><div class="snippet"><small>text</small><pre>the the the the the the the</pre></div><p>高度重复的文本可能非常容易预测，却没有什么训练价值。</p>
+<p>反过来，一篇高质量的量子物理论文，可能因为包含大量专业术语而具有较高的 Perplexity。</p>
+<p>因此，PPL Filter 实际衡量的是文本与参考分布的相似程度，而不是客观质量。</p><h3 id="topic40">28. The Pile：多领域混合</h3><p>The Pile 是一个约 825 GiB 的英文训练语料集合，由 22 个不同子数据集组成。</p>
+<p>它的重要思想是：预训练不应该只依赖单一网页分布。</p>
+<p>还可以引入书籍、代码、论文、问答和其他专业语料。</p>
+<p>The Pile 也暴露了数据来源治理的问题，其中部分书籍来源引发了版权争议。</p>
+<p>这说明数据集不仅需要考虑规模和模型效果，也需要考虑来源是否适合预期用途。</p><h3 id="topic41">29. RefinedWeb</h3><p>RefinedWeb 强调通过大规模网页数据的有效清洗和去重，可以获得很强的预训练效果。</p>
+<p>它挑战了一个早期假设：</p>
+<blockquote>
+<p>必须大量依赖人工精选的非网页数据，才能训练出高质量语言模型。</p>
+</blockquote>
+<p>其研究意义在于证明 Web Data 本身还有很大的质量提升空间。</p>
+<p>问题可能不是 Web Data 不够好，而是我们没有足够好的方法从中提取有价值的部分。</p><h3 id="topic42">30. RedPajama 与 Dolma</h3><p>这类开放数据项目的价值，不只是提供数据量。</p>
+<p>更重要的是提高可复现性。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>主要意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RedPajama</td>
+<td>开放大规模预训练语料及相关数据处理资源</td>
+</tr>
+<tr>
+<td>Dolma</td>
+<td>提供开放语料、数据构建方法和相关工具</td>
+</tr>
+<tr>
+<td>OLMo</td>
+<td>将开放数据、模型训练和研究分析结合起来</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果一个模型只公开 Weight，却不公开 Dataset、Tokenizer、Training Recipe 和 Evaluation Configuration，那么我们很难真正复现它的训练过程。</p>
+<p>Open Weight 与 Fully Open Training Recipe 是不同概念。</p><h2 id="topic43">第八部分：FineWeb、FineWeb-Edu 与 DCLM</h2><p>这是本节课最值得深入学习的现代数据集方向。</p><h3 id="topic44">31. FineWeb</h3><p>FineWeb 是 Hugging Face 发布的大规模英文网页语料项目。</p>
+<p>其公开版本包含约 15T Tokens。</p>
+<p>项目的重要贡献之一，是通过大量受控训练实验研究不同数据处理策略，而不是单纯公布一个最终 Dataset。</p>
+<p><a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb">FineWeb 数据集</a></p>
+<p>研究过程可以抽象成：</p><figure><div class="wrap"><svg role="img" aria-label="固定原始来源后比较清洗配方" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">Common Crawl</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">按不同配方过滤</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">同预算训练</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">比较下游结果</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>固定原始来源后比较清洗配方</figcaption></figure><p>这里的关键是固定模型架构、训练 Token 数量和尽可能一致的训练配置。</p>
+<p>将 Data Processing Strategy 作为主要实验变量。</p><h3 id="topic45">32. FineWeb-Edu</h3><p>FineWeb-Edu 从 FineWeb 中进一步筛选具有教育价值的网页，公开数据规模约为 1.3T Tokens。</p>
+<p><a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu">FineWeb-Edu 数据集</a></p>
+<p>它采用了一种现代数据工程中非常重要的方法：使用强模型提供质量标签，再训练低成本分类器进行大规模筛选。</p><figure><div class="wrap"><svg role="img" aria-label="用少量教师标注覆盖大规模网页" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">语料抽样</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">教师评教育价值</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">训练小分类器</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H143.5v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="143.5" y="99" style="font-size:16.0px">全量打分</text><rect x="313.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="456.5" y="99" style="font-size:16.0px">筛出训练集</text><path d="M289.0 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>用少量教师标注覆盖大规模网页</figcaption></figure><p>这实际上是一种 Knowledge Distillation。</p>
+<p>Teacher Model 的任务不是直接生成训练语料，而是将它对数据质量的判断能力传递给一个更便宜的 Classifier。</p><h3 id="topic46">33. 为什么不直接使用 LLM 对所有网页打分？</h3><p>主要原因是计算成本。</p><div class="lab" id="sim976"><button>复原</button><strong>Teacher LLM 的标注量</strong><div class="fields"><label>文档数 · M<input value="1000" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>平均 tokens<input value="500" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>标注比例 · %<output></output><input value="1" type="range" min="0.1" max="100" step="0.1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>简化估算，不包含 Prompt、输出 Token、学生模型训练和全量分类成本。</p>
+<p>假设有 10 亿篇文档，每篇平均 500 Tokens。</p>
+<p>如果全部使用 Teacher LLM 进行评分：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mn>10</mn><mn>9</mn></msup><mi>&#x000D7;</mi><mn>500</mn><mo>&#x0003D;</mo><mn>500</mn><mi>B</mi><mtext>&#x000A0;Tokens</mtext></mrow></math></div>
+<p>如果只抽取 0.1% 的数据进行 Teacher 标注：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>500</mn><mi>B</mi><mi>&#x000D7;</mi><mn>0.001</mn><mo>&#x0003D;</mo><mn>500</mn><mi>M</mi><mtext>&#x000A0;Tokens</mtext></mrow></math></div>
+<p>Teacher 的输入量减少 1000 倍。</p>
+<p>然后使用更小的模型完成全量分类。</p>
+<p>这是一种典型的用少量昂贵计算换取大规模低成本处理的 AI Infra 设计。</p><h3 id="topic47">34. Quality Classifier 如何训练？</h3><p>假设 Teacher LLM 为文档提供 0–5 分的教育价值评分：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02208;</mo><mo stretchy="false">&#x0007B;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>3</mn><mo>&#x0002C;</mo><mn>4</mn><mo>&#x0002C;</mo><mn>5</mn><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<p>学生模型：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>s</mi><mo stretchy="false">&#x0005E;</mo></mover><mo>&#x0003D;</mo><msub><mi>f</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>可以将其建模为 Regression：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mrow><mtext>reg</mtext></mrow></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mover><mi>s</mi><mo stretchy="false">&#x0005E;</mo></mover><mo>&#x02212;</mo><mi>s</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></math></div>
+<p>也可以将其建模为 Classification：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mrow><mtext>cls</mtext></mrow></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>0</mn></mrow><mn>5</mn></msubsup><msub><mi>y</mi><mi>k</mi></msub><mi>log</mi><msub><mi>p</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>k</mi><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>或者定义一个阈值，将其变成 Binary Classification：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mn mathvariant="bold">1</mn><mo stretchy="false">&#x00028;</mo><mi>s</mi><mo>&#x02265;</mo><mn>3</mn><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>对应 Binary Cross Entropy：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mrow><mtext>BCE</mtext></mrow></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>y</mi><mi>log</mi><mi>p</mi><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mi>log</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>实际 FineWeb-Edu 使用了基于文本表示的教育质量评分模型。这里的三种 Loss 是对该类问题可能建模方式的补充说明。</p><h3 id="topic48">35. Quality Threshold 的权衡</h3><p>假设分类器能够为每篇文档输出质量分数。</p>
+<p>阈值越高，留下的数据通常越少。</p><div class="lab" id="sim1103"><button>复原</button><strong>质量阈值与保留量</strong><div class="fields"><label>最低质量分<output></output><input value="3" type="range" min="0" max="5" step="1"></label></div><div class="answer" aria-live="polite"></div><small>假设 0 到 5 分的 token 占比分别为 7%、15%、30%、28%、15%、5%。</small></div><p>假设质量分布，仅用于说明阈值对数据量的影响，并非 FineWeb-Edu 的真实分布。</p>
+<p>这里存在一个根本性的 Trade-off：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Data&#x000A0;Quality</mtext><mspace width="1em" /><mo>&#x02194;</mo><mspace width="1em" /><mtext>Data&#x000A0;Quantity</mtext></mrow></math></div>
+<p>阈值过低，会引入大量低价值数据。</p>
+<p>阈值过高，则可能损失领域多样性和长尾知识。</p>
+<p>而且质量分类器本身也可能产生偏差。</p>
+<p>例如，它可能将严谨的教科书语言判断为高质量，却低估论坛讨论、口语表达和其他文化背景下的文本。</p><h3 id="topic49">36. DCLM：DataComp for Language Models</h3><p>DCLM 的核心价值在于建立一个研究数据配方的标准化实验框架。</p>
+<p><a href="https://github.com/mlfoundations/dclm">DCLM 项目</a></p>
+<p>传统 Benchmark 研究通常是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Fixed&#x000A0;Data</mtext><mo>&#x02192;</mo><mtext>Optimize&#x000A0;Model</mtext></mrow></math></div>
+<p>DCLM 更接近：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Fixed&#x000A0;Training&#x000A0;Protocol</mtext><mo>&#x02192;</mo><mtext>Optimize&#x000A0;Data</mtext></mrow></math></div>
+<p>它通过大规模候选数据池、质量筛选和受控模型训练，研究哪些数据处理策略能够带来更好的模型性能。</p>
+<p>DCLM 的研究还展示了学习型质量过滤器的价值：可以利用高质量参考数据和低质量对照数据训练一个分类器，再对大规模网页语料进行筛选。</p><h3 id="topic50">37. Nemotron-CC</h3><p>Nemotron-CC 代表了进一步发展方向：</p>
+<p>不仅依靠单一规则或单一质量分类器，还可以组合多个质量信号，并对部分数据进行合成增强。</p>
+<p>从工程角度可以抽象为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mn>1</mn></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><msub><mi>s</mi><mn>2</mn></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>s</mi><mi>k</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中不同评分器可能分别关注：</p>
+<ul>
+<li>Educational Value。</li>
+<li>Language Quality。</li>
+<li>Reasoning Content。</li>
+<li>Document Coherence。</li>
+<li>Spam Probability。</li>
+</ul>
+<p>这样可以降低单一质量定义带来的局限。</p>
+<p>但多个评分器的组合方式、权重以及保留策略，仍然需要通过模型训练实验验证。</p><h2 id="topic51">第九部分：Data Quality 到底是什么？</h2><h3 id="topic52">38. 高质量数据不是一个绝对概念</h3><p>考虑下面几种文本：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>文本</th>
+<th>可能有价值的能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数学教科书</td>
+<td>数学知识、形式推理</td>
+</tr>
+<tr>
+<td>GitHub 源代码</td>
+<td>编程、结构化逻辑</td>
+</tr>
+<tr>
+<td>小说</td>
+<td>长文本、叙事、语言表达</td>
+</tr>
+<tr>
+<td>社交媒体</td>
+<td>口语、流行文化</td>
+</tr>
+<tr>
+<td>医学论文</td>
+<td>专业知识</td>
+</tr>
+<tr>
+<td>用户问答</td>
+<td>指令理解、问题解决</td>
+</tr>
+</tbody>
+</table></div>
+<p>很难定义一个对所有训练目标都正确的质量排序。</p>
+<p>数学教科书可能对数学模型具有很高的价值，却不能代替多语言对话数据。</p>
+<p>因此，Data Quality 更适合定义为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>Q</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mi>;</mi><mi mathvariant="script">T</mi><mo>&#x0002C;</mo><mi>&#x003B8;</mi><mo>&#x0002C;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></span>：数据样本。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="script">T</mi></mrow></math></span>：目标任务集合。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi></mrow></math></span>：当前模型状态。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math></span>：训练计算预算。</li>
+</ul>
+<p>同一个样本，在不同模型、不同训练阶段和不同任务下，可能具有不同的训练价值。</p><h3 id="topic53">39. Data Quality 与 Data Utility</h3><p>Quality 通常描述数据本身的属性。</p>
+<p>Utility 则描述这份数据能够给模型带来多少实际收益。</p>
+<p>例如，一篇写得非常好的 Transformer 教程可能具有很高的 Quality。</p>
+<p>但是，如果模型已经看过几千篇几乎相同的教程，那么再训练这篇文章的边际 Utility 可能很低。</p>
+<p>Intrinsic Quality</p>
+<p>Marginal Utility</p>
+<p>概念示意：数据本身的质量可能不变，但随着重复暴露，边际训练收益可能下降。</p>
+<p>这也是为什么数据去重、数据多样性和 Curriculum Learning 都非常重要。</p><h3 id="topic54">40. 从 Gradient 的角度理解 Data Utility</h3><p>这是一个补充性的数学推导。</p>
+<p>假设我们在训练样本 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></span> 上执行一次 SGD：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x003B8;</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mi>&#x003B8;</mi><mo>&#x02212;</mo><mi>&#x003B7;</mi><msub><mi>g</mi><mi>x</mi></msub></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>g</mi><mi>x</mi></msub><mo>&#x0003D;</mo><msub><mo>&#x02207;</mo><mi>&#x003B8;</mi></msub><msub><mi>L</mi><mi>x</mi></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>我们真正关心的是目标 Validation Loss：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mrow><mtext>val</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><msup><mi>&#x003B8;</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>使用一阶 Taylor Expansion：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mrow><mtext>val</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><msup><mi>&#x003B8;</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><msub><mi>L</mi><mrow><mtext>val</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>&#x02207;</mo><msubsup><mi>L</mi><mrow><mtext>val</mtext></mrow><mo>&#x022A4;</mo></msubsup><mo stretchy="false">&#x00028;</mo><msup><mi>&#x003B8;</mi><mi>&#x02032;</mi></msup><mo>&#x02212;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>代入参数更新：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mrow><mtext>val</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><msup><mi>&#x003B8;</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><msub><mi>L</mi><mrow><mtext>val</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>&#x003B7;</mi><msubsup><mi>g</mi><mrow><mtext>val</mtext></mrow><mo>&#x022A4;</mo></msubsup><msub><mi>g</mi><mi>x</mi></msub></mrow></math></div>
+<p>因此：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>&#x00394;</mi><msub><mi>L</mi><mrow><mtext>val</mtext></mrow></msub><mo>&#x02248;</mo><mo>&#x02212;</mo><mi>&#x003B7;</mi><msubsup><mi>g</mi><mrow><mtext>val</mtext></mrow><mo>&#x022A4;</mo></msubsup><msub><mi>g</mi><mi>x</mi></msub></mrow></menclose></mrow></math></div>
+<p>这意味着，如果一个训练样本的梯度与目标 Validation Gradient 高度一致，它可能有助于降低目标任务的 Loss。</p>
+<p>反之，如果：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>g</mi><mrow><mtext>val</mtext></mrow><mo>&#x022A4;</mo></msubsup><msub><mi>g</mi><mi>x</mi></msub><mo>&#x0003C;</mo><mn>0</mn></mrow></math></div>
+<p>那么这个样本的一次局部更新，可能反而提高目标 Validation Loss。</p>
+<p>这个思路连接了：</p>
+<ul>
+<li>Data Selection。</li>
+<li>Gradient Alignment。</li>
+<li>Influence Estimation。</li>
+<li>Data Attribution。</li>
+<li>Curriculum Learning。</li>
+</ul>
+<p>不过，实际大模型使用 AdamW、多步更新和复杂训练分布，不能仅凭这个一阶公式精确预测长期训练收益。</p><h2 id="topic55">第十部分：数据规模应该如何计算？</h2><h3 id="topic56">41. Documents、Words、Bytes 与 Tokens</h3><p>数据集经常使用不同单位描述规模。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>单位</th>
+<th>实际含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document</td>
+<td>逻辑文档数量</td>
+</tr>
+<tr>
+<td>Word</td>
+<td>词语数量</td>
+</tr>
+<tr>
+<td>Byte</td>
+<td>原始编码字节数</td>
+</tr>
+<tr>
+<td>Token</td>
+<td>特定 Tokenizer 切分后的单元</td>
+</tr>
+<tr>
+<td>Compressed Byte</td>
+<td>压缩存储后的大小</td>
+</tr>
+</tbody>
+</table></div>
+<p>它们不能直接等价。</p>
+<p>例如，同样是 1GB 数据：</p>
+<ul>
+<li>英文文本可能平均约 4 Bytes/Token。</li>
+<li>中文 UTF-8 文本的比例取决于 Tokenizer。</li>
+</ul><p class="boundary">原对话可读取的内容到这里。下面接着上面的例子推导，并补充课程材料中的其余主题。</p><p>同样是 1 GB，源代码里可能反复出现长标识符、缩进和标点。换一个 Tokenizer，最终能够切出的 Token 数也会不同。</p><p>更进一步，即使两份数据经过同一个 Tokenizer 得到了相同数量的 Token，一份来自大量独立文章，另一份来自不断转载的同一篇新闻，模型从两者中学到的东西仍然可能相差很大。</p><p><strong>如果你明天就要开始一次训练，应该怎样估计这些数据到底够不够用？</strong></p><p>我们可以先抽取一小部分真实文档，用最终的抽取器和词表实际跑一遍。接下来最容易出错的地方，是把抽到的文档比例当成了训练位置的比例。</p><h3 id="L13-s4">42. 相同文件数为什么给出完全不同的训练占比？</h3><section><p>假设 100 篇百科每篇 1000 个 token，另有 900 条短问答每条 50 个。</p><p>按文档看百科只占 10%，按位置看它贡献 10 万除以 14.5 万，约 69%。如果每篇只取前 128 个位置，比例又降到约 22%。</p><aside class="lab" id="lab13"><h3>动手算一算</h3><div class="fields"><label>长文篇数<input max="1000000000000.0" min="1" step="1" type="number" value="100"/></label><label>长文平均 token 数<input max="1000000000000.0" min="1" step="1" type="number" value="1000"/></label><label>短文篇数<input max="1000000000000.0" min="1" step="1" type="number" value="900"/></label><label>短文平均 token 数<input max="1000000000000.0" min="1" step="1" type="number" value="50"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">长文篇数占比 %</option><option value="1">长文 token 占比 %</option><option value="2">截到128后占比 %</option></select></label><label>改变哪个输入<select class="axis"><option value="0">长文篇数</option><option value="1">长文平均 token 数</option><option value="2">短文篇数</option><option value="3">短文平均 token 数</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>比例必须对应实际采样方式。均匀抽文档后再截断、直接从拼接流抽固定长度窗口、分来源先采样再读文档，会产生不同分布。</p><p>估计 token 数时使用最终 tokenizer，字节数不能用一个固定系数跨语种换算。</p></section><h3 id="L13-s21">43. 抽一页网页和抽一个字节，看到的是同一个互联网吗？</h3><section><p>一个数据集包含九千篇普通短文和一千篇专业长文。短文每篇 200 字节，长文每篇 3000 字节。</p><p>按文档数量，专业内容只占十分之一。按字节，普通短文一共 180 万，专业长文却有 300 万，专业内容占了 62.5%。</p><p>如果每篇只截最前面 256 字节再训练，长文又只剩 25.6 万字节。</p><p>先把目标人群写成抽样单位。随机挑一篇用于人工审核，关心的是文档质量。随机挑一个训练位置，关心的是模型在某类内容上花了多少预测工作。</p><p>随机挑一个网站，关心的是域名覆盖。它们都可以被简称「抽样」，却对应不同概率。</p><div class="wrap"><table><tr><td>先抽什么</td><td>专业材料占比</td><td>回答的问题</td></tr><tr><td>每篇等权</td><td>10%</td><td>新抓到一篇是什么类型</td></tr><tr><td>按完整字节数</td><td>62.5%</td><td>随机原始字节来自哪里</td></tr><tr><td>每篇最多 256 字节</td><td>约 12.45%</td><td>截断后的读取量如何变化</td></tr><tr><td>每篇最长 200 字节</td><td>10%</td><td>所有文档恰好等长时的结果</td></tr></table></div><p>如果不同领域的每个 token 的平均字节数还不同，字节分布也不能直接代表训练分布。假设短文平均两字节一个位置，长文平均三字节一个位置，不截断时两类分别贡献 90 万与 100 万个位置，专业内容占约 52.63%。</p><p>同一张清单已经给出了五个合理数字。</p><details><summary>一份数据报告写「技术内容占六成」，怎样补成可复核的说法？</summary><p>说明分类器与抽查标准、所处处理阶段、分母是文档还是字节或有效位置、是否去重、是否截断及混合权重。最好同时给出原始数量和训练实读数量。</p></details></section><h3 id="L13-s6">44. 抽查比多加一道过滤器更有用吗？</h3><section><p>给每个来源抽取等量文档，再给整个混合分布按 token 比例抽一份。第一份适合发现小来源中的系统错误，第二份估计随机训练位置实际遇到什么。</p><p>记录乱码、重复、提取顺序、内容完整性和出处，按来源分别汇总。</p><details><summary>如果 90% 的样本都来自一个大站点，总体抽查结果很好，为什么还要分层？</summary><p>小来源可能承担某个特定语言或技术领域的几乎全部监督。总体平均掩盖了该领域的缺失。分层发现问题后，再按真实训练权重汇总影响。</p></details></section><h3 id="L13-s7">45. 用抽样估计一批语料值不值得处理</h3><section><p>设网页部分有 900 GB，技术文档有 100 GB。先从两边各随机抽 100 MB，经过相同处理后，网页得到 800 万个有效 token，技术文档得到 2000 万个。</p><p>按十进制换算，每 GB 分别约 8000 万和 2 亿个有效 token。</p><p>两边各抽 100 MB，抽样时给了它们相同的篇幅，推回整库却要按各自的库存加权。网页预计留下 900 × 0.8 亿 = 720 亿个 token，技术文档预计留下 100 × 2 亿 = 200 亿个。</p><p>技术文档只占原始字节的 10%，却占保留 token 的 200/920，约 21.7%。</p><p>这一步默认抽中的字节能代表各自来源。若技术文档样本恰好来自纯文本分片，其余分片却有大量扫描件，估计就会偏高。</p><p>应先按文件类型或抽取方式分层，再分别外推。</p><div class="eq">预计可用总量 = 900×0.08B + 100×0.2B = 92B</div><p>若误把两个试样的产出率做等权平均，得到每 GB 1.4 亿，乘总容量会预测出 140B。</p><p>等量抽样便于比较来源，但汇总必须恢复来源权重。</p><p>这份估计仍可能过高。抽样片段内部的重复少于完整集合，跨来源重复尤其容易遗漏。若技术文档的 20B 中有 5B 是网页副本，而且保留网页版本，独特总量会降到 87B。</p><p>优先保留哪个副本，还会改变最终来源归属。</p><details><summary>网页前 100 MB 能不能直接作为试样？</summary><p>抓取顺序可能按域名、时间、语言或压缩分片排列。首段容易只代表少数站点。先按时间和域名分层抽块，再估计各层保留率，并用多个独立样本观察波动。</p></details><details><summary>怎样决定应先改善抽取还是先扩充来源？</summary><p>把主要损失拆成抓取缺失、抽取失败、过滤误删和去重移除。若可读技术表格常在抽取中丢失，扩抓相似页面很难补上。应先修复损失最大且最可恢复的一段。</p></details></section><h3 id="L13-s23">46. 不能把整库加载进内存，怎样在流式扫描时保留一个随机位置？</h3><section><p>先看只抽一个位置的情况。系统已经扫过 W 个字节，有一份在前 W 个字节之间均匀分布的样本。</p><p>新文档有 L 个字节。用 L/(W+L) 的概率替换原样本，并在新文档中均匀选择一个偏移。</p><p>若不替换，就保留当前样本。扫描结束时每个字节被选中的机会一样。</p><p>证明不需要假定文档等长。旧字节先以 1/W 被持有，再以 W/(W+L) 存活，乘积是 1/(W+L)。</p><p>新字节先等到本次替换，再以 1/L 被挑中，乘积仍是 1/(W+L)。第一份非空文档一定替换空样本，归纳由此开始。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> random <strong>import</strong> Random
+<strong>from</strong> collections <strong>import</strong> Counter
+rng=Random(13)
+<strong>def</strong> one(stream):
+    total=0
+    chosen=<strong>None</strong>
+    <strong>for</strong> key,size <strong>in</strong> stream:
+        <strong>if</strong> size&lt;0:
+            <strong>raise</strong> ValueError("长度不能为负")
+        <strong>if</strong> <strong>not</strong> size:
+            <strong>continue</strong>
+        total+=size
+        <strong>if</strong> rng.randrange(total)&lt;size:
+            chosen=(key,rng.randrange(size))
+    <strong>return</strong> total,chosen
+docs=[("A",2),("B",3),("C",5)]
+counts=Counter(one(docs)[1][0] <strong>for</strong> _ <strong>in</strong> range(20000))
+<strong>for</strong> name,size <strong>in</strong> docs:
+    frac=counts[name]/20000
+    print(name,frac,"期望",size/10)
+    <strong>assert</strong> abs(frac-size/10)&lt;.02
+<strong>assert</strong> one([])==(0,<strong>None</strong>)
+</pre><details><summary>查看示例运行结果</summary><pre>A 0.2005 期望 0.2
+B 0.29855 期望 0.3
+C 0.50095 期望 0.5
+</pre></details></div><p>代码使用整数区间抽样，避免数据量极大时极小概率被浮点舍入吞掉。先用很小的三份数据反复执行，检查频率与长度比一致。</p><p>真实系统可对每个分片先做一次这样的抽样，再按分片总长度在各分片代表中二次选择。同样的乘法证明可以说明合并后的结果正确。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">分片内累计长度</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">更新随机样本</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">保存分片总量</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">按总量选代表</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">回查原始偏移</text></svg></figure><details><summary>随机偏移落在中文字符的第二个字节时，你会怎样处理这条记录？</summary><p>不能。随机字节适合估计字节占比。若需展示上下文，应从已知编码边界恢复一小段，同时保留原始偏移。若目标是字符或 token 分布，扫描单位需要相应改成字符或 token。</p></details></section><h3 id="L13-s24">47. 从抽查结果反推整库，怎样让被拒绝的样本也有发言权？</h3><section><p>设筛选器留下 20 万篇，丢掉 80 万篇。人力只够检查 400 篇。若直接从留下的流里抽 400，能估计留下的可用率，却完全无法知道漏了多少好文档。</p><p>改为每侧各抽 200，假设留下流有 180 篇可用，丢弃流还有 20 篇可用。</p><p>留下的好文档估计为 20 万乘 90%，即 18 万。被删掉的好文档估计为 80 万乘 10%，即 8 万。</p><p>整体可用约 26 万，过滤召回约 69.23%。若直接数抽查表里的正例比例，就会得到 200/400=50%，接近真实总体比例的两倍。</p><aside class="lab" id="lab213"><h3>动手算一算</h3><div class="fields"><label>保留文档万篇<input max="1000000000000.0" min="1e-10" step="any" type="number" value="20"/></label><label>被删文档万篇<input max="1000000000000.0" min="1e-10" step="any" type="number" value="80"/></label><label>保留流合格百分数<input max="100" min="0" step="any" type="number" value="90"/></label><label>被删流合格百分数<input max="100" min="0" step="any" type="number" value="10"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">合格保留万篇</option><option value="1">漏掉合格万篇</option><option value="2">原始总体合格率 %</option><option value="3">估算召回率 %</option></select></label><label>改变哪个输入<select class="axis"><option value="0">保留文档万篇</option><option value="1">被删文档万篇</option><option value="2">保留流合格百分数</option><option value="3">被删流合格百分数</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>继续问，人工的下一百个名额应该给哪一边？</p><p>独立分层、每篇成本相同且目标是总体合格率时，每层的估计方差贡献约为层权重平方乘层内方差，再除以该层样本量。</p><p>最优分配会让样本数与层大小乘层内标准差成正比。当前两侧二元标准差都是 0.3，体量大的丢弃侧因而值得更多名额。</p><details><summary>目标改为准确估计保留流的精确率后，该怎样分配抽样名额？</summary><p>不一定。精确率的分母和分子都在保留侧，新增留存侧标注更直接。召回率、总体合格率与特定子群漏删率对应不同最优设计，应先确定评测目标。</p></details></section><h3 id="L13-s25">48. 交付一份可重复使用的来源审计</h3><section><p>假设你接手的是一个曾经被处理过两次的数据集。第一次换了正文抽取器，第二次改了混合权重。</p><p>先冻结相同原始清单，分别执行旧抽取与新抽取。在相同抽样权重下看每个域名的有效字节、保留段落与结构错误。</p><p>接着固定已经抽出的正文，只切换训练采样器，观察实际读入位置和文档频次。</p><p>最后从训练读出的随机位置反向追踪。它来自哪个打包序列、哪一段位置、哪份正文、哪个原始版本？</p><p>是否在抽取中跨了表格列头，是否在打包中跨了文档边界？</p><p>若只保存了文档 ID，没有段落偏移与分词版本，这条问题链可能在最后一步才断掉。</p><details><summary>两版语料训练得到的验证损失非常接近。审计还能回答哪些问题？</summary><p>总体平均可能掩盖稀有语言、特殊格式与长上下文能力的变化。审计能找出某些来源是否被整体丢弃，也能为之后的撤回、污染定位和复现保留依据。先做来源与任务切片再解释平均值。</p></details><details><summary>如何证明一次来源撤回真正影响了后续训练读取？</summary><p>从原始指纹沿派生关系找到所有副本和分片，重建受影响输出，再用真实加载器抽查或遍历新版本索引。记录生效时间和使用旧版本的历史检查点，不能声称已经训练进参数的内容因此自动消失。</p></details></section><h2 id="check">留一个问题</h2><p>一篇已经更正的网页仍影响模型答案。如何查清模型训练时究竟读到了哪个版本？</p><details><summary>展开一种分析思路</summary><p>从文档标识追到抓取时间、响应摘要和对应快照，复现当时的抽取版本。再用训练分片索引与消费记录确认更正前后的内容各出现几次。若只找到当前 URL，最多能说明今天的内容，不能证明历史暴露。</p></details><h2 id="extra">课后实验与补充推导</h2><p class="note">下面是独立编写的教学扩展。可以直接展开感兴趣的实验，查看推导、实现或参考结果。</p><details class="more" id="L13-s8"><summary>「公开语料」里的公开究竟指哪一样东西？</summary><p>一篇论文写道，模型在公开网页上训练。你找到其中一个 URL，却看到一个半年后才更新的页面。</p><p>另一篇论文发布了所有 URL 与清洗代码，但没有提供当时下载的正文。你能保证重建相同的训练集吗？</p><p>把数据的存在形式分成四层。第一层是持续变化的在线服务。第二层是某一时点的抓取与转储。第三层是经过转换筛选的文档。</p><p>第四层才是训练器真正读入的有序序列。每层之间都有信息损失，也可能增加额外材料。网址列表不能确定响应内容，响应内容不能确定采用的抽取器，一组文档也不能确定打包与重复次数。</p><div class="wrap"><table><tr><td>你拿到了什么</td><td>能够复现</td><td>仍然未知</td></tr><tr><td>来源名称或 URL</td><td>重新访问入口</td><td>当时版本、动态内容和失败记录</td></tr><tr><td>归档响应及抓取元数据</td><td>历史字节与响应头</td><td>如何去模板和转文本</td></tr><tr><td>抽取后的文档分片</td><td>大部分语义输入</td><td>原表格、被删除内容和版面</td></tr><tr><td>token 文件与采样索引</td><td>模型实际读取顺序</td><td>来源权限与早期提取错误</td></tr></table></div><p>用文档哈希作主键似乎能解决一切。可是内容相同的两个副本可能来自完全不同的许可与采集路径。</p><p>若把它们压成一个只有文本的记录，后续再无法选择应该保留的证据。更稳妥的结构是把来源事件、内容对象和训练样本分开，并用可追溯的关系连接。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">来源事件编号</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">原始对象摘要</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">派生文本摘要</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">token 分片范围</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">训练运行编号</text></svg></figure><details><summary>为什么要保存失败记录？</summary><p>若某种语言的页面更依赖脚本，抓取失败可能会系统性地减少这种语言的覆盖。只有抓取成功的记录时，后来会把「抓不到」误认为「互联网上没有」。失败分布能帮助选择下一轮采集方案。</p></details></details><details class="more" id="L13-s1"><summary>一次抓取留下了哪些东西？</summary><p>假设新闻网页包含标题、导航栏、正文、推荐列表和发表评论的脚本。原始 HTML 保留大量结构，纯文本更方便训练，但丢失标签后可能很难判断一行链接是正文引用还是广告。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">网页快照</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">原始响应</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">解析正文</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">文档与元数据</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">训练分片</text></svg></figure><p>Common Crawl 的 WARC 保存抓取响应等原始记录，WAT 提供派生元数据，例如链接信息，WET 提供抽出的文本。</p><p>若你想比较两个正文抽取器，应回到原始响应。若只想先估计语言分布，派生文本是较轻量的起点。</p><p>同一个 URL 在不同日期可能返回不同内容，完全相同的文章也可能有多个 URL。文档记录至少保留来源标识、抓取时间、内容摘要、抽取器版本和处理决定。</p><p>数据管线要能回答「这个训练片段来自哪个快照」。</p><details><summary>只保存文本哈希和最终 token 能不能复现抽取过程？</summary><p>哈希可以检查两个字节串是否相同，却无法还原被去掉的表格和标题。应在许可和保留政策允许的范围内保存可追溯的原始引用及版本信息。</p></details></details><details class="more" id="L13-s9"><summary>WARC、WAT、WET 应该从哪一份开始？</summary><p>设研究任务是找出某篇网页为什么缺了公式。你在文本文件中搜不到公式，下一步先找原始响应。</p><p>它也许是图片、MathML、脚本动态构建的元素，或者在网页里以独立资源出现。纯文本中缺少它，无法区分采集阶段丢失与正文抽取阶段丢失。</p><figure class="schema"><div class="legend">一条记录如何留下来源证据</div><div class="picture"><svg aria-label="一条记录如何留下来源证据" role="img" viewBox="0 0 668 81"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="4" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="79.0" y="32">抓取快照</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="79.0" y="58">URL 与版本</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="174" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="249.0" y="32">WARC 响应</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="249.0" y="58">定位正文负载</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="344" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="419.0" y="32">解析与抽取</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="419.0" y="58">建立段落偏移</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="514" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="589.0" y="32">入库与切分</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="589.0" y="58">保留来源键</text><path d="M154 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M324 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M494 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>WAT 是元数据视图，WET 是提取文本的视图。它们可以从原始记录派生，并非三道必须串联的清洗步骤。</figcaption></figure><p>WARC 可把单次响应及关联记录保存在归档容器中。分析时先确认记录类型，再解析 HTTP 层。</p><p>WAT 适合查出链、标题与派生信息，WET 便于快速扫描文本。三者可用于不同阶段，不应假设每种格式对每个资源都恰好存在一行。</p><p>举一个具体的决策。你想建立中文技术文档索引，目标是找出候选站点，第一遍只要获取 URL、页面文字和语言分布。</p><p>对候选站点抽取一小批原响应，重新恢复代码块和表格。若多数关键内容原本就没在响应中，继续调抽取器没有意义。</p><div class="wrap"><table><tr><td>故障</td><td>应先检查</td><td>最小对照</td></tr><tr><td>标题保留，正文全空</td><td>响应中是否有正文</td><td>原始 HTML 与浏览器渲染文本</td></tr><tr><td>数学式变成空白</td><td>公式的原始表示</td><td>保留公式节点前后</td></tr><tr><td>段落顺序错乱</td><td>节点与视觉阅读顺序</td><td>单栏页面与多栏页面</td></tr><tr><td>重复页数极高</td><td>响应内容是否相同</td><td>URL、重定向目标与内容哈希</td></tr></table></div><details><summary>只评估语言分类器时，需要保留哪些输入资料？</summary><p>不一定。可以先对抽取文本分层抽样，回到少量原始响应核验误差来源。若抽取阶段已经漏掉大量目标语言，只在剩余文本上报告分类准确率会过分乐观。</p></details></details><details class="more" id="L13-s10"><summary>动手做一次保留结构的网页抽取</summary><p>下面的页面包含导航菜单、正文、代码与页脚。最简单的做法是取出所有文字再用空格连接。它会保留菜单，把代码缩进压掉，还可能把两个相邻行拼成一句。</p><p>我们要显式区分普通段落和需要精确保留换行的区域。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> html.parser <strong>import</strong> HTMLParser
+page="""&lt;html&gt;&lt;nav&gt;Home Index&lt;/nav&gt;&lt;main&gt;
+&lt;h1&gt;Read a list&lt;/h1&gt;&lt;p&gt;Keep values below five.&lt;/p&gt;
+&lt;pre&gt;<strong>for</strong> x <strong>in</strong> xs:
+    <strong>if</strong> x &amp;lt; 5:
+        print(x)&lt;/pre&gt;
+&lt;/main&gt;&lt;footer&gt;Back to top&lt;/footer&gt;&lt;/html&gt;"""
+<strong>class</strong> Reader(HTMLParser):
+    <strong>def</strong> __init__(self):
+        super().__init__()
+        self.ignore=0
+        self.verbatim=0
+        self.out=[]
+        self.raw=[]
+    <strong>def</strong> handle_starttag(self,tag,attrs):
+        <strong>if</strong> tag <strong>in</strong> ('nav','footer','script','style'):
+            self.ignore+=1
+        <strong>if</strong> tag=='pre':
+            self.verbatim+=1
+    <strong>def</strong> handle_endtag(self,tag):
+        <strong>if</strong> tag <strong>in</strong> ('nav','footer','script','style'):
+            self.ignore-=1
+        <strong>if</strong> tag=='pre':
+            self.verbatim-=1
+        <strong>if</strong> tag <strong>in</strong> ('p','pre','h1'):
+            self.out.append(chr(10))
+    <strong>def</strong> handle_data(self,data):
+        self.raw.append(data)
+        <strong>if</strong> <strong>not</strong> self.ignore:
+            <strong>if</strong> self.verbatim:
+                self.out.append(data)
+            <strong>elif</strong> data.strip():
+                self.out.append(' '.join(data.split())+' ')
+parser=Reader()
+parser.feed(page)
+parser.close()
+print('flat',' '.join(' '.join(parser.raw).split()))
+clean=''.join(parser.out)
+print(clean)
+<strong>assert</strong> 'Home' <strong>not</strong> <strong>in</strong> clean <strong>and</strong> '    <strong>if</strong> x &lt; 5:' <strong>in</strong> clean
+</pre><details><summary>查看示例运行结果</summary><pre>flat Home Index Read a list Keep values below five. for x in xs: if x &lt; 5: print(x) Back to top
+Read a list 
+Keep values below five. 
+for x in xs:
+    if x &lt; 5:
+        print(x)
+
+</pre></details></div><p>运行后先把两个版本打印出来逐字对比。注意实体转义的尖括号和实际标签并不是一回事。代码里的比较运算符不能被误当成标签吞掉。</p><p>再把导航替换成课程目录。如果目录本身就是你要回答的问题，当前规则反而会删掉关键信息。</p><p>这个解析器只演示状态变化。真实网页会有嵌套结构、不平衡标签、模板和隐藏节点。要评估完整方案，先制作小型人工金标，记录应留段、应删段和段落顺序。</p><p>对文字保留率与结构保真程度分别评分。</p><details><summary>如果两个抽取器都保留了 95% 字符，为什么训练效果可能差很多？</summary><p>那 5% 可能是无意义的广告，也可能是公式、负号、表格列名或程序缩进。字符级召回看不见关键结构的损失。应给公式、代码和表格单独做下游测试。</p></details></details><details class="more" id="L13-s5"><summary>给语料建立一份能查错的清单</summary><p>下面用三个合成记录模拟同一内容出现在两个来源的情况。SHA-256 针对原始字节，规范化后若另算一份摘要，要保留两者的区别。</p><p>示例将许可状态未知的文档放在待核查组，不自动作法律判断。</p><div class="program"><button>复制代码</button>PYTHON 3 · 标准库<pre><strong>from</strong> hashlib <strong>import</strong> sha256
+docs = [('wiki','v1','一段说明','reviewed'),
+        ('mirror','v3','一段说明','unknown'),
+        ('qa','v2','示例回答','reviewed')]
+clusters = {}
+<strong>for</strong> src,version,body,status <strong>in</strong> docs:
+    data = body.encode('utf8')
+    digest = sha256(data).hexdigest()
+    clusters.setdefault(digest,[]).append((src,version,status,len(data)))
+<strong>for</strong> h,items <strong>in</strong> clusters.items():
+    print(h[:10],items)
+<strong>assert</strong> len(clusters)==2
+</pre><details><summary>查看示例运行结果</summary><pre>a6b9659df1 [('wiki', 'v1', 'reviewed', 12), ('mirror', 'v3', 'unknown', 12)]
+d57685de72 [('qa', 'v2', 'reviewed', 12)]
+</pre></details></div><p>抓取可访问、技术上可下载、允许用于某项训练、允许再分发是不同问题。核对来源条款、授权范围、内容中的个人信息和退出处理方式。</p><p>课程讨论的历史语料案例用于理解来源风险，不能替代对具体数据的审查。</p></details><details class="more" id="L13-s2"><summary>换一种来源，模型学到的分布会怎样变？</summary><div class="wrap"><table><tr><td>来源</td><td>特别有价值的结构</td><td>常见盲点</td></tr><tr><td>百科条目</td><td>实体关系和解释性文字</td><td>编辑风格集中、语言覆盖不均</td></tr><tr><td>代码仓库</td><td>跨文件引用、程序结构</td><td>分叉、依赖副本、许可证差异</td></tr><tr><td>学术论文</td><td>论证、公式与专业词汇</td><td>同稿多版本、正文提取困难</td></tr><tr><td>书籍</td><td>长篇叙事与跨章指代</td><td>版本重复、来源与使用权限</td></tr><tr><td>问答社区</td><td>问题、答案、纠错</td><td>用户自选、投票偏差与旧答案</td></tr></table></div><p>假设模型要学会写 Python。把所有源代码按行打散，看起来保留了同样多 token，函数定义、调用和依赖关系却被破坏了。</p><p>若按文件打包，至少保留了局部结构。按仓库组织还能保留跨文件上下文，但需要决定文件顺序和预算。</p><p>论文也有类似问题。直接抽 PDF，双栏顺序可能错乱。取源文件能保留公式，却可能混入宏定义和参考文献。</p><p>检查质量时随机打开完整文档，不能只看前 200 字。</p></details><details class="more" id="L13-s3"><summary>从 WebText 到大规模混合数据集</summary><p>早期的书籍与百科组合易于理解，却覆盖不了全部真实文本。WebText 用社区外链信号挑网页，相当于利用人的分享行为筛选。</p><p>这个信号偏向愿意在特定社区分享的人和内容。</p><p>CCNet 把语言识别、段落重复和语言模型打分用于整理网页。C4 代表用一系列规则从大规模抓取结果提取文本的路线。</p><p>两者都让人看到，网页「质量」取决于你选择的参考分布和规则。</p><p>The Pile 把异质来源作为可以分别分析的组成部分。RefinedWeb 则展示深入清洗网页的价值。</p><p>Dolma 和 DCLM 把讨论推进到公开处理流程和可对比的训练实验。读 Nemotron-CC 等后续方案时，还要区分直接保留的网页和经过改写的新文本。</p><p>代码领域可以沿 The Stack 追问仓库来源、版本、许可和重复。Common Pile 提供另一条思路，从开放许可与公共领域材料出发构造混合语料。</p><p>这里的名称是回到原资料的索引，不意味着不同项目使用相同的许可或质量标准。</p></details><details class="more" id="L13-s11"><summary>从 WebText 看懂代理信号会筛出什么</summary><p>想象一个网页集合。对其中一部分页面，人类愿意在社区分享并点赞。WebText 用这种外部行为筛候选，课程提到的早期做法把达到一定投票门槛的帖子外链当作信号。</p><p>动机很自然，人类已经替我们做过一次选择。</p><p>现在反问：什么样的文章即使质量高也不容易被社区分享？</p><p>冷门专业手册、少数语言的公共资料、很长的勘误文档。反过来，标题吸引人的页面也可能有很高传播量。</p><p>因而观测到的分享率是内容、用户群、曝光和时间共同作用的结果。</p><p>设一万篇材料中技术文档占 20%。技术文档被分享的概率为 5%，通用资讯为 25%。同样的筛选门槛会留下约 100 篇技术文档和 2000 篇资讯。</p><p>原来占五分之一的技术资料，进入候选集后只剩约 4.76%。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>T</mi><mo>∣</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>S</mi><mo>∣</mo><mi>T</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>S</mi><mo>∣</mo><mi>T</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false">(</mo><mi>S</mi><mo>∣</mo><mover><mi>T</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mover><mi>T</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div><aside class="lab" id="lab113"><h3>动手算一算</h3><div class="fields"><label>技术资料原占比百分数<input max="100" min="0" step="any" type="number" value="20"/></label><label>技术资料通过率百分数<input max="100" min="0" step="any" type="number" value="5"/></label><label>其他资料通过率百分数<input max="100" min="0" step="any" type="number" value="25"/></label><label>总文档数<input max="1000000000000.0" min="1" step="1" type="number" value="10000"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">预计保留技术文档</option><option value="1">预计保留其他文档</option><option value="2">保留后技术占比百分数</option></select></label><label>改变哪个输入<select class="axis"><option value="0">技术资料原占比百分数</option><option value="1">技术资料通过率百分数</option><option value="2">其他资料通过率百分数</option><option value="3">总文档数</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>保留概率很低时，用反概率权重修正会让少数样本获得巨大权重，方差也会增大。若某类资料根本没有采集机会，重新加权无法创造不存在的内容。</p><p>要补充独立来源。</p><details><summary>OpenWebText 复现相似的收集规则，为什么仍不能当作完全相同的数据？</summary><p>社区帖子版本、抓取时间、失效页面、语言筛选和去重规则都会改变结果。相似规则可以研究方法的可行性，却无法还原未公开的全部文档与顺序。</p></details></details><details class="more" id="L13-s12"><summary>CCNet 和 C4 为什么会在同一个网页上作出不同选择？</summary><p>给定一页短的安装指南。正文里有三条命令、一对花括号和一段不到五个词的英文标题。一个面向连续自然语言的规则系统可能删掉命令、认定正文太短，整页被拒绝。</p><p>一个按参考语言模型打分的系统，可能因为模型给代码的 perplexity 太高而把这一页降级。</p><p>两个系统都拒绝这页，原因却不同。</p><p>CCNet 的讲义案例先做规范化段落去重，再做语言识别，再按与百科类似的语言模型分布分层。</p><p>先去掉重复菜单很重要，因为一篇中文文章如果带有大量英文导航，整页语言判断可能偏向模板。</p><p>C4 的经典方案里有与句末标点、最小长度、代码痕迹和语言置信度相关的强规则。它们可以快速去掉大量低价值页面，也会有系统性的误删。</p><p>规则对连续英文叙述的适用性，不能保证对数学、列表和其他书写系统同样适用。</p><div class="wrap"><table><tr><td>页面类型</td><td>规则可能误删的信号</td><td>参考语言模型可能误判的信号</td></tr><tr><td>编程教程</td><td>花括号、缩进和短行</td><td>罕见标识符</td></tr><tr><td>多语言词汇表</td><td>片段短且缺少标点</td><td>语言混合</td></tr><tr><td>对话记录</td><td>每行只有几个词</td><td>口语不同于百科</td></tr><tr><td>机器生成模板</td><td>形式完全符合句法</td><td>反复出现的高概率短语</td></tr></table></div><p>做一个对照组。只改过滤顺序，保持最终阈值。对每个页面记录第一道失败规则和所有规则的完整布尔结果。</p><p>第一道失败率回答当前哪一关拦得多，完整结果才允许模拟如果放松某关能救回多少。两者可能差得非常大。</p><details><summary>若去掉第一道规则，为什么最终数据量只恢复了很小一部分？</summary><p>原本在第一道被淘汰的材料可能仍会在后面失败。只看第一失败原因无法推算反事实保留量。可以在小样本上让全部规则都运行，估计交集。</p></details></details><details class="more" id="L13-s13"><summary>从书籍到 The Pile：怎样衡量长文的额外价值？</summary><p>取一本十万词的书和一千条一百词的短评论。它们的总位置相同，却能教给模型不同的依赖。一本书里同一角色可能隔几章再次出现，短评则有更多独立话题和开头。</p><p>若训练窗口始终只有 512，模型未必直接接触跨章节指代。</p><p>令位置对的距离为 d，在长度 W 的不重叠窗口中随机放置第一个位置。若起点在窗口最后 d 个位置里，第二个就会跨界。</p><p>忽略文档首尾，两个相关位置同窗的概率约为 max(0,1−d/W)。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>同一窗口</mtext><mo>∣</mo><mi>d</mi><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo><mo>≃</mo><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>−</mo><mi>d</mi><mo>/</mo><mi>W</mi><mo stretchy="false">)</mo></mrow></math></div><figure><figcaption>窗口为 2048 时，相同文档的两处信息同时出现的概率</figcaption><svg aria-label="窗口为 2048 时，相同文档的两处信息同时出现的概率" role="img" viewBox="0 0 680 191"><text fill="currentColor" x="92" y="26">相距 128</text><rect fill="var(--a)" height="16" rx="4" width="375.0" x="190" y="13"></rect><text fill="currentColor" x="622" y="26">93.75</text><text fill="currentColor" x="92" y="63">相距 512</text><rect fill="var(--a)" height="16" rx="4" width="300.0" x="190" y="50"></rect><text fill="currentColor" x="622" y="63">75</text><text fill="currentColor" x="92" y="100">相距 1024</text><rect fill="var(--a)" height="16" rx="4" width="200.0" x="190" y="87"></rect><text fill="currentColor" x="622" y="100">50</text><text fill="currentColor" x="92" y="137">相距 1536</text><rect fill="var(--a)" height="16" rx="4" width="100.0" x="190" y="124"></rect><text fill="currentColor" x="622" y="137">25</text><text fill="currentColor" x="92" y="174">相距 2048</text><rect fill="var(--a)" height="16" rx="4" width="0.0" x="190" y="161"></rect><text fill="currentColor" x="622" y="174">0</text></svg></figure><p class="tip">假设窗口起点均匀、没有重叠，未计文档边缘。</p><p>PG-19 一类长文集合让我们能问，保留长历史能否改善后续预测。The Pile 则把不同来源放在一起，适合做分域诊断。</p><p>阅读书籍子集时，还要区分原作、版本、翻译、序言与扫描来源。用于辨识重复的键和用于记录采集来源的键不能互相替代。</p><details><summary>你会如何检验书籍语料对远程依赖建模的影响？</summary><p>不够。可固定 token 数量和来源，分别保存章节顺序、打乱段落或缩短可见历史。按依赖距离与篇章位置报告差异。若收益在打乱后完全保留，可能来自词汇和文体而非长程结构。</p></details></details><details class="more" id="L13-s14"><summary>代码数据：一份文件到底算几个样本？</summary><p>一个项目有源仓库、五个分叉、一个自动生成的文档站和若干发布镜像。以 URL 为单位，某个核心函数可能被看到十几次。</p><p>以整个文件哈希为单位，只加一行版权声明就会创建新对象。以语言函数为单位，又可能丢掉调用上下文与许可证头。</p><p>把工程数据分成三个实体。内容对象记录文件字节和摘要。版本事件记录它在哪个仓库、哪个提交、哪条路径出现。</p><p>训练序列则记录本轮选择了哪些文件、如何排序、哪些部分被截断。这样可以在内容相同的情况下仍保留多项来源证据。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> collections <strong>import</strong> defaultdict
+<strong>from</strong> hashlib <strong>import</strong> sha256
+records=[
+    ('root','v1','main.py','print(1)'),
+    ('fork','v1','example.py','print(1)'),
+    ('root','v2','main.py','print(2)'),
+    ('other','v1','readme','Example')]
+origin=defaultdict(list)
+<strong>for</strong> repo,rev,path,text <strong>in</strong> records:
+    key=sha256(text.encode()).hexdigest()
+    origin[key].append((repo,rev,path))
+<strong>for</strong> key,locations <strong>in</strong> origin.items():
+    print(key[:8],locations)
+<strong>def</strong> find_overlap(left,right):
+    <strong>return</strong> [k <strong>for</strong> k,loc <strong>in</strong> origin.items()
+            <strong>if</strong> left <strong>in</strong> {r <strong>for</strong> r,v,p <strong>in</strong> loc}
+            <strong>and</strong> right <strong>in</strong> {r <strong>for</strong> r,v,p <strong>in</strong> loc}]
+<strong>assert</strong> len(find_overlap('root','fork'))==1
+<strong>assert</strong> <strong>not</strong> find_overlap('root','other')
+</pre><details><summary>查看示例运行结果</summary><pre>d287bb7f [('root', 'v1', 'main.py'), ('fork', 'v1', 'example.py')]
+fc92339e [('root', 'v2', 'main.py')]
+d029f87e [('other', 'v1', 'readme')]
+</pre></details></div><p>The Stack 系列可作为观察文件和仓库两种口径的入口。若加入 issue、提交消息和变更前后文件，还要尊重时间顺序。</p><p>让模型解决历史问题时，如果上下文已包含后续修复，评测就变成答案检索。对一个任务建立时间截点比只看仓库名称更重要。</p><details><summary>为什么不能对同一仓库文件做完全独立的随机切分？</summary><p>同一项目的工具函数、测试夹具、文档和生成文件可能跨集合出现。若目标是泛化到新项目，应按仓库家族分组。若目标是补全熟悉项目未来版本，则需要按时间切分并检查未来信息。</p></details><details><summary>你会怎样安排一个仓库内各文件的训练顺序？</summary><p>文件树简单、稳定，但被调用函数可能排在调用者后面。依赖排序可以增加部分可见前提，却面临循环引用和跨包依赖。固定原始文件集合，比较真实代码补全效果和跨文件可见率。</p></details></details><details class="more" id="L13-s15"><summary>学术论文和问答社区的隐含标签</summary><p>预印本的多个版本往往共享摘要和主体，只在证明、图表或实验数字上变化。若保留所有版本，模型会过度看到相同结论。</p><p>只保留最早版本，又可能留下被撤回的错误。先做版本家族，再按训练时间截点和来源质量选代表。</p><p>另一个常被忽略的问题是公式转写。考虑句子「当 x 小于 0 时取 −x」。若抽取器丢掉负号，只少一个字符，含义正好相反。</p><p>把 LaTeX 源码转换成文本时，要区分可展开的宏、符号、编号和引用。将图号指代保留下来，却丢掉图注，也会让监督变得不完整。</p><p>社区问答还带有投票和被接受标签。早期答案积累的曝光时间长，热门问题的平均票数高。将每个问题中得票最高的答案都当真值可能偏向旧版本。</p><p>更稳妥的做法是保留时间、题目与回答之间的关系，将票数视为一个有噪声的质量信号。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">问题和版本</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">候选回答</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">时间与排序</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">证据与更正</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">形成训练样本</text></svg></figure><details><summary>同一道题有三个答案时，你会怎样决定哪些进入训练集？</summary><p>若其余答案有独立解释、更新版本或纠错价值，丢掉会损失信息。可把一个问题的所有版本放在同一数据划分中，按时间和质量选择或建立有上下文的偏好对。</p></details></details><details class="more" id="L13-s16"><summary>从混合数据到网页基线，怎么读一次研究结论？</summary><p>Gopher 的 MassiveText、LLaMA 的混合语料与 The Pile 把不同来源的材料组织在一起。</p><p>RefinedWeb 和 FineWeb 等工作则让人重新审视，经过细致提取、过滤与去重的网页是否能独立支撑强基线。</p><p>比较这些报告时，要先看它们在哪个模型规模上、用了多少位置和哪些评测。</p><p>一份数据集说自己有若干万亿位置，另一份只发布了其中一部分。请在表格中分开写潜在池子、筛选后的集合、实际发布的集合、一次训练实际读过的位置。</p><p>四个数字可能完全不同。材料库很大不代表模型见过所有材料，同一个小子集也可以被重复读取多遍。</p><div class="wrap"><table><tr><td>项目读法</td><td>主要问题</td><td>不能由名称直接推出</td></tr><tr><td>MassiveText 与早期混合</td><td>不同来源怎样进入采样</td><td>每一页都实际参加训练</td></tr><tr><td>LLaMA 与公开复建</td><td>哪些处理步骤可复现</td><td>同名来源等于相同快照</td></tr><tr><td>RefinedWeb 与 FineWeb</td><td>网页处理能达到怎样的基线</td><td>书籍与代码从此没有价值</td></tr><tr><td>Dolma 与 DCLM</td><td>处理流程如何被比较</td><td>一种设置的最优阈值适合全部模型</td></tr></table></div><p>如果想自己验证，先在相同预算下训练「只用清洗后网页」和「网页加专门来源」。让两组看到相同的总有效位置、使用完全相同的 tokenizer 与学习率日程。</p><p>第二步才控制网页独特内容量与重复比例。若混合组只是减少了重复，收益可能来自多样性而非某一个具体领域。</p><details><summary>为什么要在小规模结论旁边写上独特语料上限？</summary><p>小模型可能只读过一个来源的优质头部，大模型却要读到尾部或进行多轮重复。平均质量随采样预算变化，不能把小规模的相对排序直接当成最终排序。</p></details></details><details class="more" id="L13-s17"><summary>DCLM 如何把数据清洗变成一个能对比的研究任务？</summary><p>设团队甲和乙各设计一个网页质量分类器。甲用更大模型、更多训练位置、更强下游提示，乙用轻量基线。</p><p>即使甲在基准上获胜，也无法知道数据筛选器贡献了多少。DCLM 的重要思想是规定其中若干环节，让不同数据处理方案在共享条件下接受训练后的检验。</p><p>课件举例中，正向来源包括问答式指令和解释型内容，对照样本取自网页集合。模型在学习什么？</p><p>一个可行策略是识别「先问再答」的形式，另一个策略是识别条理清楚的解释，还有一个策略是认出某种排版。</p><p>它们在构造的分类测试上都可能得高分。</p><p>做一次负控制。保持内容，给普通网页套上问答模板。再保持模板，故意打乱解释的因果顺序。分别观察过滤分数变化。</p><p>如果模板的效应远大于逻辑损伤，就应谨慎把得分称为教育质量。分类准确只是中间目标，最终要测采用该数据训练出的模型。</p><details><summary>若分类器高度偏好代码块，怎样区分代码价值和格式捷径？</summary><p>对匹配的代码片段做保留内容但变化围栏的实验，并加入语法近似、实际语义错误的版本。再用独立代码执行指标检验被筛数据能否改善有效能力。</p></details></details><details class="more" id="L13-s18"><summary>Nemotron-CC 的再表述思路会改变什么？</summary><p>过严的阈值可能留下高质量小集合，同时把绝大多数材料丢掉。若需求超过保留规模，下一个选择可以是重复、降低阈值、增加新来源或把一部分原文重写成更清晰的材料。</p><p>讲义以分类器组合和合成再表述说明这类取舍。</p><p>给一个具体的守恒检查。原始池 1000 亿位置，高质量直接留下 150 亿，中等质量中选择 300 亿送给教师模型，改写后长度为输入的 60%，验证再保留 80%。</p><p>最后新增的只有 144 亿，而教师至少处理过 300 亿输入和 180 亿输出。把原文、教师输入、教师输出、最终可训内容分开记账。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mi>×</mi><msub><mi>r</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><mi>×</mi><msub><mi>r</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></math></div><p>如果教师在重写时把年号、数字或单位改错，文本更顺畅也会把错误放大。给一组带明确数字的原文建立核对表，分别检测数字、实体、关系和引用。</p><p>用改写后的相同事实反复训练也不等于获得了更多独立事实。</p><details><summary>何时只保留原文，何时同时保留改写？</summary><p>若目标是忠实召回，应保留可追溯原文。若还要学习解释与对话形式，可以混合通过核验的改写。控制同一事实进入训练的总权重，并把所有同源版本放在同一数据划分。</p></details></details><details class="more" id="L13-s22"><summary>为什么一次看五篇，几乎总会低估长文？</summary><p>从一万篇里均匀有放回抽五篇。全是短文的概率为 0.9 的五次方，约 59.05%。也就是说，多数五篇小样本会告诉你专业材料占零字节。</p><p>偶然抓到一篇长文时，五篇里专业字节占比会跃升到 3000/(3000+800)，约 78.95%。</p><p>这个估计量会在几个相隔很远的数值间跳动。</p><p>记每篇字节数为 L，类别指示为 z。先抽文档、再用样本中专业字节总量除以总字节量，得到的是两个随机和的比。</p><p>即使分子与分母各自按比例估得很准，二者相除在小样本下也不自动无偏。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>p</mi><mo>^</mo></mover><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></msub><msub><mi>z</mi><mi>i</mi></msub><msub><mi>L</mi><mi>i</mi></msub></mrow><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></msub><msub><mi>L</mi><mi>i</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mi>p</mi><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>z</mi><mi>i</mi></msub><msub><mi>L</mi><mi>i</mi></msub></mrow><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>L</mi><mi>i</mi></msub></mrow></mfrac></mrow></math></div><p>另一个方法是先按字节长度给文档分配抽中概率，再读被选文档的类型。每一次取得专业类别的概率恰好是目标 p，于是样本类别均值直接估计字节占比。</p><p>下面的程序为不同样本量各重跑 400 次。第一条线是均匀抽文档后计算比值的平均偏差，后两条比较两种估计的标准差。</p><div class="bench" data-points='[["5", "-30.75359", "39.81778", "21.81508"], ["10", "-17.24277", "33.70562", "15.01564"], ["20", "-6.53044", "22.89786", "10.79189"], ["40", "-3.55254", "14.48234", "7.48189"], ["80", "-2.61", "9.38183", "5.41843"], ["160", "-0.68872", "6.87929", "3.77974"], ["320", "-0.37194", "4.35293", "2.67992"], ["640", "-0.42991", "3.42168", "1.93034"]]'><small>参数实验　/　8 组结果</small><div class="rail"><button aria-label="上一组">−</button><label>每轮抽样次数<select><option>5</option><option>10</option><option>20</option><option>40</option><option>80</option><option>160</option><option>320</option><option>640</option></select></label><button aria-label="下一组">＋</button></div><div class="plots"><div class="trace"><div><span>按文档抽样的平均偏差，百分点</span><b></b></div><svg aria-label="按文档抽样的平均偏差，百分点" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="88" x="106" y="30">-0.37194</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="92" x="106" y="109">-30.75359</text><polyline fill="none" points="116.00,104.00 176.57,68.87 237.14,41.01 297.71,33.27 358.29,30.82 418.86,25.82 479.43,25.00 540.00,25.15" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="104.0" data-j="0" r="4"><title>每轮抽样次数 5 · -30.75359</title></circle><circle cx="176.57142857142856" cy="68.86842706547122" data-j="1" r="4"><title>每轮抽样次数 10 · -17.24277</title></circle><circle cx="237.14285714285714" cy="41.01366179599847" data-j="2" r="4"><title>每轮抽样次数 20 · -6.53044</title></circle><circle cx="297.7142857142857" cy="33.270364910872615" data-j="3" r="4"><title>每轮抽样次数 40 · -3.55254</title></circle><circle cx="358.2857142857143" cy="30.819526744519365" data-j="4" r="4"><title>每轮抽样次数 80 · -2.61</title></circle><circle cx="418.85714285714283" cy="25.823691102953333" data-j="5" r="4"><title>每轮抽样次数 160 · -0.68872</title></circle><circle cx="479.42857142857144" cy="25.0" data-j="6" r="4"><title>每轮抽样次数 320 · -0.37194</title></circle><circle cx="540.0" cy="25.1507239932388" data-j="7" r="4"><title>每轮抽样次数 640 · -0.42991</title></circle><text x="116.0" y="132">5</text><text x="297.7142857142857" y="132">40</text><text x="540.0" y="132">640</text></svg></div><div class="trace"><div><span>按文档抽样的标准差，百分点</span><b></b></div><svg aria-label="按文档抽样的标准差，百分点" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="88" x="106" y="30">39.81778</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="109">3.42168</text><polyline fill="none" points="116.00,25.00 176.57,38.27 237.14,61.73 297.71,79.99 358.29,91.06 418.86,96.50 479.43,101.98 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>每轮抽样次数 5 · 39.81778</title></circle><circle cx="176.57142857142856" cy="38.26681142628165" data-j="1" r="4"><title>每轮抽样次数 10 · 33.70562</title></circle><circle cx="237.14285714285714" cy="61.72573821319302" data-j="2" r="4"><title>每轮抽样次数 20 · 22.89786</title></circle><circle cx="297.7142857142857" cy="79.9921355870188" data-j="3" r="4"><title>每轮抽样次数 40 · 14.48234</title></circle><circle cx="358.2857142857143" cy="91.06311443060919" data-j="4" r="4"><title>每轮抽样次数 80 · 9.38183</title></circle><circle cx="418.85714285714283" cy="96.49503638257944" data-j="5" r="4"><title>每轮抽样次数 160 · 6.87929</title></circle><circle cx="479.42857142857144" cy="101.97865221096804" data-j="6" r="4"><title>每轮抽样次数 320 · 4.35293</title></circle><circle cx="540.0" cy="104.0" data-j="7" r="4"><title>每轮抽样次数 640 · 3.42168</title></circle><text x="116.0" y="132">5</text><text x="297.7142857142857" y="132">40</text><text x="540.0" y="132">640</text></svg></div><div class="trace"><div><span>按字节抽样的标准差，百分点</span><b></b></div><svg aria-label="按字节抽样的标准差，百分点" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="88" x="106" y="30">21.81508</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="109">1.93034</text><polyline fill="none" points="116.00,25.00 176.57,52.01 237.14,68.79 297.71,81.94 358.29,90.14 418.86,96.65 479.43,101.02 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>每轮抽样次数 5 · 21.81508</title></circle><circle cx="176.57142857142856" cy="52.01346358896225" data-j="1" r="4"><title>每轮抽样次数 10 · 15.01564</title></circle><circle cx="237.14285714285714" cy="68.79398606880231" data-j="2" r="4"><title>每轮抽样次数 20 · 10.79189</title></circle><circle cx="297.7142857142857" cy="81.94424716298037" data-j="3" r="4"><title>每轮抽样次数 40 · 7.48189</title></circle><circle cx="358.2857142857143" cy="90.14218326910381" data-j="4" r="4"><title>每轮抽样次数 80 · 5.41843</title></circle><circle cx="418.85714285714283" cy="96.65253233692206" data-j="5" r="4"><title>每轮抽样次数 160 · 3.77974</title></circle><circle cx="479.42857142857144" cy="101.02198284112632" data-j="6" r="4"><title>每轮抽样次数 320 · 2.67992</title></circle><circle cx="540.0" cy="104.0" data-j="7" r="4"><title>每轮抽样次数 640 · 1.93034</title></circle><text x="116.0" y="132">5</text><text x="297.7142857142857" y="132">40</text><text x="540.0" y="132">640</text></svg></div></div><p class="tip">选择参数或点击曲线查看同一组结果。横轴按实验顺序等距排列，三幅图各用自己的纵轴范围。</p><details class="sheet"><summary>展开全部测量值</summary><div class="wrap"><table><tr><td>每轮抽样次数</td><td>按文档抽样的平均偏差，百分点</td><td>按文档抽样的标准差，百分点</td><td>按字节抽样的标准差，百分点</td></tr><tr><td>5</td><td>-30.75359</td><td>39.81778</td><td>21.81508</td></tr><tr><td>10</td><td>-17.24277</td><td>33.70562</td><td>15.01564</td></tr><tr><td>20</td><td>-6.53044</td><td>22.89786</td><td>10.79189</td></tr><tr><td>40</td><td>-3.55254</td><td>14.48234</td><td>7.48189</td></tr><tr><td>80</td><td>-2.61</td><td>9.38183</td><td>5.41843</td></tr><tr><td>160</td><td>-0.68872</td><td>6.87929</td><td>3.77974</td></tr><tr><td>320</td><td>-0.37194</td><td>4.35293</td><td>2.67992</td></tr><tr><td>640</td><td>-0.42991</td><td>3.42168</td><td>1.93034</td></tr></table></div></details></div><div class="program"><button>复制代码</button>PYTHON 3 · 复现实验<pre><strong>from</strong> random <strong>import</strong> Random
+<strong>from</strong> statistics <strong>import</strong> mean,pstdev
+rng=Random(13)
+# 一万页中有九千篇普通短文和一千篇专业长文。
+pop=[(0,200)]*9000+[(1,3000)]*1000
+truth=100*3000000/(3000000+1800000)
+<strong>def</strong> trial(n,by_bytes):
+    <strong>if</strong> by_bytes:
+        sample=rng.choices(pop,cum_weights=cumulative,k=n)
+        <strong>return</strong> 100*mean(x[0] <strong>for</strong> x <strong>in</strong> sample)
+    docs=rng.choices(pop,k=n)
+    <strong>return</strong> 100*sum(tag*b <strong>for</strong> tag,b <strong>in</strong> docs)/sum(b <strong>for</strong> tag,b <strong>in</strong> docs)
+<strong>from</strong> itertools <strong>import</strong> accumulate
+cumulative=list(accumulate(b <strong>for</strong> tag,b <strong>in</strong> pop))
+<strong>for</strong> n <strong>in</strong> [5,10,20,40,80,160,320,640]:
+    a=[trial(n,<strong>False</strong>) <strong>for</strong> _ <strong>in</strong> range(400)]
+    b=[trial(n,<strong>True</strong>) <strong>for</strong> _ <strong>in</strong> range(400)]
+    print(n,mean(a)-truth,pstdev(a),pstdev(b))</pre><details><summary>查看示例运行结果</summary><pre>5 -30.75358851674641 39.81777676764805 21.815075062900885
+10 -17.242765458225982 33.70562245772837 15.015637682096623
+20 -6.530441088525379 22.897857437215254 10.791887867745846
+40 -3.552541001344693 14.482343275767152 7.481894813481409
+80 -2.610003049162003 9.381831262772774 5.4184292004233106
+160 -0.6887155648686729 6.879289837927362 3.779738527973033
+320 -0.3719422519396005 4.352932520973852 2.679923800623525
+640 -0.4299073537902345 3.4216771346115036 1.930340500280063
+</pre></details></div><p>样本量为 5 时，第一种方法在本次模拟里平均低估约三十个百分点。到 640 时差距已经小得多。</p><p>对按字节抽样的方法，每次类别是参数 0.625 的伯努利变量，样本比例的理论标准差为 √(0.625×0.375/n)。</p><p>当 n=5，换算为百分点约 21.65，与图中结果相符。</p><details><summary>按长度抽到一篇文章以后，再把它乘一次长度，会得到什么？</summary><p>文档抽中概率已和长度成正比，再乘一次会形成长度平方权重。除非目标本来就强调超长文档，否则这会重复加权。先把抽样概率和目标概率并列写出。</p></details></details><details class="more" id="L13-s19"><summary>做一份能离线核对的数据谱系表</summary><p>下面用四个虚构对象走完一次小管线。第一份与第二份正文相同，第三份只包含菜单，第四份包含正文但来源条件尚未核实。</p><p>分别记下采集情况、内容摘要、是否进入训练以及决策原因。把未确认来源留给后续核查，是本例制定的项目策略。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> hashlib <strong>import</strong> sha256
+<strong>from</strong> collections <strong>import</strong> Counter
+<strong>import</strong> json
+rows=[('A','Menu|one two three',<strong>True</strong>),
+      ('B','Index|one two three',<strong>True</strong>),
+      ('C','Menu|',<strong>True</strong>),
+      ('D','Title|four five',<strong>False</strong>)]
+<strong>def</strong> digest(data):
+    <strong>return</strong> sha256(data.encode('utf-8')).hexdigest()
+accepted={}
+manifest=[]
+cursor=0
+<strong>for</strong> event,text,reviewed <strong>in</strong> rows:
+    body=text.split('|',1)[1].strip()
+    key=digest(body)
+    item=dict(event=event,raw=digest(text),clean=key,rule='split-v1')
+    <strong>if</strong> <strong>not</strong> reviewed:
+        reason='pending'
+    <strong>elif</strong> <strong>not</strong> body:
+        reason='empty'
+    <strong>elif</strong> key <strong>in</strong> accepted:
+        reason='duplicate'
+        item['representative']=accepted[key]
+    <strong>else</strong>:
+        reason='keep'
+        accepted[key]=event
+        # Whitespace tokens only <strong>for</strong> this synthetic example.
+        end=cursor+len(body.split())
+        item['range']=[cursor,end]
+        cursor=end
+    item['reason']=reason
+    manifest.append(item)
+archive=json.dumps(manifest,sort_keys=<strong>True</strong>)
+print('manifest hash',digest(archive)[:16])
+<strong>for</strong> item <strong>in</strong> json.loads(archive):
+    print(item['event'],item['reason'],item.get('range'))
+<strong>assert</strong> cursor==3
+<strong>assert</strong> Counter(r['reason'] <strong>for</strong> r <strong>in</strong> manifest)['duplicate']==1
+</pre><details><summary>查看示例运行结果</summary><pre>manifest hash 373bc5e485f08783
+A keep [0, 3]
+B duplicate None
+C empty None
+D pending None
+</pre></details></div><p>这个例子故意把内容相同的两份记录都保留到清单里，只让其中一份贡献训练位置。若后来某个来源需要撤回，可以沿引用关系找出受影响的派生文件，检查是否有独立保留依据，再决定重新生成哪些分片。</p><p>一个训练检查点是否仍受影响，还取决于它已经读取过哪些样本。</p><p>Common Pile 的研究动机之一，是考察从开放许可和公共领域材料出发能做到什么。</p><p>库的汇编许可、单篇材料的出处、第三方嵌入和再分发条件应分别记录。仅凭托管网站的一个标签不能确定每份内容的状态。</p><p>真实项目要根据具体授权与用途核查。</p><details><summary>为什么清单里同时保留原始与清洗后摘要？</summary><p>变更抽取器时，同一份原始响应可以产生不同文本。若只留清洗后摘要，看到变动时无法区分内容源更新还是代码变化。两种摘要配合版本号能定位第一处分叉。</p></details></details><details class="more" id="L13-s20"><summary>一次来源替换会不会改变模型擅长的任务？</summary><p>假设预算只能看 20 亿个位置。方案 A 使用 20 亿通用网页，方案 B 使用 16 亿网页加 4 亿代码说明，方案 C 使用 16 亿网页加 4 亿随机同域网页。</p><p>C 让你检查收益是否仅来自重新采集或更少重复。所有方案共享验证集，按仓库和网页家族排除重叠。</p><p>预先选择三类指标。第一类是通用文本每字节负对数概率。第二类是未见项目的文档补全与代码解释任务。</p><p>第三类是训练系统指标，包括平均样本长度、打包利用率和每秒位置数。若 B 的工具任务改善，但打包利用率明显下降，你需要同时比较按位置和按墙钟的结论。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">冻结来源清单</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">生成三套配比</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">固定训练预算</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">分领域评测</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">检查重叠与成本</text></svg></figure><details><summary>B 在所有任务上都更好时，可以把多大范围的结论归因于代码数据？</summary><p>还可能来自更好的抽取、更少重复、原始网页质量偏低、验证集包含相似开发资料等。应匹配重复率和长度、复核污染，再更换一个独立代码来源重复试验。</p></details><details><summary>什么证据会让你放弃一个规模很大的来源？</summary><p>在同等采样与预算下多次没有改善，重要子领域出现退化，维护和来源核查成本又高，或关键内容大量残缺。规模的价值取决于边际有效信息，不能把未经处理的字节数作为唯一理由。</p></details></details><details class="more" id="L13-s26"><summary>一个训练作业重启后，怎样发现恰好多读了一个分片？</summary><p>上游已经得到一批去重、抽取完成的文档，每条都能查到来源。现在把它们装成固定长度序列，给两份数据并行副本读取。</p><p>训练到一半进程退出。恢复时若只保存「读到第几个文件」，仍可能出错。因为文件内某篇文档才读到一半，上一条样本余下的位置已经放进打包缓冲，后台还可能提前取了下一批。</p><figure class="schema"><div class="legend">恢复的是消费位置</div><div class="picture"><svg aria-label="恢复的是消费位置" role="img" viewBox="0 0 668 81"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="4" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="79.0" y="32">抽样器状态</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="79.0" y="58">随机数与游标</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="174" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="249.0" y="32">分片读取</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="249.0" y="58">进程局部顺序</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="344" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="419.0" y="32">预取队列</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="419.0" y="58">尚未提交的批</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="514" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="589.0" y="32">更新完成</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="589.0" y="58">持久化已用位置</text><path d="M154 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M324 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M494 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>若只保存最前端的读取游标，恢复后会跳过队列中已读但尚未用于更新的数据。</figcaption></figure><p>构造三篇文档，分别有 5、3、6 个位置。先不加额外分隔符，以每四个位置组成一个训练序列。</p><p>第一段全来自 A，第二段开头是 A 的最后一个位置，后面三个来自 B。第三段是 C 的前四个位置，最后两个是尚未装满的尾部。</p><p>为了突出恢复问题，程序保留最后一段，并另外标记它的长度。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre>docs=[("A",5),("B",3),("C",6)]
+stream=[(doc,i) <strong>for</strong> doc,n <strong>in</strong> docs <strong>for</strong> i <strong>in</strong> range(n)]
+seqs=[stream[j:j+4] <strong>for</strong> j <strong>in</strong> range(0,len(stream),4)]
+committed=1
+prefetched=2
+<strong>def</strong> restart(cursor):
+    old=seqs[:committed]
+    remaining=seqs[cursor:]
+    assignments=[remaining[rank::2] <strong>for</strong> rank <strong>in</strong> range(2)]
+    print("恢复游标",cursor,"两份副本接手",assignments)
+    <strong>return</strong> [item <strong>for</strong> seq <strong>in</strong> old+remaining <strong>for</strong> item <strong>in</strong> seq]
+<strong>assert</strong> restart(committed)==stream
+wrong=restart(prefetched)
+print("跳过",sorted(set(stream)-set(wrong)))
+<strong>assert</strong> len(stream)-len(wrong)==4
+</pre><details><summary>查看示例运行结果</summary><pre>恢复游标 1 两份副本接手 [[[('A', 4), ('B', 0), ('B', 1), ('B', 2)], [('C', 4), ('C', 5)]], [[('C', 0), ('C', 1), ('C', 2), ('C', 3)]]]
+恢复游标 2 两份副本接手 [[[('C', 0), ('C', 1), ('C', 2), ('C', 3)]], [[('C', 4), ('C', 5)]]]
+跳过 [('A', 4), ('B', 0), ('B', 1), ('B', 2)]
+</pre></details></div><p>程序在完成第一段更新后保存已提交序列号。即使后台已经预取了第二段，重启也从第二段开始。</p><p>把断点改成预取游标，第二段就会被跳过。若只保存文件号并从文件开头重读，A 的前四个位置又会被计入第二次。</p><p>这和第 2 讲的梯度累积还有一层关系。如果一份更新由四个微批组成，读完第二个微批就发生中断，选择从头重放这四个微批时，还要从同一个参数、优化器、随机数与学习率状态开始。</p><p>否则数据消费看似连续，训练轨迹仍然变了。</p><details><summary>数据并行副本从两份改成四份，怎样确定各机器的恢复位置？</summary><p>旧局部序号依赖原来的分片规则。更容易复核的办法是保存全局样本顺序与已提交范围，按新的副本数重新派发尚未消费部分，并明确全局批量与随机增强如何保持一致。</p></details><details><summary>为什么把每个文档只出现一次作为测试条件会误报？</summary><p>长文跨越多个训练序列，带重叠的上下文窗口也可能重复出现同一文档。应按文档版本、逻辑位置和损失掩码核对真实计分次数，并与预先声明的重复和重叠策略比较。</p></details></details><details class="more" id="L13-s27"><summary>一份来源清单要保存到什么程度，才足以解释一次损失异常？</summary><p>假设训练日志在第 480 步突然上升。直接翻原始网页很难找到原因。先从该步每个副本实际读取的全局样本号开始，恢复各序列的文档片段和目标位置。</p><p>将负对数似然按原始片段累加，再按有效目标数求均值。区分一份超长异常样本与许多来源同时恶化的情形。</p><div class="wrap"><table><tr><td>追踪层</td><td>需要保存的内容</td><td>能回答的问题</td></tr><tr><td>训练更新</td><td>全局步、累积轮、实际样本号</td><td>这一步读到了什么</td></tr><tr><td>序列构造</td><td>输入区间、目标掩码、重叠部分</td><td>哪些位置真正计分</td></tr><tr><td>文档处理</td><td>正文版本、规范化区间、原始指纹</td><td>异常符号从何而来</td></tr><tr><td>来源</td><td>抓取时间、来源类型、保留条件</td><td>是否影响一整个来源</td></tr></table></div><p>现在看两行数据。来源甲贡献 9000 个目标，均值从 2.0 变成 2.1。来源乙贡献 1000 个目标，均值从 3 变成 7。</p><p>总均值从 2.1 升到 2.59，增加 0.49。其中甲贡献 0.09，乙贡献 0.4。</p><p>乙只占一成位置，却解释了超过八成的恶化。反过来，若两个来源自身损失完全不变，乙占比突然提高也会造成总体跳升。</p><details><summary>怎样把「样本构成变了」与「同一来源更难预测了」分开？</summary><p>用旧配比加权新旧来源损失的差，得到固定构成下的变化。再用新损失加权新旧配比的差，得到剩余构成效应。两项相加恰好等于总体变化。若新来源以前从未出现，需要先确定可比较的参照。</p></details><details><summary>只复跑第 480 步仍然正常，下一步应查什么？</summary><p>确认是否恢复了同一参数和优化器状态、同一打包缓冲、同一掩码与同一随机过程。若这些都一致，再对照计算精度、并行归约与不可确定算子。输入异常只是候选原因之一。</p></details></details><h2 id="driving">自动驾驶 · 训练日志里的「没有骑车人」，到底是什么意思？</h2><p class="note">教学扩展　·　Data Sources &amp; Datasets　　<a href="Autonomous-Driving.html#av13">进入整篇专题 ↗</a></p><p>回到那辆货车。第 5 帧检测标签为空，可能有三种原因。那里本来就没人，有人但完全被挡住了，或者这一帧没有完成人工标注。把三者都变成负样本，会教会模型什么？</p><p>如果任务是可见目标检测，标注协议可能要求只标当前可见目标。如果任务是估计遮挡区域未来的占用，同一帧就需要结合轨迹、后续观测和标注置信度。数据有没有用，取决于你在训练哪一个条件分布。</p><figure><div class="wrap"><svg role="img" aria-label="原始行程与标定 · 保存来源与版本" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">原始行程与标定</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">分离可见性和标注状态</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">构建只到 t 的输入</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H143.5v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="143.5" y="99" style="font-size:16.0px">使用未来构造监督</text><rect x="313.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="456.5" y="99" style="font-size:16.0px">保存来源与版本</text><path d="M289.0 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>原始行程与标定 · 保存来源与版本</figcaption></figure><p>这里有一条极容易越过的边界。训练时可以用 t+2 秒重新出现的骑车人帮助构造 t 时刻的监督标签。在线输入不能使用由这两秒未来数据计算出的平滑轨迹、双向特征或事后修正定位，除非部署时确实也能得到。</p><p>我会在每个字段旁边记录两个时间。事件发生在哪一刻？系统最早在哪一刻能拿到这个值？一个写着 t 的字段，可能到 t+2 秒才被计算出来。</p><p><strong>你怀疑验证分数异常好是未来信息泄漏。怎样做一次有说服力的排查？</strong></p><details><summary>展开一种分析思路</summary><p>随机替换 t 以后的原始帧，重新执行包括跟踪、定位和特征缓存的预处理。相同历史产生的在线输入和确定性预测应保持不变，未来监督可以改变。逐字段定位首个发生变化的中间量。</p></details><h2 id="sources">课程资料与编写说明</h2><p class="note">主体按《视频内容总结》中可读取的回答排版，保留讲解顺序。图表和交互演示按文字、参数和可恢复的数据重建，部分图为重新绘制的教学示意。原回答中给出的时间范围可用于粗略定位。</p><p class="end"><a href="https://cs336.stanford.edu/lectures/?trace=lecture_13">官方讲义 ↗</a>　<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV">课程播放列表 ↗</a>　<a href="https://cs336.stanford.edu/">Stanford CS336 ↗</a></p><div class="navend"><a href="Lecture-12.html">← 第 12 讲</a><a href="index.html">全书目录</a><a href="Lecture-14.html">第 14 讲 →</a></div></article></main><script>const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement
+q('#tone').onclick=()=>root.classList.toggle('dark');root.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+q('#menu').onclick=()=>q('nav').classList.toggle('show')
+q('nav').onclick=e=>{if(e.target.closest('a'))q('nav').classList.remove('show')}
+q('#find').oninput=e=>{let s=e.target.value.toLowerCase().trim();for(let a of all('nav a'))a.hidden=!a.textContent.toLowerCase().includes(s)}
+let links=all('nav a'),heads=links.map(a=>q(a.hash)),last
+function track(){let j=0;for(let i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top>105)break;j=i}
+if(last!==j){links[last]?.classList.remove('active');last=j;let a=links[j];a.classList.add('active');let r=a.getBoundingClientRect();if(innerWidth>1000&&(r.bottom>innerHeight-20||r.top<70))q('nav').scrollTop+=r.top-innerHeight*.45}
+q('#read').style.width=100*scrollY/Math.max(1,root.scrollHeight-innerHeight)+'%'}
+onscroll=track;track()
+
+all('.snippet pre').forEach(p=>{let btn=document.createElement('button');btn.textContent='复制';p.parentNode.insertBefore(btn,p);btn.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);btn.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='已选中'}setTimeout(()=>btn.textContent='复制',1500)}})
+
+const pref='cs336-reader-theme'
+function setTheme(dark){root.classList.toggle('dark',dark);q('#tone').textContent=dark?'浅色':'深色'}
+let opt;try{opt=localStorage.getItem(pref)}catch{}
+setTheme(opt?opt==='1':matchMedia('(prefers-color-scheme:dark)').matches)
+q('#tone').onclick=()=>{let b=!root.classList.contains('dark');setTheme(b);try{localStorage.setItem(pref,b?'1':'0')}catch{}}
+function focusPart(id){
+ const el=document.getElementById(id);if(!el)return
+ for(let a=el;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true
+ el.scrollIntoView();track()
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(!a)return
+ let link=a.getAttribute('href')||''
+ if(link.startsWith('#')){
+   e.preventDefault()
+   if(window===parent)history.replaceState(null,'',link)
+   else if(parent.mark)parent.mark(link.slice(1))
+   focusPart(link.slice(1))
+ }
+ if(/^(index|Autonomous-Driving|Lecture-\d+)\.html/.test(link)&&window!==parent&&parent.turn){e.preventDefault();parent.turn(link)}
+})
+if(location.hash&&window===parent)focusPart(location.hash.slice(1))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')q('nav').classList.remove('show')})
+for(let a of all('a[href^=http]')){a.target='_blank';a.rel='noopener noreferrer'}
+</script><script>(()=>{
+;(()=>{const loss=(n,d)=>1.69+406.4/n**.34+410.7/d**.28
+const fmt=x=>!Number.isFinite(x)?'超出范围':x&& (Math.abs(x)<.0001||Math.abs(x)>1e9)?x.toExponential(3):(+x.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:8})
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const met=xs=>tb(['观察量','当前值'],xs.map(([k,v])=>[k,typeof v==='number'?fmt(v):v]))
+function plot(fs,x0,x1,keys,caption){
+ let data=fs.map(f=>Array.from({length:81},(_,i)=>f(x0+i*(x1-x0)/80))),lo=Math.min(...data.flat()),hi=Math.max(...data.flat()),colors=['#148272','#c26733','#597cc2']
+ return '<svg viewBox="0 0 560 210" role="img" aria-label="'+caption+'"><path d="M84 14V178H538" fill="none" stroke="var(--quiet)"/>'+data.map((v,k)=>'<polyline fill="none" stroke="'+colors[k]+'" stroke-width="3" points="'+v.map((y,j)=>(84+454*j/80)+','+(175-155*(y-lo)/(hi-lo||1))).join(' ')+'"/>').join('')+'<text x="4" y="24">'+fmt(hi)+'</text><text x="4" y="172">'+fmt(lo)+'</text><text x="85" y="199">'+fmt(x0)+'</text><text x="535" y="199" text-anchor="end">'+fmt(x1)+'</text></svg><div>'+keys.map((x,i)=>'<span style="color:'+colors[i]+'">━ '+x+'</span>').join('　')+'</div><small>'+caption+'</small>'
+}
+function sim(id,fn){
+ let el=document.getElementById(id),out=el.querySelector('.answer'),c=[...el.querySelectorAll('input,textarea')],init=c.map(i=>i.value)
+ function calc(){let v=c.map(i=>{if(i.type==='range')i.previousElementSibling.textContent=i.value;return i.tagName==='TEXTAREA'?i.value:+i.value})
+ out.innerHTML=c.some(i=>!i.validity.valid||!i.value.trim())?'请填入有效数值或文本。':fn(...v)}
+ el.oninput=calc;el.querySelector('button').onclick=()=>{c.forEach((i,j)=>i.value=init[j]);calc()};calc()
+}
+function demo(k,a,b,c,d){
+ let p='',m=[],seq=n=>Array.from({length:n},(_,i)=>i),str=v=>v.map(fmt).join('　'),vec=f=>str([1,2,3,4].map(v=>f(v))),sq=Math.sqrt
+ switch(k){
+ case 'quant':{
+ let dx=a*Math.floor(c/a+.5000001),dy=a*Math.floor(d/a+.5000001),z=245/Math.max(1,b*c,b*dx,b*d,b*dy)
+ let line=(x,y,col,dash)=>'<path d="M35 290L'+(35+x*b*z)+' '+(290-y*b*z)+'" stroke="'+col+'" fill="none" stroke-width="3" stroke-dasharray="'+dash+'"/><circle cx="'+(35+x*b*z)+'" cy="'+(290-y*b*z)+'" r="4" fill="'+col+'"/>'
+ p='<svg role="img" aria-label="真实轨迹与量化重建轨迹" viewBox="0 0 500 320"><path d="M35 23V290H298" stroke="var(--quiet)" fill="none"/>'+line(c,d,'var(--accent)','0')+line(dx,dy,'var(--red)','6 3')+'<text x="309" y="111" fill="var(--accent)">实线　真实位移</text><text x="309" y="147" fill="var(--red)">虚线　量化重建</text><text x="37" y="309">向前 →</text><text x="12" y="17">横移 ↑</text></svg>'
+ m=[['重建的每步位移 · 米','('+fmt(dx)+', '+fmt(dy)+')'],['向前偏差 · 米',b*(dx-c)],['横移偏差 · 米',b*(dy-d)],['终点误差 · 米',b*Math.hypot(dx-c,dy-d)]];break}
+
+ case 'bpe':{let v=[[97,98,97,98,97,98,97,98,97,99],[256,256,256,256,97,99],[257,257,97,99],[258,97,99]][a]
+ p='<p>'+v.join(' · ')+'</p>';m=[['序列长度',v.length],['词表大小',256+a],['压缩倍数',10/v.length]];break}
+ case 'sft':return tb(['输入片段','用户消息','助手角色','回答内容','结束符'],[['目标数',0,0,a,1],['计分','忽略','忽略','计入','计入']])+'这里示范一种包含结束符的训练约定。'
+ case 'stride':return tb(['Shape','Stride','逻辑行'],[a?['[3,2]','[1,3]','[1,4]　[2,5]　[3,6]']:['[2,3]','[3,1]','[1,2,3]　[4,5,6]']])+'底层存储始终是 1, 2, 3, 4, 5, 6。'
+ case 'roof':p=plot([x=>Math.min(x*c,b)],0,800,['TFLOP/s 上限'],'横轴为 FLOPs/byte。折点是峰值算力与带宽之比。');m=[['折点',b/c],['当前上界 · TFLOP/s',Math.min(a*c,b)],['当前瓶颈',a*c<b?'带宽':'算力']];break
+ case 'norm':return tb(['向量','各通道的值'],[['x',vec(v=>b*v+a)],['LayerNorm',vec(v=>(v-2.5)/sq(1.25))],['RMSNorm',vec(v=>(v*b+a)/sq(7.5*b*b+5*b*a+a*a))]])+'取 x = [1,2,3,4] × 缩放倍数 + 偏移，忽略 ε。'
+ case 'act':{let f=[x=>Math.max(0,x),x=>.5*x*(1+Math.tanh(sq(2/Math.PI)*(x+.044715*x**3))),x=>x/(1+Math.exp(-x))],n=['ReLU','GELU','SiLU']
+ return plot(f,-5,5,n,'函数值曲线。下表用中心差分近似导数。')+tb(['函数','值','梯度'],f.map((g,i)=>[n[i],fmt(g(a)),!i&&!a?'不可导':fmt((g(a+.00001)-g(a-.00001))/.00002)]))}
+ case 'systolic':return tb(['行 / 列',0,1,2,3],seq(4).map(i=>[i,...seq(4).map(j=>{let t=a-1-i-j;return t<0||t>=4?'·':'k='+t})]))+'标为 k 的单元正在将 A[i,k] × B[k,j] 加到 C[i,j]。'
+ case 'tile':return '<p>对左上角的输出块 C[0:2,0:2]，本轮加上</p><b>A[0:2,'+(2*a-2)+':'+2*a+'] × B['+(2*a-2)+':'+2*a+',0:2]</b><p>已经完成 '+a+' / 4 轮。每个输出元素累加了 '+a*2+' 项。</p>'
+ case 'bank':{let banks=seq(32).map(i=>i*a%32);return '按线程编号排列的 bank<br>'+banks.join(' · ')+met([['命中 bank 数',new Set(banks).size],['冲突倍数',32/new Set(banks).size]])}
+ case 'overlap':{let t=Math.min(a,b)*c/100;m=[['串行 · ms',a+b],['重叠后 · ms',a+b-t],['加速倍数',(a+b)/(a+b-t)]];p='<div class="track"><b style="width:'+100*a/(a+b)+'%">计算</b><b style="background:#99603c;margin-left:'+100*(a-t)/(a+b)+'%;width:'+100*b/(a+b)+'%">通信</b></div>';break}
+ case 'mask':return tb(['offset','可访问','操作'],seq(4).map(i=>[4*a+i,4*a+i<10?'True':'False',4*a+i<10?'读写':'屏蔽']))
+ case 'sp':{let x=a*b*4096*32/2**30,y=d*5*32*a/4096;m=[['无 TP · GiB',x*(34+y)],['TP · GiB',x*(10+(24+y)/c)],['TP + SP · GiB',x*(34+y)/c]];break}
+ case 'ra':return tb(['设备','常驻查询','本轮到达','需计算的键块'],seq(4).map(i=>['GPU '+i,'Q'+i,'KV'+((i-a+4)%4),(i-a+4)%4>i?'因果遮罩跳过':'参与计算']))+'每轮沿 0 → 1 → 2 → 3 → 0 轮转一块 KV。'
+ case 'causal':return tb(['设备','可见的 Q-K 对数'],seq(4).map(i=>[i,fmt(i*a*a+a*(a+1)/2)]))
+ case 'power':p=plot([x=>b?Math.log10(10)-a*x:10*x**(-a)],b?0:1,b?3:100,['Excess loss'],b?'两轴均取以 10 为底的对数。':'横轴为相对规模，纵轴为 10x⁻ᵅ。');m=[['扩大十倍后的降幅 · %',100*(1-10**(-a))],['减半所需规模倍数',2**(1/a)]];break
+ case 'mean':p=plot([x=>Math.exp(-x*x*a/2)],-2,2,['相对密度'],'正态总体，σ² = 1，曲线峰值统一设为 1。');m=[['MSE',1/a],['RMSE',1/sq(a)]];break
+ case 'cross':return plot([x=>10**(-a*x),x=>1.7*10**(-b*x)],0,4,['A','B'],'横轴为相对规模的 log₁₀，初始误差取 1 与 1.7。')
+ case 'iso':{let C=10**a,N=(.34*406.4/(.28*410.7)*(C/6)**.28)**(1/.62),D=C/(6*N)
+ p=plot([x=>loss(N*2**x,D/2**x)],-4,4,['预测 loss'],'横轴为模型大小相对最优规模的 log₂，固定 C ≈ 6ND。');m=[['最优 N · B',N/1e9],['当前 N · B',N*b/1e9],['当前 D · B',D/b/1e9],['当前 loss',loss(N*b,D/b)],['最优 loss',loss(N,D)]];break}
+ case 'wsd':{let v=seq(a).map(i=>100*b**i),t=v.reduce((x,y)=>x+y),s=v[a-1]*(1-c/100)+t*c/100;m=[['各终点 · 步',str(v)],['独立训练',t],['共享稳定主线',s],['节约比例 · %',100*(1-s/t)]];break}
+ case 'ellipse':return '<svg viewBox="0 0 480 200"><circle cx="100" cy="100" r="51" fill="var(--tint)" stroke="var(--accent)"/><text x="205" y="105">→</text><ellipse cx="350" cy="100" rx="'+a*18+'" ry="'+b*18+'" fill="var(--tint)" stroke="var(--accent)"/></svg>左图为单位圆，右图按轴比单独缩放。'+met([['条件数',Math.max(a,b)/Math.min(a,b)]])
+ case 'orth':return tb(['奇异值','第一项','第二项','第三项'],[['原矩阵',3,1,.1],['当前矩阵',...a?[1,1,1]:[3,1,.1]]])
+ case 'newton':{let x=a;return tb(['迭代','σ'],seq(b+1).map(t=>{if(t)x=(3*x-x**3)/2;return[t,fmt(x)]}))}
+ case 'length':return tb(['候选','目标概率','得分'],[['A','0.4',fmt(Math.log(.4))],['B','0.6 × 0.6',fmt(Math.log(.6)*(a?1:2))]])+'得分最高的候选为 '+(a?'B':'A')+'。'
+ case 'bloom':{let v=seq(10).map(i=>+(!!((a&&[1,3,6].includes(i))||(b&&[2,4,7].includes(i)))));return 'A 置位 1、3、6，B 置位 2、4、7。位图从 0 开始。<p>'+v.join('　')+'</p>查询 C 的位置 1、4、6。'+(v[1]*v[4]*v[6]?'全部为 1，出现假阳性。':'含有 0，确定不存在。')}
+ case 'shingle':case 'jacc':{let f=s=>{let t=s.trim().split(/\s+/);return new Set(seq(Math.max(0,t.length-a+1)).map(i=>t.slice(i,i+a).join(' ')))},A=f(b||'the cat sat on the mat'),B=f(c||''),I=[...A].filter(x=>B.has(x)).length,U=A.size+B.size-I
+ let show=(s,t)=>[...s].map(v=>t.has(v)?'<b>'+esc(v)+'</b>':esc(v)).join(' / ')
+ return k==='shingle'?show(A,B)+'　不同片段数 '+A.size:'A　'+show(A,B)+'<br>B　'+show(B,A)+'<p>交集 '+I+'，并集 '+U+'。'+(U?'Jaccard = '+fmt(I/U):'没有生成片段，请减小 k。')+'</p>'}
+ }
+ return p+met(m)
+}
+
+sim('sim976',(a,b,c,d,e)=>met([['全量输入 · B',a*b/1000],['抽样输入 · B',a*b*c/1e5],['输入量缩减倍数',100/c]]));
+sim('sim1103',(a,b,c,d,e)=>met([['保留比例 · %',[100,93,78,48,20,5][a]],['原始 1T 对应保留量 · B',10*[100,93,78,48,20,5][a]]]))
+})();
+})()</script><script>(()=>{const $=x=>document.querySelector(x),all=x=>[...document.querySelectorAll(x)],root=document.documentElement;
+window.addEventListener('beforeprint',()=>{for(const n of all('details:not([open])')){n.dataset.printOpen='1';n.open=true}});window.addEventListener('afterprint',()=>{for(const n of all('details[data-print-open]')){n.open=false;delete n.dataset.printOpen}});
+all('.program>button').forEach(b=>b.onclick=async()=>{let p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(p);b.textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}})
+for(let panel of all('aside:not(.lab)')){
+let fields=[...panel.querySelectorAll('input,select')],init=fields.map(e=>e.value),out=panel.querySelector('output')
+function update(){
+let x=fields.map(e=>+e.value);out.textContent='请检查输入，长度和批量须为正整数，接受率范围为 0–100%。'
+if(fields.some((e,i)=>!e.value||x[i]<0||!Number.isFinite(x[i])||x[i]>1e10))return
+let f=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:3})
+if(panel.id==='calc'){
+let [B,S,K,n,w,c,h,b]=x;if(!B||!S||!w||!c||!Number.isInteger(B)||!Number.isInteger(S))return
+n=n||(2*32000*5120+40*(3*5120*13824+2*5120*128*(40+K)))/1e9
+let A=n*h/8,m=2*40*K*128*S*b/8/1e9,M=A+B*m,t=M/w
+out.innerHTML='参数 '+f(n)+' B（十亿） · 权重 '+f(A)+' GB · KV '+f(B*m)+' GB<br>总占用 <b>'+f(M)+' GB</b>　'+(M>c?'超出容量，以下仅为假设值':'未超容量，尚未预留工作区')+'<br>最多 '+Math.max(0,Math.floor((c-A)/m))+' 条 · 单步 '+f(t)+' ms<br>单人 '+f(1000/t)+' token/s · 全卡 <b>'+f(1000*B/t)+' token/s</b><br>每人至少 50 token/s 时，容量与带宽合计最多允许 <b>'+Math.max(0,Math.floor((Math.min(c,20*w)-A)/m))+' 人</b>'
+}else{
+let [k,a,d,v,t,r]=x;if(!Number.isInteger(k)||!k||a>100||!v||!t)return
+let y=a===100?k+1:(1-(a/100)**(k+1))/(1-a/100),ms=(k*d+v+r)/y
+out.textContent='平均提交 '+f(y)+' 词 / 轮　·　每词 '+f(ms)+' ms　·　相对速度 '+f(t/ms)+' ×（低于 1 表示变慢）'
+}}
+panel.oninput=update;panel.querySelector('button').onclick=()=>{fields.forEach((e,i)=>e.value=init[i]);update()};update()}
+
+function lab(id,fn,valid){
+let panel=document.getElementById(id);if(!panel)return
+let fields=[...panel.querySelectorAll('input')],out=panel.querySelector('output'),bars=panel.querySelector('.bars'),sel=panel.querySelector('select'),labels=fields.map(x=>x.parentElement.textContent)
+let fmt=n=>Math.abs(n)>1e10||(n!==0&&Math.abs(n)<.0001)?n.toExponential(3):n.toLocaleString('zh-CN',{maximumFractionDigits:5})
+function calc(){
+let v=fields.map(x=>+x.value);out.textContent='请检查数值范围，数量取正整数，比例不超过 100%。';bars.replaceChildren()
+if(fields.some(x=>!x.value||!x.checkValidity()))return
+if(!valid(...v)){out.textContent=({lab4:'每次激活的专家数不能超过专家总数。',lab6:'拆分流量至少含读与写两份。',lab11:'退火阶段须短于总预算。',lab103:'每头宽度需为偶数，平面编号不能超过其一半。',lab109:'服务已用尽预算，请增大总计算或降低服务开销。',lab212:'准确率差不能大于不一致比例。',lab113:'没有保留下来的文档，比例无定义。',lab114:'未选出任何文档，精确率无定义。',lab216:'有效位置不能超过槽位数乘以总步数。',lab118:'深度请设置在 1 至 1000 之间。',lab218:'在给定假设下不会出现该失败记录，请更改命中率或成功率。',lab213:'两组都没有合格文档，召回率无定义。',lab219:'依赖链时长不能超过给定三项串行总时长。'})[id]||'请检查输入组合。';return}
+let rows=fn(...v);if(rows.some(x=>!Number.isFinite(x[1]))){out.textContent='结果超出数值范围，请缩小输入。';return}
+out.innerHTML=rows.map(([l,n])=>'<div><span>'+l+'</span><b>'+fmt(n)+'</b></div>').join('')
+let j=+sel.value,axis=+panel.querySelector('.axis').value,sets=[]
+for(let f of [.25,.5,1,1.5,2]){let p=v.slice();p[axis]=fields[axis].step==='1'?Math.max(1,Math.round(v[axis]*f)):v[axis]*f
+if(p[axis]>+fields[axis].max||!valid(...p)||sets.some(i=>i[0]===p[axis]))continue
+let y=fn(...p)[j][1];if(Number.isFinite(y))sets.push([p[axis],y])}
+let max=Math.max(...sets.map(x=>Math.abs(x[1])),1e-20);for(let [k,n] of sets){let row=document.createElement('div');row.innerHTML=labels[axis]+' '+fmt(k)+'　→　<span>'+fmt(n)+'</span><i style="width:'+100*Math.abs(n)/max+'%;opacity:'+(k===v[axis]?1:.4)+'"></i>';bars.append(row)}
+}
+panel.oninput=calc;panel.querySelector('button').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);panel.querySelectorAll('select').forEach(e=>e.selectedIndex=0);calc()};calc()}
+for(let w of all('.bench')){
+let tab=w.querySelector('select'),steps=JSON.parse(w.dataset.points),cards=[...w.querySelectorAll('.trace')],buttons=w.querySelectorAll('button')
+function draw(j){
+ tab.selectedIndex=j;buttons[0].disabled=j===0;buttons[1].disabled=j===steps.length-1;
+ cards.forEach((card,k)=>{card.querySelector('b').textContent=steps[j][k+1];card.querySelectorAll('circle').forEach((c,i)=>{c.classList.toggle('pin',i===j);c.setAttribute('r',i===j?7:4)})})
+}
+tab.onchange=()=>draw(tab.selectedIndex);buttons.forEach((el,k)=>el.onclick=()=>draw(tab.selectedIndex+(k?1:-1)))
+for(let chart of w.querySelectorAll('svg'))chart.onclick=e=>{let bounds=chart.getBoundingClientRect(),v=((e.clientX-bounds.left)*580/bounds.width-116)/424;draw(Math.max(0,Math.min(steps.length-1,Math.round(v*(steps.length-1)))))}
+draw(Math.floor((steps.length-1)/2))
+}
+lab('lab1',(a,b,c,d)=>[['训练位置（百万）',a/b],['嵌入参数（百万）',c*d/1e6],['词表投影（TFLOPs）',2*a*c*d/b/1e6]],(a,b,c,d)=>true);
+lab('lab101',(a,b,c,d)=>[['完整分数表 MiB',2*a*c/1048576],['按位置分块 MiB',2*Math.min(a/d,1)*d*c/1048576],['投影 GFLOPs',2*a*b*c/1e9],['共享词表权重 MiB',2*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab2',(a,b,c,d)=>[['训练状态 GB',16*a/1000],['单层概率 GB',2*b*c*c*d/1e9],['八层与状态 GB',16*a/1000+16*b*c*c*d/1e9]],(a,b,c,d)=>true);
+lab('lab102',(a,b,c,d)=>[['全部激活 GiB',a*c/1024],['分段激活 GiB',(Math.ceil(a/b)+Math.min(a,b))*c/1024],['分段总量 GiB',d+(Math.ceil(a/b)+Math.min(a,b))*c/1024]],(a,b,c,d)=>true);
+lab('lab3',(a,b,c,d)=>[['每层前馈参数',3*a*b],['每层标准注意力参数',4*a*a],['共享词表总参数（百万）',(c*(3*a*b+4*a*a)+a*d)/1e6]],(a,b,c,d)=>true);
+lab('lab103',(a,b,c,d)=>[['角频率',b**(-2*(c-1)/a)],['周期位置数',2*Math.PI*b**(2*(c-1)/a)],['相位差弧度',d*b**(-2*(c-1)/a)],['同向单位向量点积',Math.cos(d*b**(-2*(c-1)/a))]],(a,b,c,d)=>a%2===0 && c<=a/2);
+lab('lab4',(a,b,c,d)=>[['路由专家总量（百万）',a*c],['每词激活（百万）',b*c],['平均分派行数每专家',d*b/a]],(a,b,c,d)=>a>=b);
+lab('lab104',(a,b,c,d)=>[['递推状态 KiB',4*a*(b+1)*d/1024],['窗口缓存 KiB',2*(a+b)*c*d/1024],['容量相等的窗口',2*a*(b+1)/(a+b)]],(a,b,c,d)=>true);
+lab('lab5',(a,b,c,d)=>[['算术强度',c/d],['算力时间 ms',c/a],['带宽时间 ms',d/b],['理想下界 ms',Math.max(c/a,d/b)]],(a,b,c,d)=>true);
+lab('lab105',(a,b,c,d)=>[['拆分流量 MB',7*a*a*b/1e6],['融合流量 MB',2*a*a*b/1e6],['串行拆分微秒',3*d+7*a*a*b/(c*1000)],['串行融合微秒',d+2*a*a*b/(c*1000)]],(a,b,c,d)=>true);
+lab('lab6',(a,b,c,d)=>[['拆分流量 MB',a*b*d],['融合流量 MB',2*a*b],['理想节约 ms',a*b*(d-2)/c]],(a,b,c,d)=>d>=2);
+lab('lab106',(a,b,c,d)=>[['二次幂块宽',2**Math.ceil(Math.log2(a))],['有效槽百分比',100*a/(2**Math.ceil(Math.log2(a)))],['每线程平均槽位',2**Math.ceil(Math.log2(a))/(32*d)],['理想输入输出 MiB',2*a*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab7',(a,b,c,d)=>[['每卡发送 MB',2*(a-1)*b/a],['延迟项 ms',2*(a-1)*d/1000],['总时间 ms',2*(a-1)*(d/1000+b/a/c)]],(a,b,c,d)=>true);
+lab('lab107',(a,b,c,d)=>[['算法 GB每秒',1000*b/c],['环归一化 GB每秒',2000*(a-1)*b/(a*c)],['每卡发送 GB',2*(a-1)*b/a],['固定延迟毫秒',2*(a-1)*d/1000]],(a,b,c,d)=>true);
+lab('lab8',(a,b,c,d)=>[['完整复制 GB',16*a+c+d],['阶段一 GB',(4+12/b)*a+c+d],['阶段二 GB',(2+14/b)*a+c+d],['全分片 GB',16*a/b+c+d]],(a,b,c,d)=>true);
+lab('lab108',(a,b,c,d)=>[['临界本地位置',1000*a/b],['完整块计算 ms',4*c*c*d/(a*1e9)],['单块传输 ms',4*c*d/(b*1e6)],['两者可重叠后 ms',Math.max(4*c*c*d/(a*1e9),4*c*d/(b*1e6))]],(a,b,c,d)=>true);
+lab('lab9',(a,b,c,d)=>[['参数扩大倍数',a**(c/(b+c))],['数据扩大倍数',a**(b/(b+c))],['新参数十亿',d*a**(c/(b+c))]],(a,b,c,d)=>true);
+lab('lab109',(a,b,c,d)=>[['推理支出',2*b*c],['可训练位置十亿',(a-2*b*c)/(6*c)],['剩余训练预算百分数',100*(1-2*b*c/a)]],(a,b,c,d)=>a>2*b*c);
+lab('lab11',(a,b,c,d)=>[['独立训练',a+b+c],['复用后成本',Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100],['节约百分比',100*(1-(Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100)/(a+b+c))]],(a,b,c,d)=>d<100);
+lab('lab111',(a,b,c,d)=>[['总更新步数',Math.ceil(1000*a/b)],['预热占比百分数',100*c/Math.ceil(1000*a/b)],['总训练分钟',Math.ceil(1000*a/b)*d/60000],['每秒位置',1e6*b/d]],(a,b,c,d)=>true);
+lab('lab211',(a,b,c,d)=>[['估算噪声尺度',a*c/b],['批量相对临界倍数',d*b/(a*c)],['二次模型相对进展 %',100*d/(d+a*c/b)]],(a,b,c,d)=>true);
+lab('lab12',(a,b,c,d)=>[['平均损失',a/b],['perplexity',Math.exp(a/b)],['每字节比特',a/c/Math.LN2]],(a,b,c,d)=>true);
+lab('lab112',(a,b,c,d)=>[['甲准确率百分数',40+0.5*a],['乙准确率百分数',65+0.2*a],['甲预期损失',b*(a/100*.10*c+(1-a/100)*.60*d)],['乙预期损失',b*(a/100*.15*c+(1-a/100)*.35*d)]],(a,b,c,d)=>true);
+lab('lab212',(a,b,c,d)=>[['标准误百分点',100*Math.sqrt((b/100-(c/100)**2)/a)],['正态近似半宽百分点',196*Math.sqrt((b/100-(c/100)**2)/a)],['估计所需题数',Math.ceil(1.96**2*(b/100-(c/100)**2)/(d/100)**2)]],(a,b,c,d)=>c<=b);
+lab('lab13',(a,b,c,d)=>[['长文篇数占比 %',100*a/(a+c)],['长文 token 占比 %',100*a*b/(a*b+c*d)],['截到128后占比 %',100*a*Math.min(b,128)/(a*Math.min(b,128)+c*Math.min(d,128))]],(a,b,c,d)=>true);
+lab('lab113',(a,b,c,d)=>[['预计保留技术文档',d*a*b/10000],['预计保留其他文档',d*(100-a)*c/10000],['保留后技术占比百分数',100*a*b/(a*b+(100-a)*c)]],(a,b,c,d)=>a*b+(100-a)*c>0);
+lab('lab213',(a,b,c,d)=>[['合格保留万篇',a*c/100],['漏掉合格万篇',b*d/100],['原始总体合格率 %',100*(a*c+b*d)/(100*(a+b))],['估算召回率 %',100*a*c/(a*c+b*d)]],(a,b,c,d)=>a*c+b*d>0);
+lab('lab14',(a,b,c,d)=>[['候选概率 %',100*(1-(1-(a/100)**c)**b)],['签名长度',b*c],['全部配对数',d*(d-1)/2]],(a,b,c,d)=>true);
+lab('lab114',(a,b,c,d)=>[['合格保留',a*b*c/10000],['误收数量',a*(100-b)*d/10000],['保留中合格百分数',100*b*c/(b*c+(100-b)*d)]],(a,b,c,d)=>b*c+(100-b)*d>0);
+lab('lab214',(a,b,c,d)=>[['大模型遍数',a*b/(100*c)],['直接缩小的遍数',a*b/(100*c*d)],['同步缩小后的库容量 M',1000*c/d],['同步缩小的遍数',(a/d)*b/100/(c/d)]],(a,b,c,d)=>true);
+lab('lab15',(a,b,c,d)=>[['相对偏好分数',c*Math.log(a/b)],['预测胜率 %',100/(1+(b/a)**c)],['DPO 损失',Math.log1p((b/a)**c)]],(a,b,c,d)=>true);
+lab('lab115',(a,b,c,d)=>[['全局逐位置损失',(a*b+c*d)/(a+c)],['等批次权重损失',(b+d)/2],['第一批位置权重百分数',100*a/(a+c)]],(a,b,c,d)=>true);
+lab('lab215',(a,b,c,d)=>[['短答总对数提升',a*Math.log(c)],['长答总对数提升',b*Math.log(d)],['总和差',a*Math.log(c)-b*Math.log(d)],['均值差',Math.log(c)-Math.log(d)]],(a,b,c,d)=>true);
+lab('lab16',(a,b,c,d)=>[['至少答对一次 %',100*(1-(1-a/100)**b)],['混合组比例 %',100*(1-(1-a/100)**b-(a/100)**b)],['生成 token 总数',b*c*d]],(a,b,c,d)=>true);
+lab('lab116',(a,b,c,d)=>[['真梯度',a/100*(1-a/100)],['成功时估计',(1-b/100)*(1-a/100)],['失败时估计',a*b/10000],['梯度方差',a/100*(1-a/100)*(1-b/100-a/100)**2]],(a,b,c,d)=>true);
+lab('lab216',(a,b,c,d)=>[['槽位利用百分数',100*c/(a*b)],['批时间秒',b*d/1000],['有效位置每秒',1000*c/(b*d)],['空置槽位步数',a*b-c]],(a,b,c,d)=>c<=a*b);
+lab('lab17',(a,b,c,d)=>[['补边后图块数',Math.ceil(a/c)*Math.ceil(b/c)],['二乘二合并后',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))],['合并后总位置',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))+d]],(a,b,c,d)=>true);
+lab('lab117',(a,b,c,d)=>[['正样本概率百分数',100/(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))],['近邻概率百分数',100/(1+Math.exp((a-b)/d)+Math.exp((c-b)/d))],['损失',Math.log(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))]],(a,b,c,d)=>true);
+lab('lab217',(a,b,c,d)=>[['长样本逐位置占比 %',100*b/(a+b)],['长样本平方根占比 %',100*Math.sqrt(b)/(Math.sqrt(a)+Math.sqrt(b))],['逐样本占比 %',50]],(a,b,c,d)=>true);
+lab('lab18',(a,b,c,d)=>[['成功率 %',100*(1-(1-a/100)**b)],['平均执行次数',(1-(1-a/100)**b)/(a/100)],['平均串行秒数',c*(1-(1-a/100)**b)/(a/100)]],(a,b,c,d)=>true);
+lab('lab118',(a,b,c,d)=>[['完整树节点',a===1?b+1:(a**(b+1)-1)/(a-1)],['串行秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000],['仅按总工作量的理想秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000/d],['单路径依赖秒数',(b+1)*c/1000]],(a,b,c,d)=>a>=1 && b<=1000);
+lab('lab218',(a,b,c,d)=>[['前提已命中后验 %',100*a*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['继续一次成功率 %',a*b*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['新路线首次成功率 %',a*b/100],['新路线首试每单位成功率 %',a*b/100/(1+d)]],(a,b,c,d)=>100-a+a*(1-b/100)**c>0);
+lab('lab19',(a,b,c,d)=>[['搬回 ms',1000*a/b],['命中时节省 ms',c-1000*a/b],['含一次必付移出后期望节省 ms',d/100*(c-1000*a/b)-1000*a/b]],(a,b,c,d)=>true);
+lab('lab119',(a,b,c,d)=>[['每秒完成任务',a/b],['每秒成功任务',a*c/(100*b)],['每度电成功任务',36*a*c/(b*d)],['每次尝试能耗焦耳',1000*d*b/a]],(a,b,c,d)=>true);
+lab('lab219',(a,b,c,d)=>[['顺序模型毫秒',a+b+c],['资源下界毫秒',Math.max(a,b,c)],['合并下界毫秒',Math.max(a,b,c,d)],['理想加速上限',(a+b+c)/Math.max(a,b,c,d)]],(a,b,c,d)=>d<=a+b+c);
+})()</script><script>
+(()=>{
+const ns='http://www.w3.org/2000/svg',els=[...document.querySelectorAll('figure.schema svg')],initial=els.map(s=>s.innerHTML),views=els.map(s=>s.getAttribute('viewBox')),small=matchMedia('(max-width:700px)')
+function render(){
+ els.forEach((s,i)=>{
+  s.innerHTML=initial[i];s.setAttribute('viewBox',views[i]);if(!small.matches)return;
+  const boxes=[...s.querySelectorAll('rect')],count=boxes.length,branch=views[i].endsWith('302')
+  let nodes=boxes.map(r=>[r,r.nextElementSibling,r.nextElementSibling.nextElementSibling])
+  s.replaceChildren()
+  let pos=branch?[0,1,2,3]:count==6?[0,1,2,5,4,3]:[0,1,2,3]
+  s.setAttribute('viewBox','0 0 340 '+(count*94-20))
+  for(let [row,j] of pos.entries()){
+   let [r,t,u]=nodes[j],y=2+row*94;
+   r.setAttribute('x',25);r.setAttribute('width',290);r.setAttribute('y',y)
+   for(let [a,v] of [[t,27],[u,53]]){a.setAttribute('x',170);a.setAttribute('y',y+v)}
+   s.append(r,t,u)
+   for(let a of [t,u])if(a.getComputedTextLength()>276){a.setAttribute('textLength',274);a.setAttribute('lengthAdjust','spacingAndGlyphs')}
+   if(row==0||branch)continue
+   let arrow=document.createElementNS(ns,'path')
+   arrow.setAttribute('d','M170 '+(y-24)+'v20m-5 -6 5 6 5 -6')
+   arrow.setAttribute('stroke',row>=3&&count==6?'var(--red)':'var(--a)');arrow.setAttribute('stroke-width','2');arrow.setAttribute('fill','none');s.append(arrow)
+  }
+  if(branch){let fork=document.createElementNS(ns,'path')
+  fork.setAttribute('d','M25 37H9V225H22m-5 -5 5 5 -5 5 M9 131H22m-5 -5 5 5 -5 5 M315 131H331V319H318m5 -5 -5 5 5 5 M315 225H331')
+  fork.setAttribute('fill','none');fork.setAttribute('stroke','var(--a)');fork.setAttribute('stroke-width','2.2');s.append(fork)}
+ })
+}
+small.addEventListener('change',render);render()
+})()
+</script>
+</body></html>

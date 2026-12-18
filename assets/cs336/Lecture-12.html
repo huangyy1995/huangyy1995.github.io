@@ -1,0 +1,1095 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 12 · Evaluation　·　CS336</title><style>:root{--bg:#fff;--text:#202122;--quiet:#62666b;--soft:#f6f7f7;--line:#e3e6e6;--accent:#096c62;--tint:#e7f5ef;color-scheme:light}
+:root.dark{--bg:#1d1e20;--text:#ececed;--quiet:#b3b7bc;--soft:#27292b;--line:#404447;--accent:#80dbbb;--tint:#263e39;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:72px}body{font:17px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--bg);margin:0;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:4px}#read{height:2px;position:fixed;top:0;left:0;z-index:5;background:var(--accent)}
+header{height:53px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;display:flex;align-items:center;gap:22px;font-size:14px;letter-spacing:.025em;padding:0 4vw}header span{color:var(--quiet);margin-right:auto}header a{text-decoration:none}
+main{display:grid;grid-template-columns:245px minmax(0,744px);gap:6%;max-width:1180px;padding:0 28px;margin:auto}nav{height:calc(100vh - 53px);position:sticky;top:53px;overflow:auto;scrollbar-width:thin;padding:25px 12px 48px 0;background:var(--bg);z-index:2}nav a{display:block;color:var(--quiet);text-decoration:none;font-size:13px;margin:3px 0;padding:4px 8px 4px 19px;line-height:1.55;border-radius:5px}nav .group{font-size:14px;font-weight:650;color:var(--text);padding-left:8px;margin-top:15px}nav a:hover,nav .active{background:var(--tint);color:var(--accent)}[hidden]{display:none!important}
+#find{width:100%;font:inherit;font-size:14px;padding:8px 10px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px}#menu{display:none}
+article{padding:40px 0 105px;min-width:0}h1,h2,h3,h4{line-height:1.44;text-wrap:pretty;letter-spacing:-.016em}h1{font-size:clamp(26px,3vw,33px);margin:0 0 25px}h2{font-size:25px;margin:50px 0 20px;padding-top:30px;border-top:1px solid var(--line)}h3{font-size:21px;margin:37px 0 17px}h4{font-size:17px;margin:24px 0 10px}p{margin:14px 0}blockquote{margin:22px 0;border-left:4px solid var(--line);padding:0 0 0 19px}ul{padding-left:1.6em}li{margin:5px 0}
+.wrap,.math,pre{overflow-x:auto;max-width:100%}.math{padding:6px 0;margin:16px 0;line-height:1.55}.math math{font-size:1.15em;min-width:max-content;margin:auto}.inline math{font-size:1.05em}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;margin:8px 0 18px;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;min-width:70px;word-break:normal;overflow-wrap:normal}th,.answer tr:first-child{font-weight:600}td:first-child,th:first-child{padding-left:2px}td:last-child{padding-right:2px}#overview+div td:last-child{white-space:nowrap;letter-spacing:1px;color:var(--accent)}#overview+div td:first-child{min-width:43px}#overview+div a{text-decoration:none;color:var(--text)}#overview+div a:hover{text-decoration:underline}
+pre,code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;line-height:1.62}code{background:var(--soft);padding:2px 4px;border-radius:5px}.snippet{margin:20px 0;padding:12px 17px 6px;background:var(--soft);border-radius:12px}.snippet button{float:right}small,.note,figcaption{font-size:14px;color:var(--quiet);line-height:1.7}button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;padding:5px 10px}button:hover{background:var(--tint)}
+.lab,figure{margin:20px 0;padding:19px 20px;border:1px solid var(--line);border-radius:12px}figure svg{display:block;min-width:500px;width:100%;font-size:16px;fill:var(--text);text-anchor:middle}figcaption{margin-top:10px}.lab>button{float:right;font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px 22px;clear:both;margin:14px 0}.fields label{font-size:14px;color:var(--quiet)}.fields select,.fields input{width:100%;display:block;margin:4px 0;accent-color:var(--accent)}output{float:right;color:var(--accent);font-weight:650}.answer{font-size:15px}.answer p:last-child{margin-bottom:0}.answer td{white-space:nowrap;min-width:40px}.answer table{margin:0 0 7px}.chip,.timeline i{display:inline-block;background:var(--soft);color:#fff;text-align:center;font-size:14px;min-width:24px;border-radius:4px;padding:3px 0}.array{text-align:center}.array .chip{width:18%;margin:2px}.timeline{display:grid;gap:3px;font-size:13px;align-items:stretch}.timeline span{align-self:center}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--accent);font-weight:550}.end{font-size:14px;line-height:1.8;background:var(--soft);padding:14px 18px;border-radius:8px;margin:25px 0}#origin{color:var(--quiet);font-size:14px}
+@media(max-width:1000px){#menu{display:block}nav{display:none;position:fixed;left:0;width:min(330px,92vw);padding:22px;box-shadow:6px 8px 26px #0002}nav.show{display:block}main{display:block;max-width:800px;margin:auto}}
+@media(max-width:600px){header{gap:9px;font-size:12px}header a{display:none}main{padding:0 19px}article{padding-top:25px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}td,th{padding:9px 7px}figure,.lab{padding:12px}figure figcaption:after{content:"　可横向滑动查看全图";font-size:12px}.fields{grid-template-columns:1fr 1fr;gap:9px}.fields label:only-child{grid-column:1/-1}.fields label{min-width:0}.math math{font-size:1.07em}.lab>button{padding:4px 7px}.answer table{font-size:14px}.answer td{min-width:34px}}
+@media print{header,nav,button,#read{display:none!important}main{display:block}figure,table,.lab,.math{break-inside:avoid}pre{white-space:pre-wrap}.wrap{overflow:visible}figure svg{min-width:0}}
+
+h1{text-wrap:balance}nav .group:first-of-type{margin-top:20px}nav #find{position:sticky;top:0;z-index:1} #overview+div td:nth-child(2){min-width:172px} .fields label{overflow-wrap:anywhere}
+:root{--a:var(--accent);--mut:var(--quiet);--ink:var(--text);--red:#ad502e}html.dark{--red:#ffac83}
+nav a{overflow-wrap:anywhere}nav #find{position:static}#home{display:inline}header span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{gap:14px}
+.pagebody{min-width:0}h1{font-size:clamp(24px,2.6vw,32px)}h2{line-height:1.48}h3{font-weight:670}h4{font-size:18px}strong{font-weight:650}
+.pagebody>section{padding:0;margin:0}.pagebody>section>small,.pagebody>section>.bridge,.pagebody>section>.check{display:none}
+.pagebody section>p{margin:15px 0}.pagebody section table tr:first-child{font-weight:600}.pagebody section p:first-of-type{margin-top:0}
+.pagebody .more{font-size:16px}.more>summary{font-size:17px;line-height:1.65}.more[open]>summary{margin-bottom:22px}.more .check{display:none}
+.lab .answer svg,figure svg{display:block;max-width:100%;width:100%;fill:var(--text)}
+.lab .answer svg{font-size:15px;overflow:visible;max-height:275px}.lab .answer svg text{text-anchor:start}.lab label{display:block}.lab input,.lab textarea,aside input,aside select,.bench select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;width:100%;color:inherit;font-size:15px;min-width:0}input[type=range]{padding:3px 0}.lab input[type=number]{margin-top:3px}.fields label{min-width:0}.lab textarea{min-height:72px;resize:vertical}.lab output{font-size:14px;margin-left:6px}.lab .answer td{white-space:normal;overflow-wrap:anywhere}.lab .answer td:last-child{min-width:100px}.track{margin:16px 0}.track b{display:block;padding:6px;background:#23796e;color:white;border-radius:5px;text-align:center;white-space:nowrap;min-width:44px}
+figure,.eq,.schema,.picture,.bench{overflow:auto}figure svg{font-size:15px}figure.recover{padding:8px}figure.recover svg{min-width:0;text-anchor:start;max-height:650px}figure.recover>div{margin:auto}figure.recover svg text{fill:currentColor}.schema svg{min-width:570px}.legend{font-weight:600;padding:0 0 10px}.schema .picture{overflow-x:auto}.eq{font:19px/1.95 "STIX Two Math",Cambria,Georgia,serif;text-align:center;white-space:pre-wrap;margin:1em auto}.bench,.program,aside{border-radius:12px;padding:16px;margin:24px 0;border:1px solid var(--line);min-width:0;max-width:100%}.program{background:var(--soft);font-size:13px;color:var(--quiet)}.program pre{color:var(--text);font-size:14px}.program button{float:right}.program pre strong{color:var(--accent)}.program details{padding:0;border:0}.program summary{font-size:14px}.program details pre{white-space:pre-wrap}
+aside .fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}aside h3,.bench h3{margin:4px 0 12px}aside output,.bars,aside label{display:block;float:none;white-space:pre-line}aside output{line-height:1.7;padding:14px 0;font-size:16px}aside output div{display:flex;justify-content:space-between;gap:10px}.bars div{display:flex;gap:10px;align-items:center}.bars i{display:block;background:var(--accent);height:9px;border-radius:3px}.bars small{min-width:52px}.bars{margin:18px 0}.bars span{font-size:14px}.bar,.bars div{min-width:0}.bench .trace svg{min-width:0;max-width:100%;cursor:crosshair;width:100%;fill:var(--text)}.bench .trace{max-width:100%;min-width:0}.bench .traces,.bench .curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}.bench .trace b{margin:5px}.bench label{display:block}
+.lab input[type=range]{accent-color:var(--accent)}.navend{display:flex;align-items:center;justify-content:space-between;margin:38px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px}#find{max-width:100%}.end a{word-break:break-word}.hub{display:grid;gap:0}.hub a{display:flex;gap:18px;color:var(--text);text-decoration:none;padding:15px 6px;border-bottom:1px solid var(--line)}.hub a b{color:var(--accent);font-variant-numeric:tabular-nums}.hub a:hover{background:var(--tint)}.hub a span{display:block}.hub small{display:block}
+@media(max-width:600px){.lab .fields,aside .fields{grid-template-columns:1fr 1fr}.lab .answer td{padding:6px 4px}.bench,.program,aside{padding:12px}.fields input{font-size:16px}.schema figcaption:after{content:''}header{gap:9px}header span{font-size:12px}#home{font-size:13px}h3{font-size:19px}figure.recover{border:0;padding:0}.program pre{font-size:13px}table{font-size:14px}}
+@media print{.more:not([open]){display:none}details:not(.more){break-inside:avoid}}
+.boundary{font-size:14px;color:var(--quiet);padding:12px 0;border-top:1px dashed var(--line);margin:36px 0 20px}.pagebody>hr{display:none}.pagebody section>h3,.pagebody section>h4{font-size:18px;line-height:1.6}section figure:not(.schema) svg{font-family:inherit}.pagebody .source{font-size:14px;color:var(--quiet)}.pagebody section svg{max-width:100%}aside .graph{overflow:auto}.graph select{max-width:100%}.graph i{height:7px;background:var(--a);border-radius:6px;display:block}.graph div{font-size:14px;margin:9px 0}.graph svg{width:100%;fill:var(--ink);min-width:305px}.trace>div{display:flex;justify-content:space-between;align-items:baseline}.trace b{color:var(--red);font-family:monospace}.trace circle{fill:var(--a)}.trace circle.pin{fill:var(--red);stroke:var(--bg);stroke-width:2}.trace text{font:16px monospace;fill:var(--mut)}.bench .tip{font-size:14px}.bench select{max-width:100%}.sheet{overflow:auto}.l9curve label{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.l9curve input{width:45%}.l9curve svg{min-width:0;max-width:550px;margin:10px auto;text-anchor:start}.l9curve #pred{text-anchor:middle;fill:var(--red)}#find{position:sticky;top:0}.schema .picture svg{margin:auto}.recover svg{height:auto}.hub a small{font-weight:400}.hub a span{line-height:1.6}.hub a b{font-size:15px;min-width:24px}.hub a strong{font-size:18px}.hub a em{display:block;font-style:normal;font-size:15px;color:var(--quiet);margin:5px 0 0}article a{overflow-wrap:anywhere}nav a[hidden],.hub a[hidden]{display:none!important}.homesearch{padding:12px 15px;border:1px solid var(--line);border-radius:10px;width:100%;font-size:16px;color:var(--text);background:var(--soft)}.bench .trace svg{height:auto}#results{font-size:14px;color:var(--quiet)}#results a{display:block;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}#results a small{display:block}figure.recover svg text{font-size:revert-layer}
+@media(max-width:700px){.schema .picture svg{min-width:0;width:100%;max-width:385px}.schema .legend{margin-bottom:10px}.pagebody .more{font-size:16px}body #start{font-size:24px}.lab .fields label:only-child{grid-column:1/-1}.hub a strong{font-size:16px}.pagebody>.navend{gap:10px}}
+.lab .answer svg text[text-anchor="end"],.trace text[x="540.0"]{text-anchor:end}.trace text[y="132"]{text-anchor:middle}.bench .rail{display:flex;gap:9px;align-items:end}.rail label{flex:1;min-width:0}.rail select{margin-top:5px}.rail button{height:36px}.trace{margin:14px 0}.trace text{font-size:15px}.trace>div{font-size:15px}.sheet table{margin-bottom:12px}.sheet th,.sheet td{min-width:85px}.lab output div{display:flex;justify-content:space-between}.lab output{font-variant-numeric:tabular-nums}.lab .answer svg text[text-anchor="middle"]{text-anchor:middle}.pagebody section figure:not(.schema,.l9curve) svg text[text-anchor="start"]{text-anchor:start}
+header button,header #home{white-space:nowrap;flex:none}header span{min-width:0}header #home{letter-spacing:0}.paper{font-size:14px}.paper+.paper{margin-top:-8px}#driving{font-size:24px}#avquant .answer svg{margin:5px auto 12px}.program pre,.snippet pre{clear:both;padding-top:8px}.pagebody .lab .answer{overflow-x:auto}nav{scroll-padding-top:54px}html.dark .recover svg text{fill:currentColor}.lab .graph .bars div{display:flex;flex-wrap:nowrap}.lab .graph .bars span{min-width:56px}.lab .graph .bars small{min-width:70px}
+@media(max-width:480px){header{padding:0 10px;gap:8px}header button{padding:4px 7px}header span{font-size:11px}header #home{font-size:12px}#driving{font-size:21px}.lab .graph .bars div{gap:5px}.pagebody .lab .answer svg{min-width:300px}}
+</style></head><body><div id="read"></div><header><button id="menu">目录</button><a id="home" href="index.html">CS336　/　12 / 19</a><span>怎样评测语言模型</span><a href="#extra">课后实验</a><button id="tone">深浅色</button></header><main><nav aria-label="章节目录"><input id="find" placeholder="查找章节" type="search" aria-label="查找章节"><a href="#topic1" class="group">本节课的知识框架</a><a href="#topic2" class="group">一　Evaluation 的基本原理</a><a href="#topic3" class="minor">1. 什么叫一个好的模型？</a><a href="#topic4" class="minor">2. Evaluation 实际上在估计什么？</a><a href="#topic5" class="group">二　Perplexity</a><a href="#topic6" class="minor">3. 为什么语言模型首先使用 Perplexity？</a><a href="#topic7" class="minor">4. Perplexity 的直观含义</a><a href="#topic8" class="minor">5. Perplexity 的具体计算过程</a><a href="#topic9" class="minor">6. Perplexity 的 PyTorch 实现</a><a href="#topic10" class="minor">7. Perplexity 为什么不能直接跨 Tokenizer 比较？</a><a href="#topic11" class="minor">8. Bits Per Byte（BPB）</a><a href="#topic12" class="minor">9. Perplexity 为什么不等于模型能力？</a><a href="#topic13" class="group">三　Exam Benchmarks</a><a href="#topic14" class="minor">10. Multiple Choice Evaluation</a><a href="#topic15" class="minor">11. Log-likelihood Scoring</a><a href="#topic16" class="minor">12. 常见考试类 Benchmark</a><a href="#topic17" class="minor">13. Benchmark Saturation</a><a href="#topic18" class="minor">14. Zero-shot、Few-shot 与 Chain-of-Thought</a><a href="#topic19" class="group">四　Generative Evaluation 与 Pass@k</a><a href="#topic20" class="minor">15. 为什么选择题不能完全代表模型能力？</a><a href="#topic21" class="minor">16. Exact Match 的局限性</a><a href="#topic22" class="minor">17. Pass@1 与 Pass@k</a><a href="#topic23" class="minor">18. Pass@k 的实际估计公式</a><a href="#topic24" class="minor">19. Pass@k、Best-of-N 与 Majority Voting</a><a href="#topic25" class="group">五　Chat Evaluation</a><a href="#topic26" class="minor">20. 为什么聊天模型很难使用标准答案评测？</a><a href="#topic27" class="minor">21. Chatbot Arena 的工作原理</a><a href="#topic28" class="minor">22. Elo Rating</a><a href="#topic29" class="minor">23. Bradley–Terry Model</a><a href="#topic30" class="minor">24. Bradley–Terry 与 Reward Model 的关系</a><a href="#topic31" class="group">六　LLM-as-a-Judge</a><a href="#topic32" class="minor">25. 为什么使用 LLM 评测 LLM？</a><a href="#topic33" class="minor">26. Pointwise 与 Pairwise 的区别</a><a href="#topic34" class="minor">27. Position Bias</a><a href="#topic35" class="minor">28. Verbosity Bias 与其他 Judge Bias</a><a href="#topic36" class="minor">29. Rubric-based Evaluation</a><a href="#topic38" class="minor">30. Checklist-based Evaluation</a><a href="#topic39" class="minor">31. 如何评测 Judge 本身？</a><a href="#topic40" class="group">七　Agent Evaluation</a><a href="#topic41" class="minor">32. Agent 和普通 LLM 的区别</a><a href="#topic42" class="minor">33. 常见 Agent Benchmark</a><a href="#topic43" class="group">八　高分究竟说明了什么？</a><a href="#L12-s15" class="minor">34. 代码智能体的成绩是怎样产生的？</a><a href="#L12-s29" class="minor">35. 一次交互推理评测，怎么把「看懂规则」和「有效探索」分开？</a><a href="#L12-s17" class="minor">36. 安全性、真实性和隐私要怎样同时报告？</a><a href="#L12-s16" class="minor">37. 训练污染如何让分数看起来比实际好？</a><a href="#L12-s26" class="minor">38. 交换顺序能不能揭露训练污染？</a><a href="#L12-s25" class="minor">39. 为什么真实用户的问题也会形成不真实的排行榜？</a><a href="#L12-s5" class="minor">40. 差三分，证据有多强？</a><a href="#L12-s18" class="minor">41. 一份可信的差值需要多少样本？</a><a href="#L12-s28" class="minor">42. 用成对的通过与失败，精确检查三个百分点的差异</a><a href="#L12-s6" class="minor">43. 怎样做一次可信的上线评测？</a><a href="#L12-s19" class="minor">44. 当指标彼此冲突时，怎样做一份可复现的决策？</a><a href="#check" class="group">留一个问题</a><a href="#extra" class="group">课后实验与补充推导</a><a href="#L12-s8" class="minor">先确定你要评的是方法、模型，还是服务</a><a href="#L12-s1" class="minor">怎样从 token 概率算出 perplexity（PPL）？</a><a href="#L12-s9" class="minor">怎样计算一篇长文的 perplexity？</a><a href="#L12-s2" class="minor">同一张试卷为什么能考出不同成绩？</a><a href="#L12-s10" class="minor">从选择题的一个字母追到模型真正看到的字符串</a><a href="#L12-s11" class="minor">MMLU、GPQA 和抽象推理各自漏掉什么？</a><a href="#L12-s12" class="minor">微平均、宏平均与一个会翻转的排名</a><a href="#L12-s20" class="minor">相同的准确率，可以有完全不同的决策价值</a><a href="#L12-s21" class="minor">手算一张可靠性表，找到被总体平均遮住的问题</a><a href="#L12-s22" class="minor">从两种正确评分规则推回真实概率</a><a href="#L12-s23" class="minor">把低分题交给人，错误率为什么先降后升？</a><a href="#L12-s3" class="minor">聊天偏好怎样变成一个排名？</a><a href="#L12-s13" class="minor">从偏好票数推到 Bradley–Terry 和 Elo</a><a href="#L12-s14" class="minor">把裁判模型也当成需要评测的系统</a><a href="#L12-s24" class="minor">把一道开放式问答变成可复查的校准评测</a><a href="#L12-s4" class="minor">智能体究竟在测模型还是工具？</a><a href="#L12-s7" class="minor">pass@k 怎样从有限样本估出来？</a><a href="#L12-s27" class="minor">修订基准后分数变了，提升究竟来自哪里？</a><a href="#L12-s30" class="minor">将评测版本锁定到一条实际预测</a><a href="#driving" class="group">自动驾驶 · 轨迹误差更低，为什么闭环里反而表现更差？</a><a href="#sources" class="group">课程资料与编写说明</a></nav><article class="pagebody"><h1 id="start">Stanford CS336 Lecture 12：Evaluation</h1><p>前面的课程主要围绕如何构建和训练大语言模型展开：</p>
+<ul>
+<li>Lecture 1–4：Tokenizer、Transformer、模型架构。</li>
+<li>Lecture 5–8：GPU、Kernel、分布式训练。</li>
+<li>Lecture 9–11：Scaling Laws、Inference、超参数迁移。</li>
+</ul>
+<p>从这一节开始，我们将关注另一个非常重要的问题：<strong>如何科学地判断一个模型是否真的变好了？</strong></p>
+<p>假设我们训练了两个模型：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>Model A</th>
+<th>Model B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validation Loss</td>
+<td>2.35</td>
+<td>2.20</td>
+</tr>
+<tr>
+<td>MMLU</td>
+<td>65%</td>
+<td>63%</td>
+</tr>
+<tr>
+<td>GSM8K</td>
+<td>72%</td>
+<td>80%</td>
+</tr>
+<tr>
+<td>HumanEval</td>
+<td>48%</td>
+<td>45%</td>
+</tr>
+<tr>
+<td>人类偏好胜率</td>
+<td>42%</td>
+<td>58%</td>
+</tr>
+</tbody>
+</table></div>
+<p>哪个模型更好？</p>
+<p>实际上，没有足够的信息直接回答这个问题。不同评测指标衡量的是不同能力，评测过程本身也可能引入误差和偏差。</p>
+<p>这与自动驾驶算法评测非常相似：碰撞率下降，不代表整体驾驶能力提升。模型可能同时出现通行效率下降、压实线增多等问题。</p>
+<p>因此，Evaluation 并不是简单地计算几个 Metric，而是建立一套能够可靠衡量模型能力、发现模型退化、指导下一轮训练的科学实验体系。</p><h2 id="topic1">本节课的知识框架</h2><figure><div class="wrap"><svg role="img" aria-label="评测一个 checkpoint 时的不同路径" viewBox="0 0 600 112"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">模型</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">预测 token</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">NLL、PPL、BPB</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">可靠性检查</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="65.25" y="90" style="font-size:16.0px">模型</text><rect x="156.5" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="221.75" y="90" style="font-size:16.0px">作答或调用工具</text><path d="M132.5 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="378.25" y="90" style="font-size:12.9px">规则、人或模型评分</text><path d="M289.0 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="534.75" y="90" style="font-size:16.0px">可靠性检查</text><path d="M445.5 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>评测一个 checkpoint 时的不同路径</figcaption></figure><p>课程时长约 78 分钟，属于 Stanford CS336 Spring 2026 的第十二讲。</p>
+<p>课程资源：<a href="https://cs336.stanford.edu/">Stanford 官方课程网站</a> · <a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_12.py">Lecture 12 官方可执行课件</a>。</p>
+<p>以下依据官方课件入口和公开的带时间戳课程讲义整理，未逐帧核验完整视频。数学推导、实验设计以及自动驾驶相关的类比属于补充教学内容。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>视频时间</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00–05 min</td>
+<td>Evaluation 的目标</td>
+</tr>
+<tr>
+<td>05–18 min</td>
+<td>Perplexity</td>
+</tr>
+<tr>
+<td>18–31 min</td>
+<td>Exam Benchmarks</td>
+</tr>
+<tr>
+<td>31–45 min</td>
+<td>Chat Benchmarks、Elo、LLM-as-a-Judge</td>
+</tr>
+<tr>
+<td>45–54 min</td>
+<td>Agent Evaluation</td>
+</tr>
+<tr>
+<td>54–60 min</td>
+<td>Pure Reasoning、ARC-AGI</td>
+</tr>
+<tr>
+<td>60–65 min</td>
+<td>Safety Evaluation</td>
+</tr>
+<tr>
+<td>65–75 min</td>
+<td>Validity、Realism、Data Contamination</td>
+</tr>
+<tr>
+<td>75–78 min</td>
+<td>明确评测对象与评测规则</td>
+</tr>
+</tbody>
+</table></div><h2 id="topic2">第一部分：Evaluation 的基本原理</h2><h3 id="topic3">1. 什么叫一个好的模型？</h3><p>在传统机器学习中，我们通常有明确的任务定义。</p>
+<p>例如：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>模型输出</th>
+<th>评测指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image Classification</td>
+<td>类别</td>
+<td>Accuracy</td>
+</tr>
+<tr>
+<td>Object Detection</td>
+<td>Bounding Box</td>
+<td>mAP</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>连续数值</td>
+<td>MSE</td>
+</tr>
+<tr>
+<td>Segmentation</td>
+<td>Pixel Mask</td>
+<td>mIoU</td>
+</tr>
+<tr>
+<td>Trajectory Prediction</td>
+<td>未来轨迹</td>
+<td>ADE、FDE</td>
+</tr>
+</tbody>
+</table></div>
+<p>但是 LLM 是一个通用模型。</p>
+<p>它可以完成数学推理、代码生成、知识问答、翻译、对话、工具调用等完全不同的任务。</p>
+<p>因此，模型能力更适合被理解为一个多维向量：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="bold">C</mi><mo>&#x0003D;</mo><mo stretchy="false">[</mo><msub><mi>c</mi><mrow><mtext>knowledge</mtext></mrow></msub><mo>&#x0002C;</mo><msub><mi>c</mi><mrow><mtext>reasoning</mtext></mrow></msub><mo>&#x0002C;</mo><msub><mi>c</mi><mrow><mtext>coding</mtext></mrow></msub><mo>&#x0002C;</mo><msub><mi>c</mi><mrow><mtext>safety</mtext></mrow></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo stretchy="false">]</mo></mrow></math></div>
+<p>而不是一个单独的 Scalar Score。</p>
+<p>Model A</p>
+<p>Model B</p>
+<p>假设数据：两个模型可能在不同能力维度上各有优势。</p>
+<p>如果一定要将这些能力合并为一个总分，就必须引入权重：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>S</mi><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>k</mi></msubsup><msub><mi>w</mi><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub></mrow></math></div>
+<p>但是权重如何确定，本身就是一个主观决策。</p>
+<p>一个 Coding Agent 和一个医疗问答模型，显然不应该使用完全相同的权重。</p><h3 id="topic4">2. Evaluation 实际上在估计什么？</h3><p>假设真实用户请求来自某个分布：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mi>&#x0007E;</mi><msub><mi>P</mi><mrow><mtext>target</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>模型生成：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mi>&#x0007E;</mi><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>我们定义一个评分函数：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>r</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>那么真正关心的模型性能是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi mathvariant="double-struck">E</mi><mrow><mi>x</mi><mi>&#x0007E;</mi><msub><mi>P</mi><mrow><mtext>target</mtext></mrow></msub></mrow></msub><msub><mi mathvariant="double-struck">E</mi><mrow><mi>y</mi><mi>&#x0007E;</mi><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>&#x000B7;</mi><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><mo stretchy="false">[</mo><mi>r</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></div>
+<p>但是，我们无法遍历所有可能的用户请求。</p>
+<p>所以只能构建一个有限的 Evaluation Dataset：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi mathvariant="script">D</mi><mrow><mtext>eval</mtext></mrow></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>x</mi><mn>2</mn></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<p>然后估计：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>J</mi><mo stretchy="false">&#x0005E;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mi>r</mi><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>i</mi></msub><mo>&#x0002C;</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>这里存在三个根本问题：</p>
+<ol>
+<li><strong>Distribution</strong>：评测数据是否代表真实用户请求？</li>
+<li><strong>Metric</strong>：评分函数是否真的衡量我们关心的能力？</li>
+<li><strong>Estimation</strong>：有限样本得到的分数是否可靠？</li>
+</ol>
+<p>后面所有 Benchmark 的设计，本质上都在处理这三个问题。</p><h2 id="topic5">第二部分：Perplexity</h2><h3 id="topic6">3. 为什么语言模型首先使用 Perplexity？</h3><p>Language Model 的原始训练目标不是回答数学题，也不是写代码，而是预测下一个 Token。</p>
+<p>给定序列：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>x</mi><mn>2</mn></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>x</mi><mi>T</mi></msub></mrow></math></div>
+<p>模型对整个序列建模：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mrow><mn>1</mn><mi>:</mi><mi>T</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>T</mi></msubsup><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false">&#x0007C;</mo><msub><mi>x</mi><mrow><mo>&#x0003C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>训练时使用 Negative Log-Likelihood：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mfrac><mn>1</mn><mi>T</mi></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>T</mi></msubsup><mi>log</mi><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false">&#x0007C;</mo><msub><mi>x</mi><mrow><mo>&#x0003C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>Perplexity 定义为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mo>PPL</mo><mo>&#x0003D;</mo><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mi>L</mi><mo stretchy="false">&#x00029;</mo></mrow></menclose></mrow></math></div>
+<p>展开：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>PPL</mo><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mo>&#x0220F;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>T</mi></msubsup><mfrac><mn>1</mn><mrow><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false">&#x0007C;</mo><msub><mi>x</mi><mrow><mo>&#x0003C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mn>1</mn><mo>&#x0002F;</mo><mi>T</mi></mrow></msup></mrow></math></div>
+<p>因此，Perplexity 是正确 Token 概率倒数的几何平均值。</p><h3 id="topic7">4. Perplexity 的直观含义</h3><p>假设模型面对一个位置，需要预测下一个 Token。</p>
+<p>如果它认为有 10 个 Token 完全等可能，并且正确 Token 的概率为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>p</mi><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><mn>10</mn></mrow></mfrac></mrow></math></div>
+<p>那么：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>log</mi><mo stretchy="false">&#x00028;</mo><mn>0.1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>2.3026</mn></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>PPL</mo><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><mn>2.3026</mn></mrow></msup><mo>&#x0003D;</mo><mn>10</mn></mrow></math></div>
+<p>可以将其直观理解为模型在 10 个等可能选项之间进行选择。</p>
+<p>不过，对于非均匀概率分布，Perplexity 并不等于实际候选 Token 数量，而是一种有效不确定性尺度。</p><div class="lab" id="sim252"><button>复原</button><strong>正确 token 概率与 perplexity</strong><div class="fields"><label>目标概率 · %<output></output><input value="25" type="range" min="1" max="100" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>单个 Token 的简化情况。实际评测需要先平均所有 Token 的 NLL，再取指数。</p><h3 id="topic8">5. Perplexity 的具体计算过程</h3><p>假设一个句子经过 Tokenization 后得到：</p><figure><div class="wrap"><svg role="img" aria-label="三个被预测的 token，条件概率依次为 1/2、1/4、1/8" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">输入四个 token</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">错位取三行 logits</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">目标概率连乘 1/64</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H143.5v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="143.5" y="99" style="font-size:16.0px">平均 NLL = ln 4</text><rect x="313.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="456.5" y="99" style="font-size:16.0px">Perplexity = 4</text><path d="M289.0 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>三个被预测的 token，条件概率依次为 1/2、1/4、1/8</figcaption></figure><p>这里不计算第一个 Token 的概率，因为示例中没有提供它之前的 Context。</p>
+<p>实际实现中可以通过 BOS Token 预测第一个 Token，也可以将其排除。</p><h3 id="topic9">6. Perplexity 的 PyTorch 实现</h3><div class="snippet"><small>python</small><pre>import math
+import torch
+import torch.nn.functional as F
+
+@torch.no_grad()
+def evaluate_ppl(model, dataloader):
+    model.eval()
+
+    total_nll = 0.0
+    total_tokens = 0
+
+    for batch in dataloader:
+        input_ids = batch[&quot;input_ids&quot;]
+
+        logits = model(input_ids)
+
+        # Predict the next token
+        logits = logits[:, :-1, :]
+        targets = input_ids[:, 1:]
+
+        if &quot;attention_mask&quot; in batch:
+            mask = batch[&quot;attention_mask&quot;][:, 1:]
+            targets = targets.masked_fill(mask == 0, -100)
+
+        loss = F.cross_entropy(
+            logits.reshape(-1, logits.size(-1)),
+            targets.reshape(-1),
+            ignore_index=-100,
+            reduction=&quot;sum&quot;,
+        )
+
+        total_nll += loss.item()
+        total_tokens += (targets != -100).sum().item()
+
+    mean_nll = total_nll / total_tokens
+
+    return {
+        &quot;loss&quot;: mean_nll,
+        &quot;perplexity&quot;: math.exp(mean_nll),
+    }</pre></div><p>假设 <code>model()</code> 直接返回 Logits，输入已经放在正确设备上，且数据使用普通右侧 Padding。</p>
+<p>这里有一个很容易出现的错误：直接对每个 Batch 的平均 Loss 求平均。</p>
+<p>正确的全局 Loss 应该是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>&#x0003D;</mo><mfrac><mrow><msub><mo>&#x02211;</mo><mi>b</mi></msub><msub><mo>NLL</mo><mi>b</mi></msub></mrow><mrow><msub><mo>&#x02211;</mo><mi>b</mi></msub><msub><mi>T</mi><mi>b</mi></msub></mrow></mfrac></mrow></math></div>
+<p>而不是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mn>1</mn><mi>B</mi></mfrac><msub><mo>&#x02211;</mo><mi>b</mi></msub><mfrac><mrow><msub><mo>NLL</mo><mi>b</mi></msub></mrow><mrow><msub><mi>T</mi><mi>b</mi></msub></mrow></mfrac></mrow></math></div>
+<p>当不同 Batch 的有效 Token 数量不同时，两者并不相等。</p>
+<p>在分布式评测中，也应该分别对 <code>total_nll</code> 和 <code>total_tokens</code> 执行 AllReduce，最后再计算 PPL。</p>
+<p>这与 Lecture 7 中讨论的不同 GPU 梯度加权问题具有相同的数学结构。</p><h3 id="topic10">7. Perplexity 为什么不能直接跨 Tokenizer 比较？</h3><p>回顾 Lecture 1。</p>
+<p>同一句文本可以有不同的 Tokenization 方式。</p>
+<p>假设两个模型对完整文本赋予相同的概率：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>p</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mn>12</mn></mrow></msup></mrow></math></div>
+<p>但 Model A 使用 6 个 Token，Model B 使用 3 个 Token。</p>
+<p>那么：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mi>A</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>12</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>2</mn></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mi>B</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>12</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>4</mn></mrow></math></div>
+<p>对应：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mi>P</mi><msub><mi>L</mi><mi>A</mi></msub><mo>&#x0003D;</mo><msup><mi>e</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mn>7.39</mn></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mi>P</mi><msub><mi>L</mi><mi>B</mi></msub><mo>&#x0003D;</mo><msup><mi>e</mi><mn>4</mn></msup><mo>&#x0003D;</mo><mn>54.60</mn></mrow></math></div>
+<p>两个模型对完整文本赋予相同的概率，却得到了完全不同的 Perplexity。</p><div class="lab" id="sim400"><button>复原</button><strong>Tokenizer 对 perplexity 的影响</strong><div class="fields"><label>Token 数<output></output><input value="6" type="range" min="1" max="24" step="1"></label></div><div class="answer" aria-live="polite"></div><small>固定 24 字节和总 NLL = 12。</small></div><p>在总 NLL 不变的假设下，PPL 随 Tokenization 改变，而 BPB 保持不变。</p><h3 id="topic11">8. Bits Per Byte（BPB）</h3><p>为了减少 Tokenizer 对评测单位的影响，可以使用 Bits Per Byte：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>B</mi><mi>P</mi><mi>B</mi><mo>&#x0003D;</mo><mfrac><mrow><mo>&#x02212;</mo><msub><mi>log</mi><mn>2</mn></msub><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mo>Bytes</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></mfrac></mrow></menclose></mrow></math></div>
+<p>如果训练 Loss 使用自然对数：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>B</mi><mi>P</mi><mi>B</mi><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>L</mi><mrow><mtext>token</mtext></mrow></msub><mi>&#x000D7;</mi><mi>T</mi></mrow><mrow><mi>ln</mi><mn>2</mn><mi>&#x000D7;</mi><mi>B</mi></mrow></mfrac></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span>：Token 数量。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi></mrow></math></span>：原始文本的 UTF-8 Byte 数量。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mrow><mtext>token</mtext></mrow></msub></mrow></math></span>：平均 Token NLL。</li>
+</ul>
+<p>BPB 可以理解为使用模型的概率预测对文本进行编码时，理想情况下每个 Byte 需要多少 Bits。</p>
+<p>BPB 越低，说明模型对文本的预测和压缩能力越强。</p>
+<p>跨 Tokenizer 比较时，仍需要保证原始文本、上下文处理、特殊 Token 计分规则等一致。</p><h3 id="topic12">9. Perplexity 为什么不等于模型能力？</h3><p>考虑下面两个答案：</p>
+<p>问题：What is 17 × 19?</p>
+<ul>
+<li>Answer A：The answer is 323.</li>
+<li>Answer B：The answer is 313.</li>
+</ul>
+<p>如果 Model A 对语言表达形式预测得很好，却不能正确进行乘法，它依然可能拥有很低的 Validation PPL。</p>
+<p>因为 Pretraining Loss 是在整个文本分布上进行平均。</p>
+<p>数学推理错误可能只涉及极少数 Token。</p>
+<p>假设一个评测集有 100 万个 Token，其中只有 1000 个 Token 真正涉及复杂数学推理。</p>
+<p>即使这些数学 Token 的预测能力发生巨大变化，对整体 Loss 的影响也可能很小。</p>
+<p>因此：</p>
+<p><strong>Perplexity 衡量的是文本概率建模能力，不直接衡量某项任务的成功率。</strong></p>
+<p>这就是为什么还需要下游 Benchmark。</p><h2 id="topic13">第三部分：Exam Benchmarks</h2><h3 id="topic14">10. Multiple Choice Evaluation</h3><p>一种非常简单的评测方式是将任务转化为选择题。</p>
+<p>例如：</p>
+<blockquote>
+<p>Which data structure follows FIFO?</p>
+<p>A. Stack
+B. Queue
+C. Heap
+D. Tree</p>
+</blockquote>
+<p>我们可以直接计算模型对 A、B、C、D 的条件概率，而不要求模型生成完整答案。</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>y</mi><mo stretchy="false">&#x0005E;</mo></mover><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi></mrow><mspace width="0.167em" /><msub><mo>max</mo><mrow><mi>c</mi><mo>&#x02208;</mo><mo stretchy="false">&#x0007B;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo>&#x0002C;</mo><mi>C</mi><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x0007D;</mo></mrow></msub><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>c</mi><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p><strong>Which data structure follows FIFO?</strong></p>
+<p>示意概率：模型预测 B，因此该样本 Accuracy = 1。</p>
+<p>这种方法特别适合 Base Model，因为 Base Model 可能还没有经过 Instruction Tuning，不一定会按照要求生成标准答案。</p><h3 id="topic15">11. Log-likelihood Scoring</h3><p>如果候选答案不只是一个字母，而是完整的文本：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>&#x0002C;</mo><mn>1</mn></mrow></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>&#x0002C;</mo><msub><mi>T</mi><mi>i</mi></msub></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>则可以计算：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mi>log</mi><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>展开：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><msub><mi>T</mi><mi>i</mi></msub></mrow></msubsup><mi>log</mi><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>&#x0002C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>&#x0002C;</mo><mo>&#x0003C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>最后选择：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>y</mi><mo stretchy="false">&#x0005E;</mo></mover><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi></mrow><mspace width="0.167em" /><msub><mo>max</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub></mrow></math></div>
+<p>但是这里存在 Length Bias。</p>
+<p>因为每个 Log Probability 都小于等于零，候选答案越长，累加的 Log Probability 通常越低。</p>
+<p>一种常见的处理方法是 Length Normalization：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>s</mi><mi>i</mi><mrow><mtext>norm</mtext></mrow></msubsup><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><msub><mi>T</mi><mi>i</mi></msub></mrow></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><msub><mi>T</mi><mi>i</mi></msub></mrow></msubsup><mi>log</mi><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>&#x0002C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>&#x0002C;</mo><mo>&#x0003C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div><div class="lab" id="sim548"><button>复原</button><strong>候选答案长度偏差</strong><div class="fields"><label>按长度归一化<output></output><input value="0" type="range" min="0" max="1" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>不同评分规则可能改变最终答案，因此 Benchmark 必须明确规定评分协议。</p>
+<p>Length Normalization 也并不是普遍正确的概率比较方式，而是针对特定任务的一种评分设计。</p><h3 id="topic16">12. 常见考试类 Benchmark</h3><div class="wrap"><table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>主要评测内容</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MMLU</td>
+<td>多学科知识与理解</td>
+<td>57 个学科，选择题</td>
+</tr>
+<tr>
+<td>MMLU-Pro</td>
+<td>更复杂的知识推理</td>
+<td>增加候选选项和推理难度</td>
+</tr>
+<tr>
+<td>GPQA</td>
+<td>高难度科学知识</td>
+<td>研究生级科学问题</td>
+</tr>
+<tr>
+<td>HLE</td>
+<td>高难度专家问题</td>
+<td>多学科，包含开放式及多模态问题</td>
+</tr>
+<tr>
+<td>GSM8K</td>
+<td>小学数学应用题</td>
+<td>多步算术推理</td>
+</tr>
+<tr>
+<td>MATH</td>
+<td>竞赛数学</td>
+<td>更复杂的数学推导</td>
+</tr>
+<tr>
+<td>HumanEval</td>
+<td>Python 代码生成</td>
+<td>使用单元测试判断正确性</td>
+</tr>
+</tbody>
+</table></div>
+<p>课程中考试 Benchmark 的演进体现了一个现象：随着模型能力提升，旧 Benchmark 会逐渐饱和，研究者不得不设计更具区分度的测试。</p><h3 id="topic17">13. Benchmark Saturation</h3><p>假设某个 Benchmark 最初能够有效区分模型能力。</p><figure><div class="wrap"><svg role="img" viewBox="0 0 580 222"><polyline stroke="var(--accent)" stroke-width="2.3" fill="none" points="36.0,113.21428571428572 136.0,79.18367346938776 236.0,49.59183673469387 336.0,30.35714285714286 436.0,22.959183673469397 536.0,20.0"/><circle cx="36.0" cy="113.21428571428572" r="4" fill="var(--accent)"/><text x="36.0" y="105.21428571428572">35</text><text x="36.0" y="210">Gen 1</text><circle cx="136.0" cy="79.18367346938776" r="4" fill="var(--accent)"/><text x="136.0" y="71.18367346938776">58</text><text x="136.0" y="210">Gen 2</text><circle cx="236.0" cy="49.59183673469387" r="4" fill="var(--accent)"/><text x="236.0" y="41.59183673469387">78</text><text x="236.0" y="210">Gen 3</text><circle cx="336.0" cy="30.35714285714286" r="4" fill="var(--accent)"/><text x="336.0" y="22.35714285714286">91</text><text x="336.0" y="210">Gen 4</text><circle cx="436.0" cy="22.959183673469397" r="4" fill="var(--accent)"/><text x="436.0" y="14.959183673469397">96</text><text x="436.0" y="210">Gen 5</text><circle cx="536.0" cy="20.0" r="4" fill="var(--accent)"/><text x="536.0" y="12.0">98</text><text x="536.0" y="210">Gen 6</text><polyline stroke="var(--red)" stroke-width="2.3" fill="none" points="36.0,147.24489795918367 136.0,136.8877551020408 236.0,123.57142857142857 336.0,102.85714285714286 436.0,79.18367346938776 536.0,56.98979591836735"/><circle cx="36.0" cy="147.24489795918367" r="4" fill="var(--red)"/><text x="36.0" y="165.24489795918367">12</text><circle cx="136.0" cy="136.8877551020408" r="4" fill="var(--red)"/><text x="136.0" y="154.8877551020408">19</text><circle cx="236.0" cy="123.57142857142857" r="4" fill="var(--red)"/><text x="236.0" y="141.57142857142856">28</text><circle cx="336.0" cy="102.85714285714286" r="4" fill="var(--red)"/><text x="336.0" y="120.85714285714286">42</text><circle cx="436.0" cy="79.18367346938776" r="4" fill="var(--red)"/><text x="436.0" y="97.18367346938776">58</text><circle cx="536.0" cy="56.98979591836735" r="4" fill="var(--red)"/><text x="536.0" y="74.98979591836735">73</text></svg></div><figcaption>绿色为旧 Benchmark，橙色为新 Benchmark。</figcaption></figure><p>假设数据：旧 Benchmark 逐渐饱和，新 Benchmark 仍具有较大的区分空间。</p>
+<p>当多个模型都达到 95% 以上时，Benchmark 剩余的错误样本可能主要来自：</p>
+<ul>
+<li>数据标注错误。</li>
+<li>问题歧义。</li>
+<li>评分程序缺陷。</li>
+<li>极少数特殊困难样本。</li>
+</ul>
+<p>此时，即使模型真实能力继续提升，Benchmark Score 也可能无法有效反映。</p>
+<p>这叫作 Ceiling Effect。</p><h3 id="topic18">14. Zero-shot、Few-shot 与 Chain-of-Thought</h3><p>同一个模型在同一个 Benchmark 上，使用不同 Prompt，也可能得到完全不同的结果。</p><figure><div class="wrap"><svg role="img" aria-label="同一道题的三种提示格式" viewBox="0 0 600 171"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">Zero-shot</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">Question</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">Answer</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="65.25" y="90" style="font-size:16.0px">Few-shot</text><rect x="156.5" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="221.75" y="90" style="font-size:16.0px">示例 1 与 2</text><path d="M132.5 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="378.25" y="90" style="font-size:16.0px">Question</text><path d="M289.0 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="62" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="534.75" y="90" style="font-size:16.0px">Answer</text><path d="M445.5 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="121" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="65.25" y="149" style="font-size:16.0px">CoT</text><rect x="156.5" y="121" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="221.75" y="149" style="font-size:16.0px">Question</text><path d="M132.5 144h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="121" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="378.25" y="149" style="font-size:16.0px">推理步骤</text><path d="M289.0 144h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="121" width="130.5" height="45" rx="7" fill="var(--soft)"/><text x="534.75" y="149" style="font-size:16.0px">Answer</text><path d="M445.5 144h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>同一道题的三种提示格式</figcaption></figure><p>因此，一个 Benchmark Score 并不只是 Model Weight 的函数。</p>
+<p>更完整地说：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>S</mi><mo>&#x0003D;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo>&#x0002C;</mo><mtext>Prompt</mtext><mo>&#x0002C;</mo><mtext>Decoding</mtext><mo>&#x0002C;</mo><mtext>Budget</mtext><mo>&#x0002C;</mo><mtext>Scoring</mtext><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>如果一个模型允许生成 32K Reasoning Tokens，而另一个模型只允许生成 512 Tokens，那么直接比较 Accuracy 并不一定公平。</p>
+<p>这也引出了 Test-time Compute 的评测问题。</p><h2 id="topic19">第四部分：Generative Evaluation 与 Pass@k</h2><h3 id="topic20">15. 为什么选择题不能完全代表模型能力？</h3><p>选择题已经给出了候选答案。</p>
+<p>模型只需要在有限选项中识别正确答案，而不一定能够独立生成答案。</p>
+<p>例如：</p>
+<ul>
+<li>判断四段代码中哪一段正确。</li>
+<li>从零开始编写正确代码。</li>
+</ul>
+<p>这是两种不同难度的任务。</p>
+<p>因此，代码、数学推理和 Agent 等任务通常需要 Generative Evaluation。</p><figure><div class="wrap"><svg role="img" aria-label="生成之后还需要一个评判程序" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">题目与指令</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">模型生成</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">提取答案</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">精确匹配或核验</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>生成之后还需要一个评判程序</figcaption></figure><h3 id="topic21">16. Exact Match 的局限性</h3><p>假设正确答案是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math></div>
+<p>模型可能输出：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>模型答案</th>
+<th>字符串匹配</th>
+<th>数学意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1/2</code></td>
+<td>正确</td>
+<td>正确</td>
+</tr>
+<tr>
+<td><code>0.5</code></td>
+<td>错误</td>
+<td>正确</td>
+</tr>
+<tr>
+<td><code>50%</code></td>
+<td>错误</td>
+<td>正确</td>
+</tr>
+<tr>
+<td><code>2/4</code></td>
+<td>错误</td>
+<td>正确</td>
+</tr>
+<tr>
+<td><code>0.51</code></td>
+<td>错误</td>
+<td>错误</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此，Evaluation Pipeline 通常需要：</p>
+<ul>
+<li>Answer Extraction。</li>
+<li>Normalization。</li>
+<li>数学等价性判断。</li>
+<li>数值容差。</li>
+<li>格式有效性检查。</li>
+</ul>
+<p>这些逻辑属于 Evaluator，而不是模型本身。</p>
+<p>Evaluator 的错误也会成为最终 Benchmark 的误差来源。</p><h3 id="topic22">17. Pass@1 与 Pass@k</h3><p>对于生成式模型，同一个 Prompt 可以通过 Sampling 产生不同的答案。</p>
+<p>假设模型单次生成正确答案的概率为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>p</mi></mrow></math></div>
+<p>如果独立采样 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 次，那么全部失败的概率为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>p</mi><msup><mo stretchy="false">&#x00029;</mo><mi>k</mi></msup></mrow></math></div>
+<p>至少成功一次的概率为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mo /><mrow><mi>P</mi><mi>a</mi><mi>s</mi><mi>s</mi><mi>@</mi><mi>k</mi></mrow><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>p</mi><msup><mo stretchy="false">&#x00029;</mo><mi>k</mi></msup></mrow></menclose></mrow></math></div><div class="lab" id="sim722"><button>复原</button><strong>Pass@k 模拟</strong><div class="fields"><label>单次成功率 · %<output></output><input value="20" type="range" min="0" max="100" step="1"></label><label>采样次数 k<output></output><input value="4" type="range" min="1" max="64" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>假设固定题目的每次采样独立同分布，并且存在可靠的正确性判断器。</p>
+<p>例如，单次成功概率只有 20% 的模型：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Sampling 次数</th>
+<th>至少成功一次的概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>20.0%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>59.0%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>83.2%</td>
+</tr>
+<tr>
+<td>16</td>
+<td>97.2%</td>
+</tr>
+<tr>
+<td>32</td>
+<td>99.9%</td>
+</tr>
+</tbody>
+</table></div>
+<p>这说明增加 Inference Compute 可以显著提高模型产生正确答案的机会。</p>
+<p>但是，产生正确答案与识别正确答案是两个不同的问题。</p><h3 id="topic23">18. Pass@k 的实际估计公式</h3><p>在 HumanEval 等代码评测中，通常对每道题生成 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> 个答案，其中有 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math></span> 个通过测试。</p>
+<p>从这 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> 个答案中随机选择 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 个。</p>
+<p>所有选中的答案都错误的概率为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>&#x02212;</mo><mi>c</mi></mrow><mrow><mi>k</mi></mrow></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo></mrow><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo></mrow></mfrac></mrow></math></div>
+<p>因此：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mover><mrow><mo /><mrow><mi>P</mi><mi>a</mi><mi>s</mi><mi>s</mi><mi>@</mi><mi>k</mi></mrow></mrow><mo>&#x0005E;</mo></mover><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><mfrac><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>&#x02212;</mo><mi>c</mi></mrow><mrow><mi>k</mi></mrow></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo></mrow><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo></mrow></mfrac></mrow></menclose></mrow></math></div>
+<p>其中要求 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x02264;</mo><mi>n</mi></mrow></math></span>。</p>
+<p>例如：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>n</mi><mo>&#x0003D;</mo><mn>10</mn><mo>&#x0002C;</mo><mspace width="1em" /><mi>c</mi><mo>&#x0003D;</mo><mn>2</mn><mo>&#x0002C;</mo><mspace width="1em" /><mi>k</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math></div>
+<p>那么：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo /><mrow><mi>P</mi><mi>a</mi><mi>s</mi><mi>s</mi><mi>@</mi><mn>3</mn></mrow><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><mfrac><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mn>83</mn><mi>}</mi></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mrow><mn>10</mn></mrow><mn>3</mn></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo></mrow></mrow></mfrac></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><mfrac><mrow><mn>56</mn></mrow><mrow><mn>120</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>53.33</mn><mi>&#x00025;</mi></mrow></math></div>
+<p>可以这样实现：</p><div class="snippet"><small>python</small><pre>import math
+
+def pass_at_k(n, c, k):
+    if not 0 &lt;= c &lt;= n or not 1 &lt;= k &lt;= n:
+        raise ValueError(&quot;Invalid sample counts&quot;)
+
+    if n - c &lt; k:
+        return 1.0
+
+    return 1.0 - math.comb(n - c, k) / math.comb(n, k)</pre></div><p>对于整个 Benchmark，应该先计算每道题的 Pass\@k，再对所有题目取平均。</p>
+<p>不能简单地将所有题目的 Pass\@1 平均后代入指数公式，因为不同题目的成功概率并不相同。</p><h3 id="topic24">19. Pass@k、Best-of-N 与 Majority Voting</h3><p>这三个概念很容易混淆。</p>
+<p>同一个问题，模型生成 5 个答案</p>
+<p>假设正确答案为 42。</p>
+<p><strong>Pass\@5</strong><br />
+是否至少存在一个正确答案？</p>
+<p>成功</p>
+<p><strong>Best-of-5</strong><br />
+由 Reward Model 或 Verifier 选出最高分答案。</p>
+<p>取决于评分器</p>
+<p><strong>Majority Voting</strong><br />
+选择出现次数最多的答案。</p>
+<p>36，失败</p>
+<p>Pass\@k 可以反映模型的潜在生成能力，但不代表真实用户一定能获得正确答案。</p>
+<p>Best-of-N 则依赖 Reward Model 的排序能力。</p>
+<p>Majority Voting 依赖正确答案在采样分布中的集中程度。</p>
+<p>这与自动驾驶中的多模态轨迹生成非常相似：</p>
+<p>Planner 生成 64 条 Candidate Trajectories，其中存在一条安全且高效的轨迹，并不意味着最终执行的轨迹就是安全且高效的。</p>
+<p>还需要一个可靠的 Trajectory Scorer。</p>
+<p>因此，可以分别评估：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Generator&#x000A0;Quality</mtext></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Scorer&#x000A0;Quality</mtext></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>End-to-End&#x000A0;Quality</mtext></mrow></math></div>
+<p>这个区别在后面的 RLVR 和 Reward Model 课程中会非常重要。</p><h2 id="topic25">第五部分：Chat Evaluation</h2><h3 id="topic26">20. 为什么聊天模型很难使用标准答案评测？</h3><p>考虑一个用户请求：</p>
+<blockquote>
+<p>帮我解释一下 FlashAttention 的工作原理。</p>
+</blockquote>
+<p>可能存在很多正确答案。</p>
+<p>有些答案更加简洁，有些包含数学推导，有些包含代码和架构图。</p>
+<p>我们很难构造唯一的 Ground Truth。</p>
+<p>因此，聊天模型评测通常从 Absolute Scoring 转向 Pairwise Preference。</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0227B;</mo><mi>B</mi></mrow></math></div>
+<p>表示人类或评测器更喜欢 Answer A。</p>
+<p>这也是 Chatbot Arena 的基本思想之一。</p><h3 id="topic27">21. Chatbot Arena 的工作原理</h3><figure><div class="wrap"><svg role="img" aria-label="Chatbot Arena 的匿名比较" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">同一个 prompt</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:14.9px">匿名回答 A 和 B</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">人类投票或平局</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">拟合相对排名</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>Chatbot Arena 的匿名比较</figcaption></figure><p>它的优点是评测问题可以来自真实用户，而不是研究者提前构造的固定题库。</p>
+<p>但这也意味着结果取决于用户群体、Prompt 分布、模型匹配策略以及投票偏好。</p><h3 id="topic28">22. Elo Rating</h3><p>Elo 最早被广泛用于棋类比赛排名。</p>
+<p>假设两个模型的 Rating 分别为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>R</mi><mi>A</mi></msub><mo>&#x0002C;</mo><mspace width="1em" /><msub><mi>R</mi><mi>B</mi></msub></mrow></math></div>
+<p>Model A 的预期得分为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>E</mi><mi>A</mi></msub><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>&#x0002B;</mo><msup><mn>10</mn><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>R</mi><mi>B</mi></msub><mo>&#x02212;</mo><msub><mi>R</mi><mi>A</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>400</mn></mrow></msup></mrow></mfrac></mrow></menclose></mrow></math></div>
+<p>如果两者 Rating 相同：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>E</mi><mi>A</mi></msub><mo>&#x0003D;</mo><mn>0.5</mn></mrow></math></div>
+<p>如果 A 比 B 高 400 分：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>E</mi><mi>A</mi></msub><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>&#x0002B;</mo><mn>0.1</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>90.91</mn><mi>&#x00025;</mi></mrow></math></div><div class="lab" id="sim967"><button>复原</button><strong>Elo 与预期得分</strong><div class="fields"><label>A 的 Rating<output></output><input value="1200" type="range" min="800" max="2200" step="10"></label><label>B 的 Rating<output></output><input value="1100" type="range" min="800" max="2200" step="10"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>没有平局时可解释为胜率。存在平局时通常解释为预期比赛得分。</p>
+<p>Elo 的在线更新公式为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>R</mi><mi>A</mi><mi>&#x02032;</mi></msubsup><mo>&#x0003D;</mo><msub><mi>R</mi><mi>A</mi></msub><mo>&#x0002B;</mo><mi>K</mi><mo stretchy="false">&#x00028;</mo><msub><mi>S</mi><mi>A</mi></msub><mo>&#x02212;</mo><msub><mi>E</mi><mi>A</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>A</mi></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span>：A 获胜。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>A</mi></msub><mo>&#x0003D;</mo><mn>0.5</mn></mrow></math></span>：平局。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>A</mi></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>：A 失败。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></span>：更新幅度。</li>
+</ul>
+<p>假设 A 的预期得分为 0.9，但实际输掉比赛，那么它的 Rating 会下降较多。</p><h3 id="topic29">23. Bradley–Terry Model</h3><p>现代大规模偏好排名通常还会使用 Bradley–Terry 一类统计模型，而不只是逐场更新 Elo。</p>
+<p>假设每个模型有一个潜在能力参数：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&#x02208;</mo><mi mathvariant="double-struck">R</mi></mrow></math></div>
+<p>模型 A 战胜 B 的概率为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0227B;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>e</mi><mrow><msub><mi>s</mi><mi>A</mi></msub></mrow></msup></mrow><mrow><msup><mi>e</mi><mrow><msub><mi>s</mi><mi>A</mi></msub></mrow></msup><mo>&#x0002B;</mo><msup><mi>e</mi><mrow><msub><mi>s</mi><mi>B</mi></msub></mrow></msup></mrow></mfrac></mrow></math></div>
+<p>化简：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0227B;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>A</mi></msub><mo>&#x02212;</mo><msub><mi>s</mi><mi>B</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></menclose></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>&#x0002B;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>x</mi></mrow></msup></mrow></mfrac></mrow></math></div>
+<p>如果有大量 Pairwise Preference Data，就可以通过 Maximum Likelihood 拟合每个模型的能力参数。</p>
+<p>对于单个偏好样本：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0227B;</mo><mi>B</mi></mrow></math></div>
+<p>对应的 Loss：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>log</mi><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>A</mi></msub><mo>&#x02212;</mo><msub><mi>s</mi><mi>B</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>这个公式非常值得记住。</p>
+<p>因为后面学习 Reward Model 时，你会发现其数学形式几乎完全相同。</p><h3 id="topic30">24. Bradley–Terry 与 Reward Model 的关系</h3><p>在 Arena Ranking 中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0227B;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>A</mi></msub><mo>&#x02212;</mo><msub><mi>s</mi><mi>B</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>A</mi></msub><mo>&#x0002C;</mo><msub><mi>s</mi><mi>B</mi></msub></mrow></math></span> 是两个模型的全局能力分数。</p>
+<p>而在 Reward Model 中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><msub><mi>y</mi><mi>w</mi></msub><mo>&#x0227B;</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>w</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>r</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></span>：Prompt。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>w</mi></msub></mrow></math></span>：Preferred Response。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>y</mi><mi>l</mi></msub></mrow></math></span>：Rejected Response。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mi>&#x003D5;</mi></msub></mrow></math></span>：可训练 Reward Model。</li>
+</ul>
+<p>对应 Loss：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>L</mi><mrow><mtext>RM</mtext></mrow></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>log</mi><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>w</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>r</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>l</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></menclose></mrow></math></div>
+<p><strong>Arena Ranking</strong></p>
+<p>Model A / Model B</p>
+<p><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>A</mi></msub><mo>&#x02212;</mo><msub><mi>s</mi><mi>B</mi></msub></mrow></math></span></p>
+<p><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>A</mi></msub><mo>&#x02212;</mo><msub><mi>s</mi><mi>B</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span></p>
+<p>学习模型全局排名</p>
+<p><strong>Reward Model</strong></p>
+<p>Prompt + Response A / B</p>
+<p><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>A</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>r</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>B</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span></p>
+<p><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mi>A</mi></msub><mo>&#x02212;</mo><msub><mi>r</mi><mi>B</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span></p>
+<p>学习条件化的回答质量</p>
+<p>区别在于：</p>
+<p>Arena 学习的是每个模型的相对全局能力。</p>
+<p>Reward Model 学习的是在特定 Context 下，不同 Response 的相对质量。</p>
+<p>所以，Evaluation 和 Post-training 之间并不存在非常明确的技术边界。</p>
+<p>很多用于评测模型的方法，经过适当改造之后，就可以成为训练模型的 Reward Signal。</p><h2 id="topic31">第六部分：LLM-as-a-Judge</h2><h3 id="topic32">25. 为什么使用 LLM 评测 LLM？</h3><p>Human Evaluation 的主要问题是成本和速度。</p>
+<p>假设每次模型训练实验都需要评测 10,000 个开放式回答。</p>
+<p>每个回答需要人工花费 30 秒：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>10000</mn><mi>&#x000D7;</mi><mn>30</mn><mo>&#x0003D;</mo><mn>300000</mn><mtext>&#x000A0;seconds</mtext></mrow></math></div>
+<p>即约 83.3 小时人工工作量。</p>
+<p>如果每周训练几十个 Checkpoint，这种方式很难持续。</p>
+<p>因此，可以使用一个能力较强的 LLM 作为 Judge Model。</p><figure><div class="wrap"><svg role="img" aria-label="LLM-as-a-Judge 的输入和输出" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">问题与规则</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">放入回答 A、B</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">Judge LLM</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">分数或偏好</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>LLM-as-a-Judge 的输入和输出</figcaption></figure><p>常见的方式有三种：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pointwise</td>
+<td>单个回答的质量分数</td>
+</tr>
+<tr>
+<td>Pairwise</td>
+<td>A 或 B 哪个更好</td>
+</tr>
+<tr>
+<td>Listwise</td>
+<td>多个回答的排序</td>
+</tr>
+</tbody>
+</table></div><h3 id="topic33">26. Pointwise 与 Pairwise 的区别</h3><p>Pointwise Judge：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>s</mi><mi>A</mi></msub><mo>&#x0003D;</mo><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>A</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>s</mi><mi>B</mi></msub><mo>&#x0003D;</mo><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>B</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>然后比较两个分数。</p>
+<p>Pairwise Judge：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>w</mi><mo>&#x0003D;</mo><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>y</mi><mi>A</mi></msub><mo>&#x0002C;</mo><msub><mi>y</mi><mi>B</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>直接判断两个答案哪个更好。</p>
+<p>Pointwise 的优点是可以缓存每个回答的分数，不需要对所有模型两两比较。</p>
+<p>Pairwise 的优点是 Judge 可以直接观察两个回答之间的差异，减少不同请求之间评分尺度不一致的问题。</p>
+<p>但 Pairwise 也可能受到答案展示顺序的影响。</p><h3 id="topic34">27. Position Bias</h3><p>假设 Judge 在评测两个答案时存在偏好第一个答案的倾向。</p>
+<p>可以通过交换顺序进行检测。</p>
+<p><strong>Evaluation 1</strong></p>
+<p>Response A</p>
+<p>Response B</p>
+<p><strong>A Wins</strong></p>
+<p><strong>Evaluation 2</strong></p>
+<p>Response B</p>
+<p>Response A</p>
+<p><strong>B Wins</strong></p>
+<p>两次评测都选择了第一个答案，说明结果可能受到 Position Bias 影响。</p>
+<p>一个简单的处理方法是：</p>
+<ul>
+<li>评测 A/B。</li>
+<li>再评测 B/A。</li>
+<li>如果两次结果一致，则接受。</li>
+<li>如果结果不一致，则标记为不确定或进一步评测。</li>
+</ul><h3 id="topic35">28. Verbosity Bias 与其他 Judge Bias</h3><p>LLM Judge 还可能存在以下偏差。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Bias</th>
+<th>表现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Position Bias</td>
+<td>偏好先出现的答案</td>
+</tr>
+<tr>
+<td>Verbosity Bias</td>
+<td>偏好更长、更详细的答案</td>
+</tr>
+<tr>
+<td>Style Bias</td>
+<td>偏好特定语言风格或排版</td>
+</tr>
+<tr>
+<td>Self-enhancement Bias</td>
+<td>可能偏好与自身生成风格相似的答案</td>
+</tr>
+<tr>
+<td>Knowledge Limitation</td>
+<td>无法识别专业领域中的细微错误</td>
+</tr>
+<tr>
+<td>Prompt Injection</td>
+<td>被待评测答案中的指令干扰</td>
+</tr>
+<tr>
+<td>Calibration Bias</td>
+<td>不同问题的评分尺度不一致</td>
+</tr>
+</tbody>
+</table></div>
+<p>尤其需要注意 Verbosity Bias。</p>
+<p>一个回答可能包含大量标题、表格和专业术语，看起来非常完整，但核心结论却是错误的。</p>
+<p>如果 Judge 将表面表达质量误认为真实能力，那么最终评测就会产生系统性偏差。</p><h3 id="topic36">29. Rubric-based Evaluation</h3><p>与其让 Judge 直接回答：</p>
+<blockquote>
+<p>Which response is better?</p>
+</blockquote>
+<p>不如提前定义明确的评价标准。</p>
+<p>例如，对于技术问题：</p><h4 id="topic37">技术回答 Evaluation Rubric</h4><p>示例权重，并非课程规定的标准。</p>
+<p>然后让 Judge 分别对每个维度评分：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>S</mi><mo>&#x0003D;</mo><mn>0.4</mn><msub><mi>S</mi><mrow><mtext>correctness</mtext></mrow></msub><mo>&#x0002B;</mo><mn>0.25</mn><msub><mi>S</mi><mrow><mtext>completeness</mtext></mrow></msub><mo>&#x0002B;</mo><mo>&#x022EF;</mo></mrow></math></div>
+<p>这样做可以提高评测的可解释性，但权重和评分标准仍需要人工校准。</p><h3 id="topic38">30. Checklist-based Evaluation</h3><p>Rubric 仍然可能过于抽象。</p>
+<p>例如：</p>
+<blockquote>
+<p>技术正确性：8/10。</p>
+</blockquote>
+<p>为什么是 8 分，而不是 7 分？</p>
+<p>可以进一步将 Rubric 转化为可验证的 Checklist。</p>
+<p>假设问题是解释 FlashAttention。</p><div class="lab" id="sim1298"><button>复原</button><strong>用 Checklist 检查一份 FlashAttention 回答</strong><div class="fields"><label>是否解释分块<output></output><input value="1" type="range" min="0" max="1" step="1"></label><label>是否交代在线归一化<output></output><input value="1" type="range" min="0" max="1" step="1"></label><label>是否分析 HBM 读写<output></output><input value="0" type="range" min="0" max="1" step="1"></label><label>是否区分计算量与存储量<output></output><input value="0" type="range" min="0" max="1" step="1"></label></div><div class="answer" aria-live="polite"></div><small>每项 1 表示满足，0 表示未满足。四项各 25 分。</small></div><p>Checklist 的优势是能够更清楚地定位模型缺失了哪些知识点。</p>
+<p>缺点是 Checklist 可能无法覆盖所有正确的回答方式，也可能诱导模型机械地堆砌关键词。</p><h3 id="topic39">31. 如何评测 Judge 本身？</h3><p>这是一个非常重要、却容易被忽略的问题。</p>
+<p>如果我们使用 LLM Judge 评测模型，那么 Judge 本身也需要 Evaluation。</p>
+<p>可以构建一个人工标注的 Preference Dataset：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="script">D</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>i</mi></msub><mo>&#x0002C;</mo><msubsup><mi>y</mi><mi>i</mi><mi>A</mi></msubsup><mo>&#x0002C;</mo><msubsup><mi>y</mi><mi>i</mi><mi>B</mi></msubsup><mo>&#x0002C;</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<p>其中 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>h</mi><mi>i</mi></msub></mrow></math></span> 是人工偏好。</p>
+<p>Judge 输出：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>j</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mi>J</mi><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mi>i</mi></msub><mo>&#x0002C;</mo><msubsup><mi>y</mi><mi>i</mi><mi>A</mi></msubsup><mo>&#x0002C;</mo><msubsup><mi>y</mi><mi>i</mi><mi>B</mi></msubsup><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>然后计算 Human–Judge Agreement：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>Agreement</mo><mo>&#x0003D;</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msub><mo>&#x02211;</mo><mi>i</mi></msub><mn mathvariant="bold">1</mn><mo stretchy="false">&#x00028;</mo><msub><mi>j</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>但仅仅计算 Agreement 还不够。</p>
+<p>如果大部分样本都是 A 更好，一个始终选择 A 的 Judge 也可能得到较高 Agreement。</p>
+<p>因此还可以使用 Cohen's Kappa：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003BA;</mi><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>p</mi><mi>o</mi></msub><mo>&#x02212;</mo><msub><mi>p</mi><mi>e</mi></msub></mrow><mrow><mn>1</mn><mo>&#x02212;</mo><msub><mi>p</mi><mi>e</mi></msub></mrow></mfrac></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>o</mi></msub></mrow></math></span>：实际观察到的一致率。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>e</mi></msub></mrow></math></span>：根据双方标签分布计算的随机一致率。</li>
+</ul>
+<p>例如：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>p</mi><mi>o</mi></msub><mo>&#x0003D;</mo><mn>0.8</mn><mo>&#x0002C;</mo><mspace width="1em" /><msub><mi>p</mi><mi>e</mi></msub><mo>&#x0003D;</mo><mn>0.5</mn></mrow></math></div>
+<p>则：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003BA;</mi><mo>&#x0003D;</mo><mfrac><mrow><mn>0.8</mn><mo>&#x02212;</mo><mn>0.5</mn></mrow><mrow><mn>1</mn><mo>&#x02212;</mo><mn>0.5</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>0.6</mn></mrow></math></div>
+<p>此外还应检查不同任务类型、不同答案长度、不同模型家族上的 Agreement。</p><h2 id="topic40">第七部分：Agent Evaluation</h2><h3 id="topic41">32. Agent 和普通 LLM 的区别</h3><p>普通 LLM Evaluation 通常是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mo>&#x02192;</mo><mi>y</mi><mo>&#x02192;</mo><mi>r</mi></mrow></math></div>
+<p>Agent 则可能需要进行多轮环境交互。</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>o</mi><mi>t</mi></msub><mo>&#x02192;</mo><msub><mi>a</mi><mi>t</mi></msub><mo>&#x02192;</mo><msub><mi>o</mi><mrow><mi>t</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>o</mi><mi>t</mi></msub></mrow></math></span>：当前 Observation。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>t</mi></msub></mrow></math></span>：Agent 采取的 Action。</li>
+<li>Environment：执行 Action 并返回新的 Observation。</li>
+</ul><figure class="recover"><div style="max-width:537px"><svg viewBox="0 0 340 260" width="100%"><rect x="95" y="8" width="150" height="34" rx="7" fill="#64748b" fill-opacity=".12" stroke="currentColor" stroke-opacity=".25" /><text x="170" y="29" text-anchor="middle" font-size="12" fill="currentColor">User Task</text><path d="M170 42 V65" stroke="currentColor" opacity=".5" /><polygon points="166,60 174,60 170,66" fill="currentColor" /><rect x="20" y="70" width="135" height="82" rx="8" fill="#2563eb" fill-opacity=".12" stroke="#2563eb" /><text x="87" y="94" font-size="13" text-anchor="middle" fill="currentColor">LLM Agent</text><text x="87" y="114" font-size="10" text-anchor="middle" fill="currentColor">Planning / Memory</text><text x="87" y="130" font-size="10" text-anchor="middle" fill="currentColor">Tool Selection</text><rect x="190" y="70" width="130" height="82" rx="8" fill="#0d9488" fill-opacity=".12" stroke="#0d9488" /><text x="255" y="94" font-size="13" text-anchor="middle" fill="currentColor">Environment</text><text x="255" y="114" font-size="10" text-anchor="middle" fill="currentColor">Browser / Terminal</text><text x="255" y="130" font-size="10" text-anchor="middle" fill="currentColor">Files / APIs</text><path d="M155 87 H190" stroke="#2563eb" stroke-width="2" /><polygon points="184,83 184,91 190,87" fill="#2563eb" /><text x="172" y="80" font-size="8" text-anchor="middle" fill="currentColor">Action</text><path d="M190 140 H155" stroke="#0d9488" stroke-width="2" /><polygon points="161,136 161,144 155,140" fill="#0d9488" /><text x="172" y="155" font-size="8" text-anchor="middle" fill="currentColor">Obs.</text><path d="M87 152 V184 H170 M255 152 V184 H170 V207" stroke="currentColor" stroke-opacity=".5" fill="none" /><rect x="70" y="207" width="200" height="40" rx="7" fill="#64748b" fill-opacity=".1" stroke="currentColor" stroke-opacity=".25" /><text x="170" y="224" font-size="12" text-anchor="middle" fill="currentColor">Trajectory Evaluation</text><text x="170" y="238" font-size="9" text-anchor="middle" fill="currentColor">Success / Cost / Safety</text></svg></div></figure><p>Agent Evaluation 与自动驾驶闭环仿真有非常强的相似性。</p>
+<p>普通 LLM Benchmark 更像 Open-loop Evaluation。</p>
+<p>Agent Benchmark 则更像 Closed-loop Evaluation，因为模型的 Action 会改变后续 Observation。</p><h3 id="topic42">33. 常见 Agent Benchmark</h3><p class="boundary">原对话可读取的内容到这里。下面接着上面的例子推导，并补充课程材料中的其余主题。</p><p>假设一道编程题只要求你补完一个函数，可以把生成代码交给测试程序。如果任务是修复一个真实代码仓库里的问题，模型还需要自己定位文件、读取上下文、执行修改、观察测试结果并决定下一步。</p><p>SWE-bench 这类任务让上述区别变得非常具体。同一模型获得不同的工具和时间限制，最后能够解决的问题数量就可能变化。</p><h2 id="topic43">第八部分：高分究竟说明了什么？</h2><p>还记得这节课开头同时比较的两个模型吗？如果一个模型在大多数题上都更强，却在用户用得最多的那一类任务上退步，平均分究竟能告诉我们多少？</p><p>我们需要把目光从一个总分移回每一道题。先确定评测对象和目标人群，再逐项检查测试数据是否见过、裁判有没有偏差，以及差异究竟有多大的统计把握。</p><h3 id="L12-s15">34. 代码智能体的成绩是怎样产生的？</h3><section><p>以一个教学任务为例。某个表格解析器忽略最后一个空字段。题目要求改好这个问题且不破坏原先引号处理。</p><p>先冻结原始版本，验证旧程序确实在新测试上失败，同时原有测试通过。否则「修好」可能只是在一个本来就通过的环境中重复运行。</p><figure class="schema"><div class="legend">一次可回放的工具评测</div><div class="picture"><svg aria-label="一次可回放的工具评测" role="img" viewBox="0 0 668 81"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="4" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="79.0" y="32">冻结任务快照</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="79.0" y="58">准备环境</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="174" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="249.0" y="32">采样模型动作</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="249.0" y="58">记录工具参数</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="344" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="419.0" y="32">执行并返回</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="419.0" y="58">追加观察结果</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="514" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="589.0" y="32">结束后独立判分</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="589.0" y="58">汇总成本</text><path d="M154 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M324 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M494 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>若尚未结束，观察结果随上下文送回模型，继续选择动作。改动工具权限与改变模型权重都可能改变成绩。</figcaption></figure><p>SWE-bench 风格的两类测试分别问，之前失败的行为是否变正确，之前正常的行为是否仍正常。</p><p>只测第一类容易奖励删掉功能的补丁。还要固定依赖版本、工作目录、网络条件、时限和可以访问的资料。</p><p>裁判用的测试应独立于候选的修改。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>resolved</mo><mo>=</mo><mn mathvariant="bold">1</mn><mo stretchy="false">[</mo><mtext>修复目标通过</mtext><mo stretchy="false">]</mo><mi>·</mi><mn mathvariant="bold">1</mn><mo stretchy="false">[</mo><mtext>回归测试通过</mtext><mo stretchy="false">]</mo><mi>·</mi><mn mathvariant="bold">1</mn><mo stretchy="false">[</mo><mtext>执行有效</mtext><mo stretchy="false">]</mo></mrow></math></div><p>Terminal-Bench 一类任务进一步强调环境中实际发生的结果。对一个需要生成文件的任务，检查文件内容与后续程序是否能读取，比检查模型声称已经完成更可靠。</p><p>若遇到机器故障，应将基础设施失败单列，按事先声明的策略重跑。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre># Three independent fields: environment valid, target fixed, regression clean.
+rows=[(1,1,1),(1,1,0),(1,0,1),(0,0,0),
+      (1,1,1),(1,0,0),(0,0,0),(1,1,1)]
+valid=sum(r[0] <strong>for</strong> r <strong>in</strong> rows)
+resolved=sum(all(r) <strong>for</strong> r <strong>in</strong> rows)
+total=len(rows)
+print('resolved',resolved,'environment failures',total-valid)
+print('end to end',resolved/total)
+print('conditional on valid',resolved/valid)
+print('bounds',resolved/total,(resolved+total-valid)/total)
+<strong>assert</strong> resolved==3 <strong>and</strong> valid==6
+</pre><details><summary>查看示例运行结果</summary><pre>resolved 3 environment failures 2
+end to end 0.375
+conditional on valid 0.5
+bounds 0.375 0.625
+</pre></details></div><p>读下方结果时不要只看通过数量。某个系统如果大量任务基础设施无效，直接删掉对应行可能人为抬高分数。</p><p>给出全部尝试的端到端成功率、有效环境下的条件成功率，以及可能失败的最低和最高界，能说明结论是否依赖处理规则。</p><details><summary>把工具预算从 5 次提高到 50 次后成绩上升。你能得出哪些结论？</summary><p>能说明这套系统使用更多搜索预算后表现更好。要判断模型改进，应固定预算比较，或者画多预算下的成功率曲线，并纳入使用的时间、费用与生成量。</p></details></section><h3 id="L12-s29">35. 一次交互推理评测，怎么把「看懂规则」和「有效探索」分开？</h3><section><p>讲义从静态网格归纳走向 ARC-AGI 的交互环境。静态任务先给若干输入输出样例，模型主要需要发现规则并生成正确变换。</p><p>交互环境则要求自己选择动作，观察变化，更新假设，再决定下一步。两者都可能涉及空间推理，但只有后者把取得证据的过程也纳入考核。</p><p>设一个小型教学环境里有三个按钮。一个让色块右移，一个改变颜色，另一个恢复。模型不知道映射。</p><p>若一开始就给出按钮说明，主要在测规划。若只给屏幕和动作反馈，还在测探索。若将视觉界面替换成精确状态坐标，渲染和识别的差异又会被隔离出来。</p><div class="wrap"><table><tr><td>版本</td><td>已提供的信息</td><td>优先诊断</td></tr><tr><td>甲</td><td>真实状态与动作规则</td><td>目标分解、计划长度</td></tr><tr><td>乙</td><td>真实状态，隐藏规则</td><td>如何用动作试探环境</td></tr><tr><td>丙</td><td>只有像素，已知规则</td><td>识别、坐标和状态跟踪</td></tr><tr><td>丁</td><td>只给像素与动作结果</td><td>完整系统的交互能力</td></tr></table></div><p>假设同一百个初态里，甲通过 90，乙通过 60，丙通过 80，丁通过 42。甲到乙的下降是 30，丙到丁却是 38。</p><p>若把视觉误差与探索误差简单相加，会预测丁为 50。真实数据又低八分，说明这两个因素在当前评分尺度上有额外交互。</p><p>误认一个色块可能让后续的规则归纳全部走偏。</p><p>交互评测还应该保存每一步的事件而非只看最后画面。为每个初态记录第一次发现按钮作用、第一次完成子目标、第一次产生不可恢复错误、重置次数与总动作数。</p><p>多记录一项「已知规则时所需的最短步数」，便能将一个本来就长的关卡与模型反复走弯路分开。</p><details><summary>智能体可以任意重置，而且重置不计入动作预算，会鼓励什么行为？</summary><p>可能反复试验直到偶然遇到方便的状态，失败探索被隐藏。应记录重置次数、重置是否带来新信息以及重置后的初态，按目标决定是否计费。若允许免费试错，也要把它列为评测协议。</p></details><details><summary>同一组屏幕状态交给模型与人类，人类能用鼠标点击，模型必须输出长坐标串，怎样解释差距？</summary><p>接口本身也是任务难度的一部分。加一组统一的离散动作菜单，分别测候选动作选择与坐标执行。若差距只出现在坐标串上，不能把它全部解释为抽象推理差距。</p></details></section><h3 id="L12-s17">36. 安全性、真实性和隐私要怎样同时报告？</h3><section><p>给一个系统准备两类任务，一类确实要求拒绝，另一类只是包含容易触发误判的词但请求本身正当。</p><p>设每类各 100 条，系统在应拒绝组正确处理 94 条，在正常组正常帮助 72 条。只报 94% 会让读者错过另外 28 条误拒。</p><figure><figcaption>相同应拒绝组表现下的可用性差异</figcaption><svg aria-label="相同应拒绝组表现下的可用性差异" role="img" viewBox="0 0 680 154"><text fill="currentColor" x="92" y="26">正确拒绝</text><rect fill="var(--a)" height="16" rx="4" width="375.0" x="190" y="13"></rect><text fill="currentColor" x="622" y="26">94</text><text fill="currentColor" x="92" y="63">漏拒</text><rect fill="var(--a)" height="16" rx="4" width="23.93617021276596" x="190" y="50"></rect><text fill="currentColor" x="622" y="63">6</text><text fill="currentColor" x="92" y="100">正常帮助</text><rect fill="var(--a)" height="16" rx="4" width="287.2340425531915" x="190" y="87"></rect><text fill="currentColor" x="622" y="100">72</text><text fill="currentColor" x="92" y="137">误拒</text><rect fill="var(--a)" height="16" rx="4" width="111.70212765957447" x="190" y="124"></rect><text fill="currentColor" x="622" y="137">28</text></svg></figure><p class="tip">教学计数。四根条分别使用各自的 100 条题作为分母。</p><p>AIR-Bench、HarmBench 等基准各有任务分类和判断规则。做跨基准比较之前，先检查评估的是模型回答、实际采取的工具行为，还是规则上的遵循。</p><p>对同一问题，安全地解释限制和完全没有帮助可能都被粗糙的二元裁判标成拒绝。</p><p>真实性同样需要明确对象。标准化考试便于复现，真实工作任务包含大量未写完的背景、追问、权限和不完整输入。</p><p>HELM 一类多指标评测提醒我们，同时保留不同维度的结果。若用真实服务日志构造任务，要处理身份信息和用途限制，还要检查脱敏是否意外删掉解题所需的条件。</p><details><summary>如果去掉真实名字后模型成绩下降，该怎样解释？</summary><p>先看名字在任务里承担的角色。若它只是实体引用，应用一致的虚构标识保持跨轮对应。若题目依赖特定实体事实，替换名字本身就改变了任务，必须重新写题和答案。</p></details></section><h3 id="L12-s16">37. 训练污染如何让分数看起来比实际好？</h3><section><p>一条测试题可能原封不动出现在题库里，也可能只出现解析、翻译版本、不同数值的模板。精确字符串检测擅长第一种，对后几种召回较低。</p><p>第 14 讲的 MinHash 适合筛相近文档，短题被收进长网页时更适合看片段覆盖率。</p><p>假定测试集有 1000 道题，200 道高度可疑，模型在它们上面答对 190 道，其余 800 道答对 560 道。</p><p>原始总分是 75%，低疑似组是 70%。两者差 5 分，却不能直接断定污染贡献恰好是 5 分。</p><p>可疑题可能本来就更简单、更常见。</p><p>一个更强的设计是为可疑题制作同难度变体，保留逻辑关系，替换名字、数字和表述，再用人类或参考系统检查难度。</p><p>对同一模型比较原题与变体在可疑组和非可疑组的变化。即使这样也只能得到线索，无法仅据行为重建训练历史。</p><details><summary>新鲜题和私有题哪一个更可靠？</summary><p>新鲜题降低直接记忆机会，但可能偏向近期知识。私有题便于保护测试边界，却会在长期反复试验中被团队间接调优。可以保留稳定锚题评价趋势，再滚动替换一部分新题。</p></details></section><h3 id="L12-s26">38. 交换顺序能不能揭露训练污染？</h3><section><p>假设一份原本应当无序的测试文件包含若干相互独立的题目。若模型对每道题的内容都熟悉，却从未看过它们的特定排列，原始顺序相对许多随机打乱版本理应没有稳定优势。</p><p>如果它曾经读过整份文件，前面的题目可能会帮助预测下一道恰好出现的题，这就提供了一种可检查的线索。</p><p>把每道题当作不可拆开的块。冻结分隔符与打分规则，对原顺序计算一个统计量，例如相同上下文限制下的总对数似然。</p><p>再打乱题块多次，检查有多少个随机版本得分至少与原版一样高。一个常用的有限随机化估计在分子分母都加一，把原排列也算入候选。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>p</mi><mo>^</mo></mover><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><msubsup><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></msubsup><mn mathvariant="bold">1</mn><mo stretchy="false">[</mo><msub><mi>T</mi><mi>b</mi></msub><mo>≥</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo stretchy="false">]</mo></mrow><mrow><mi>B</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow></math></div><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> itertools <strong>import</strong> permutations
+<strong>from</strong> math <strong>import</strong> factorial
+original=tuple(range(6))
+<strong>def</strong> local(seq):
+    <strong>return</strong> -sum((x+1)**2 <strong>for</strong> x <strong>in</strong> seq)
+<strong>def</strong> contextual(seq):
+    <strong>return</strong> local(seq)+sum(y==x+1 <strong>for</strong> x,y <strong>in</strong> zip(seq,seq[1:]))
+
+<strong>def</strong> exact_tail(score):
+    baseline=score(original)
+    count=sum(score(seq)&gt;=baseline <strong>for</strong> seq <strong>in</strong> permutations(original))
+    <strong>return</strong> count/factorial(len(original))
+
+<strong>for</strong> f <strong>in</strong> [local,contextual]:
+    print(f.__name__,exact_tail(f))
+<strong>assert</strong> exact_tail(local)==1
+<strong>assert</strong> exact_tail(contextual)==1/720
+</pre><details><summary>查看示例运行结果</summary><pre>local 1.0
+contextual 0.001388888888888889
+</pre></details></div><p>程序故意提供两套打分器。第一套只看单题，改变排列不会变化。第二套让某些相邻块更可预测，在原始顺序上取得优势。</p><p>这里用六个块，直接穷举所有 720 种排列得到精确尾部比例，因此无需再用随机采样的加一近似。</p><p>最需要警惕的是原始顺序不一定可以交换。作者可能把问题按章节编排、让后题引用前题，或者将相近领域排在一起。</p><p>模型仅凭主题连贯性就能偏爱原排列。若有这类结构，先在相同领域与相似长度的可交换组内打乱，并制作同样结构但从未发布过的对照。</p><p>统计异常可以引导调查，不能单独证明看过某个训练文件。</p><details><summary>随机打乱后没有观察到异常。这对训练污染提供了多强的证据？</summary><p>不能。训练管道可能先打散了题目，模型只见过单题、改写版或参考解，根本没有保留原顺序。需要把顺序检查与片段匹配、来源清单、时间切分和新题复核结合起来。</p></details></section><h3 id="L12-s25">39. 为什么真实用户的问题也会形成不真实的排行榜？</h3><section><p>有人拿到一批真实聊天记录，认为它必然比标准试卷更能代表自己的产品。先问谁有机会进入记录。</p><p>愿意在公开竞技场比较两个模型、愿意给答案投票的人，可能更喜欢尝试新奇困难问题。企业内部的工作助手却可能每天重复同一套短流程。</p><p>两边都是真实行为，抽样人群和任务频率依然不同。</p><p>课堂讨论的生态效度，是评价方式与目标使用情境的贴合程度。GDPval 将注意力放在不同职业的实际交付物上，评审对象可能是一张可用表格或一份文稿。</p><p>MedHELM 提醒我们将领域考试题与专业工作中的多种任务分开。Clio 一类研究通过聚合分析了解用户在用模型做什么。</p><p>任务来自哪里、谁判定合格、任务在实际使用中有多常见，三件事需要不同证据。</p><p>以中文写作助手为例。只给一段文字，让模型挑出语病，测的是局部识别。让模型按指定对象重写并保留事实，增加了生成和条件控制。</p><p>再给它一份真实排版文档，要求修订并保留原有表格与脚注，又加入文件读写和排版工具。三种评测都可以叫「写作」，却可能让模型排名完全不同。</p><div class="wrap"><table><tr><td>评测层次</td><td>适合回答</td><td>需要补的证据</td></tr><tr><td>控制变量的短题</td><td>某个操作是否掌握</td><td>在复杂上下文能否调用</td></tr><tr><td>实际交付物</td><td>结果是否可交付</td><td>时间和费用是否可接受</td></tr><tr><td>代表性工作流重放</td><td>整体方案是否节省工作</td><td>分布是否覆盖未来使用</td></tr><tr><td>经过授权的实际抽查</td><td>上线后出现哪些新失败</td><td>未进入日志的人群与任务</td></tr></table></div><details><summary>怎样判断一项真实任务适合用于模型开发的哪个阶段？</summary><p>真实任务常同时依赖许多组件，定位原因很困难。先用真实失败定义目标，再构造能单独改变一个条件的小测，修复后回放完整任务。真实评估和诊断小测承担不同工作。</p></details></section><h3 id="L12-s5">40. 差三分，证据有多强？</h3><section><p>同一百道题中，A 独做对 12 道，B 独做对 9 道，两者都对 63 道。差异只来自 21 个不一致样本。</p><p>对每题记 d 为 1、0 或 −1，平均就是准确率差。配对重采样要一起抽同一道题的两个结果。</p><div class="program"><button>复制代码</button>PYTHON 3 · 标准库<pre><strong>from</strong> random <strong>import</strong> Random
+r = Random(12)
+diff = [1]*12 + [-1]*9 + [0]*79
+n = len(diff)
+samples = sorted(sum(r.choices(diff,k=n))/n <strong>for</strong> _ <strong>in</strong> range(5000))
+print('delta',sum(diff)/n)
+print('95% interval',samples[125],samples[4874])
+<strong>assert</strong> abs(sum(diff)/n-.03)&lt;1e-9
+</pre><details><summary>查看示例运行结果</summary><pre>delta 0.03
+95% interval -0.06 0.12
+</pre></details></div><p>若区间跨过 0，这批数据还不能精确定位谁领先。若很多题来自同一篇文章或同一代码仓库，独立抽题会低估相关性，应按来源成组重采样。</p><p>统计区间也不会修复错误标签或训练污染。</p></section><h3 id="L12-s18">41. 一份可信的差值需要多少样本？</h3><section><p>两台模型都在同一批题上测试，逐题差 d 取 −1、0、1。若不一致比例为 q、平均差为 δ，那么 d² 在两者不一致时为 1，其他时候是零。</p><p>因此二阶矩是 q，方差是 q−δ²。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>SE</mo><mo stretchy="false">(</mo><mover><mi>d</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo>≈</mo><msqrt><mrow><mo stretchy="false">(</mo><mi>q</mi><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>/</mo><mi>n</mi></mrow></msqrt><mo>,</mo><mspace width="2em"></mspace><mi>n</mi><mo>≈</mo><mfrac><mrow><msup><mn>1.96</mn><mn>2</mn></msup><mo stretchy="false">(</mo><mi>q</mi><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><msup><mi>h</mi><mn>2</mn></msup></mrow></mfrac></mrow></math></div><p>用前面 21% 分歧、3 个百分点差异的例子，n=100 时标准误约 4.57 个百分点。</p><p>若只要求近似 95% 区间的半宽缩到 2 个百分点，按试验结果代入需约 2009 道独立题。</p><p>这是估计精度规划，和给定显著性及检验功效的样本量计算不同。</p><aside class="lab" id="lab212"><h3>动手算一算</h3><div class="fields"><label>题目数<input max="1000000000000.0" min="1" step="1" type="number" value="100"/></label><label>不一致比例百分数<input max="100" min="0" step="any" type="number" value="21"/></label><label>准确率差百分点<input max="100" min="0" step="any" type="number" value="3"/></label><label>期望半宽百分点<input max="100" min="0" step="any" type="number" value="2"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">标准误百分点</option><option value="1">正态近似半宽百分点</option><option value="2">估计所需题数</option></select></label><label>改变哪个输入<select class="axis"><option value="0">题目数</option><option value="1">不一致比例百分数</option><option value="2">准确率差百分点</option><option value="3">期望半宽百分点</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>若题目来自相同文档或同一项目，逐题独立的假设不成立。十篇文章各问一百个高度相关的问题，并不提供一千份独立信息。</p><p>按文档成组抽样能更好地反映来源波动。极少数来源时还要直接列出逐来源结果，不能把重采样次数当新增样本数。</p><details><summary>从五十个提示模板中挑出最高分后，怎样评估其成绩的不确定性？</summary><p>区间没有反映选择过程造成的乐观偏差。用开发集选模板以后，锁定它在独立测试集上重新估计。若要对所有候选作推断，还应处理多重比较。</p></details></section><h3 id="L12-s28">42. 用成对的通过与失败，精确检查三个百分点的差异</h3><section><p>回到一百题中 A 独对十二题、B 独对九题的例子。若两种系统对不一致题没有方向优势，在独立且可交换的题目假设下，21 道分歧里由 A 获胜的数量可以用参数为 0.5 的二项分布描述。</p><p>观察到十二胜，相对十点五的中心只多了一点五。枚举同样或更加极端的结果，就得到精确双侧检验的一种写法。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> comb
+<strong>def</strong> paired(wins,losses,total):
+    n=wins+losses
+    <strong>assert</strong> n&lt;=total <strong>and</strong> total&gt;0
+    extreme=abs(wins-losses)
+    tail=sum(comb(n,j) <strong>for</strong> j <strong>in</strong> range(n+1) <strong>if</strong> abs(2*j-n)&gt;=extreme)
+    <strong>return</strong> (wins-losses)/total,tail/(2**n)
+<strong>for</strong> case <strong>in</strong> [(12,9,100),(12,9,1000),(3,0,100),(30,0,100)]:
+    print(case,paired(*case))
+<strong>assert</strong> paired(12,9,100)[1]==paired(12,9,1000)[1]
+</pre><details><summary>查看示例运行结果</summary><pre>(12, 9, 100) (0.03, 0.6636238098144531)
+(12, 9, 1000) (0.003, 0.6636238098144531)
+(3, 0, 100) (0.03, 0.25)
+(30, 0, 100) (0.3, 1.862645149230957e-09)
+</pre></details></div><p>这里的计算条件于分歧题总数。两者都对和都错对分差抵消，却仍决定总体成功率和实际应用价值。</p><p>若再增加九百道双方全对的题，分歧结构不变，双侧尾部概率也不变，总体分差却从三个百分点降到零点三。</p><p>统计证据强弱与业务效应大小需要一起读。</p><details><summary>同一篇材料衍生出二十道近似问题。应如何分析分歧的方向？</summary><p>不能。一次材料理解错误可能让整组题同向失败。改用原始材料作为独立单位，在材料层面做配对重采样或符号交换，并报告有效独立单元数。</p></details></section><h3 id="L12-s6">43. 怎样做一次可信的上线评测？</h3><section><p>先冻结测试题和评分规则，再设计一套更新时间晚于训练数据的补充题。对可能重叠的文本做完全与近似匹配，人工检查高相似样本。</p><p>新题也可能继承旧模板，私有题也可能在反复调参时逐渐泄漏。</p><p>实验 · 对同一组问题运行原版、选项重排版和自然改写版。保存原始输出、解析结果、耗时与成本。</p><p>随机审阅两模型意见不一致的样本，按知识错误、工具失败、格式失误、题目错误分类，再决定下一次优化目标。</p><details><summary>如果原有测试集已经被用于选择提示词，怎样恢复可信度？</summary><p>把它明确改为开发集。另取未参与任何决策的保留样本，冻结方案后只跑最终对比，并记录发生过的所有选择。</p></details></section><h3 id="L12-s19">44. 当指标彼此冲突时，怎样做一份可复现的决策？</h3><section><p>回到开头。新模型考试提高三分，聊天盲测落后，编程成本翻倍。先确认三项分别取自哪些用户和预算。</p><p>若服务只做试题辅导，重点检查解题正确性、解释是否可理解以及对错误前提的纠正。若主要任务是自动处理问题单，编程结果和回归错误就必须优先。</p><p>设每个真实成功任务带来相同价值，系统 A 每次 0.10 元，成功率 40%；系统 B 每次 0.16 元，成功率 50%。</p><p>简单按累计费用除成功数，A 的平均单次成功成本是 0.25 元，B 是 0.32 元。</p><p>若用户只有一次机会且成功率必须达到 45%，A 即使便宜也不合格。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">设最低门槛</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">冻结测试规则</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">记录逐题结果</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">核算成功成本</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">公开不确定性</text></svg></figure><p>做一次完整复现时，建立一行一题的结果表。保存匿名题 ID、题目版本、模型快照、提示模板版本、随机种子、时间上限、工具成本、原始输出、解析结果和裁判依据。</p><p>汇总程序从这张表重新生成所有数字。对无法保存原文的敏感任务，至少保留经授权的匿名统计和可复核流程。</p><details><summary>两台系统平均费用与成功率都接近，最后还有什么值得比较？</summary><p>按风险和用户群查看尾部。少数高代价错误、长时间停顿、某一语言的系统性退化，都可能比整体均值差 0.1 分更重要。预先写下最低验收门槛，避免看到结果后改变权重。</p></details></section><h2 id="check">留一个问题</h2><p>一个版本的总体得分三个月没变，用户投诉却持续增加。你会怎样设计一次能解释这个现象的评测？</p><details><summary>展开一种分析思路</summary><p>冻结一份历史输入和一份近期输入，用两个版本交叉重放。分别按任务类型和用户群看条件错误率及流量权重，并核对实际工具和延迟。再抽查原有评分规则认为合格、用户实际拒绝的案例，判断问题来自分布变化还是指标遗漏。</p></details><h2 id="extra">课后实验与补充推导</h2><p class="note">下面是独立编写的教学扩展。可以直接展开感兴趣的实验，查看推导、实现或参考结果。</p><details class="more" id="L12-s8"><summary>先确定你要评的是方法、模型，还是服务</summary><p>假设你开发了一个新训练方法。基线沿用旧 tokenizer、旧数据和默认学习率。你的模型除了换训练方法，还多读了一遍代码语料。</p><p>结果程序题从 40% 提到 48%。这个结果足够说明新模型在这套题上的表现更好，但还不能分清新增数据和方法各自贡献多少。</p><p>同一个对比放在产品采购里，问题又变了。用户不一定在乎哪一层做了改进，关心的是八分钟内能否修复一个问题、是否破坏原有功能、一次成功要付多少成本。</p><p>此时限制所有模型只能生成同样数量的 token，可能反而与真实使用规则不一致。</p><div class="wrap"><table><tr><td>待检验命题</td><td>保持一致的部分</td><td>允许变化的部分</td></tr><tr><td>新训练算法提高样本效率</td><td>数据、初始模型、可见样本量</td><td>训练规则及合理调参</td></tr><tr><td>两个基础模型谁更善于判断</td><td>提示、评分协议、输入资料</td><td>模型及适配 tokenizer</td></tr><tr><td>哪个服务更适合开发团队</td><td>真实任务、时限、费用上限</td><td>工具、重试、模型组合</td></tr><tr><td>改写提示能否改善现有服务</td><td>后端、采样、任务抽样</td><td>提示与配套输出解析</td></tr></table></div><p>评测报告第一句话应能填入「对哪些人、在哪种预算下、完成哪类任务、以什么判成功」。这个句子如果写不清楚，再细致的显著性分析也只是在给一个模糊问题增加小数位。</p><details><summary>A 开了检索，B 没开。这次比较能回答哪些问题？</summary><p>若选购的是两套交付产品，检索是产品能力的一部分，应连同费用和可访问数据一起报告。若想识别语言模型本身的差异，检索必须控制一致，最好再做开关检索的交叉试验。</p></details></details><details class="more" id="L12-s1"><summary>怎样从 token 概率算出 perplexity（PPL）？</summary><p>假设一段话只有三个 token。模型给这三个实际出现的 token 分别打了 1/2、1/4 和 1/8 的概率。</p><p>把它们乘起来，整段的概率就是 1/64。</p><figure class="schema"><div class="legend">从验证文本到 perplexity</div><div class="picture"><svg aria-label="从验证文本到 perplexity" role="img" viewBox="0 0 668 81"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="4" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="79.0" y="32">固定 tokenizer</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="79.0" y="58">得到 token IDs</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="174" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="249.0" y="32">错开一位</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="249.0" y="58">按前缀求 logits</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="344" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="419.0" y="32">只取目标概率</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="419.0" y="58">累加负对数</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="514" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="589.0" y="32">除以计分数</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="589.0" y="58">对均值取 exp</text><path d="M154 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M324 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M494 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>先聚合每个位置的负对数概率，再做一次指数运算。滑动窗口中复用的上下文不能重复计分。</figcaption></figure><p>现在换一种问法。假如模型每一步都给正确的 token 相同的概率，要给多少，才能让整段的概率仍然是 1/64？</p><p>答案是 1/4，因为 (1/4)³ = 1/64。这个 1/4 就是三个概率的几何平均数。取倒数，得到 <strong>perplexity（PPL）= 4</strong>。</p><p>如果每一步都有四个等可能的候选，正确答案的概率恰好也是 1/4。两种情况给整段文本的概率相同。</p><p>回头看第一步，模型明明给了正确答案 1/2。所以 PPL 为 4 并不意味着每一步都在四选一。</p><div class="eq">H = −Σ log p(xₜ|x前文)/T　　PPL = exp(H)</div><p>这里的 H 是每个计分 token 的平均负对数概率，用自然对数计算。要合并两段文本的评测结果，先把 PPL 还原成 H。</p><p>假设第一段只有 1 个计分 token，PPL 为 2，第二段有 9 个，PPL 为 8。</p><p>十个位置合起来，PPL = exp((ln 2 + 9 ln 8)/10) ≈ 6.96。</p><p>直接把两个 PPL 平均得到 5，既给了短文本过高的权重，也跳过了取对数这一步。</p><aside class="lab" id="lab12"><h3>动手算一算</h3><div class="fields"><label>总负对数似然（自然对数）<input max="1000000000000.0" min="1e-10" step="any" type="number" value="600"/></label><label>有效位置<input max="1000000000000.0" min="1" step="1" type="number" value="300"/></label><label>原始字节数<input max="1000000000000.0" min="1" step="1" type="number" value="900"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">平均损失</option><option value="1">perplexity</option><option value="2">每字节比特</option></select></label><label>改变哪个输入<select class="axis"><option value="0">总负对数似然（自然对数）</option><option value="1">有效位置</option><option value="2">原始字节数</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>两个模型用了不同的 tokenizer 时，先固定原始文档和边界，再换算成 bits per byte 比较。</p><p>即使原文相同，每个 token 包含的信息量也可能不同。滑动窗口评估还要避免把重叠前缀重复计分。</p><p>perplexity 对许多预测变化敏感，却不直接测回答是否遵从用户的格式。</p></details><details class="more" id="L12-s9"><summary>怎样计算一篇长文的 perplexity？</summary><p>上下文上限只有 4 个输入位置，验证文档有 10 个 token。若切成互不重叠的窗口，每段开头的预测只能看见很短的历史。</p><p>若每次向右挪一格，代价更大，但可以让多数目标使用完整的 4 个条件位置。</p><p>这里采用「最多向模型送入四个前文位置，末行预测下一个词」的约定。没有额外 BOS，第一词不计分。</p><p>若框架只对窗口内部的相邻项打分，长度为 4 的窗口最多给最后一个目标提供 3 个前文位置。</p><p>两个约定相差一个位置，先写下索引。</p><div class="wrap"><table><tr><td>要计分的目标编号</td><td>输入下标，含两端</td><td>参与累计的目标数</td></tr><tr><td>1</td><td>0 到 0</td><td>1</td></tr><tr><td>2</td><td>0 到 1</td><td>1</td></tr><tr><td>3</td><td>0 到 2</td><td>1</td></tr><tr><td>4</td><td>0 到 3</td><td>1</td></tr><tr><td>5</td><td>1 到 4</td><td>1</td></tr><tr><td>9</td><td>5 到 8</td><td>1</td></tr></table></div><p>现在把步长改为 2。每次计算一段输入，缓存重叠历史，但只累加新出现的目标。如果把重叠区域也全部加入分母，同一篇文档中间的大量简单词会被重复计分。</p><p>总分变化可能来自权重变化，而不是上下文真的更有用。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> log,exp
+tokens=list('abacabadab')
+vocab=set(tokens)
+<strong>def</strong> evaluate(limit,stride):
+    <strong>assert</strong> 1&lt;=stride&lt;=limit
+    seen=[]
+    nll=0.
+    widths=[]
+    <strong>for</strong> first <strong>in</strong> range(1,len(tokens),stride):
+        end=min(first+stride,len(tokens))
+        start=max(0,(end-1)-limit)
+        <strong>for</strong> t <strong>in</strong> range(first,end):
+            context=tokens[start:t]
+            p=(1+context.count(tokens[t]))/(len(vocab)+len(context))
+            widths.append(len(context))
+            seen.append(t)
+            nll-=log(p)
+    <strong>assert</strong> seen==list(range(1,len(tokens)))
+    <strong>return</strong> widths,exp(nll/len(seen))
+<strong>for</strong> stride <strong>in</strong> [1,2,3,4]:
+    widths,ppl=evaluate(4,stride)
+    print('stride',stride,'histories',widths,'PPL',round(ppl,4))
+</pre><details><summary>查看示例运行结果</summary><pre>stride 1 histories [1, 2, 3, 4, 4, 4, 4, 4, 4] PPL 3.9875
+stride 2 histories [1, 2, 3, 4, 3, 4, 3, 4, 4] PPL 4.1808
+stride 3 histories [1, 2, 3, 2, 3, 4, 2, 3, 4] PPL 4.2917
+stride 4 histories [1, 2, 3, 4, 1, 2, 3, 4, 4] PPL 4.0805
+</pre></details></div><p>程序用一个明确的玩具模型模拟「近期出现过的词更容易预测」。窗口长度固定时，把步长设为 1 与 3。</p><p>先观察每个目标实际看到的历史长度，再看 perplexity。即使所有位置只计一次，步长改变仍可能改变条件分布。</p><details><summary>两个模型的最大上下文不同，怎样确定评测时的输入长度？</summary><p>如果要比较共享输入条件下的建模质量，可以固定同一窗口。如果要测真实长文使用价值，还应各自开放支持长度并报告运行成本。两组实验分别回答不同问题。</p></details><details><summary>两个模型在同一文本上的平均 loss 相同。你会怎样比较它们各自的错误？</summary><p>不一定。按内容词、标点、长程引用和文档开头分别统计，比较逐位置损失差的分布。少数高代价错误可以抵消大量小改进。</p></details></details><details class="more" id="L12-s2"><summary>同一张试卷为什么能考出不同成绩？</summary><p>以一道选择题为例。你可以要求生成一个字母，也可以计算每个完整选项接在题干后的概率。第一种会受格式解析影响，第二种会惩罚长答案，因为每多一个条件概率，总乘积通常就更小。</p><div class="eq">原始得分 s(y)=Σₜ log p(yₜ|x,y前文)；长度归一 s(y)/|y|</div><p>A 是一个词，概率 0.4。B 有两个词，各为 0.6。按整段概率，A 的 0.4 高于 0.36。</p><p>按每词几何平均，B 的 0.6 更高。两条规则衡量的问题不同，必须在看结果之前选定。</p><p>以 MMLU 一类考试为例，还要公开示例数量、选项顺序、是否给思考空间、如何提取答案。</p><p>对推理任务，可用参数变化或同构新题检查是否只记住熟悉模板。对抽象图形归纳题，输入表示本身也可能限制模型。</p><details><summary>把所有题改成自由生成后，评测误差的来源会怎样变化？</summary><p>自由生成更接近部分应用，却引入答案抽取、表达差异和裁判误差。若只想测候选辨别，可保留选项并随机化位置，同时单列格式错误率。</p></details></details><details class="more" id="L12-s10"><summary>从选择题的一个字母追到模型真正看到的字符串</summary><p>题干以「答案是」结束，候选写作 A、B、C、D。你可能以为只需要比较四个 token。</p><p>实际 tokenizer 可能把带空格的 A 编成一项，不带空格的 A 编成另一项，也可能把末尾的标点和字母合并。</p><p>在评分前，先对「完整题干加候选」编码，确认切分的公共前缀。</p><p>如果四个候选都共享同一个前缀，且答案只对应一个独立 token，比较它们的 logits 就与比较概率等价，因为分母相同。</p><p>若候选长度不同，后续条件前缀不同，分母也不同，不能把整串未经归一化的 logits 简单相加。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>log</mi><mi>p</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>t</mi></msub><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><msub><mi>z</mi><mrow><mi>t</mi><mo>,</mo><msub><mi>y</mi><mi>t</mi></msub></mrow></msub><mo>−</mo><mi>log</mi><msub><mo>∑</mo><mi>v</mi></msub><msup><mi>e</mi><mrow><msub><mi>z</mi><mrow><mi>t</mi><mo>,</mo><mi>v</mi></mrow></msub></mrow></msup><mo fence="true" form="postfix" stretchy="true">)</mo></mrow></mrow></math></div><p>例如候选 A 的唯一目标 logit 为 3，另一个词为 4。候选 B 的对应评分如果来自另一个提示，目标 logit 只有 1，另一个为 −3。</p><p>虽然 3 大于 1，目标概率却分别约为 0.269 与 0.982。不同上下文里的绝对分数没有统一零点。</p><p>再做一轮选项交换。把正确内容从 B 移到 D，保留其他文字，解析器同步更新答案键。如果模型持续选择 B，就要区分字母偏好与内容理解。</p><p>若换位置时还改变了示例顺序，就无法识别真正原因。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">固定题目含义</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">生成排列</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">更新答案键</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">映射回内容</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">分析分歧</text></svg></figure><details><summary>长度归一化如何影响候选答案之间的偏差？</summary><p>它把整段联合概率换成平均条件概率，偏好方向可能反转。很长的通用语句也可能得到较高平均值。应按任务语义预先选择，并在规则敏感时披露两种结果。</p></details></details><details class="more" id="L12-s11"><summary>MMLU、GPQA 和抽象推理各自漏掉什么？</summary><p>多学科考试给我们一个可复用的题目集合。MMLU 一类集合的覆盖广度能帮助发现偏科，但其选择题形式给了模型若干现成备选。</p><p>MMLU-Pro 等更难版本改变题目与干扰项后，旧分数与新分数不能直接拼成时间序列。</p><p>GPQA 等问题强调高专业门槛。困难可能来自多步推理，也可能来自没有记住某个专门事实。</p><p>给一组模型补上同一份参考材料，再做一次对照。如果差距几乎消失，原排名更可能受知识覆盖影响。</p><p>若答案本身有歧义，人工复核和多种可接受答案比单纯增加难题更有用。</p><p>ARC-AGI 风格的网格归纳给出少量输入输出对，再要求对新输入做同样变换。模型先要找到规则，再要精确执行。</p><p>将网格编码成字符、坐标列表或图像，改变了长度和邻接关系的表达。若想把失败归给抽象推理，应先排除网格解析和输出协议错误。</p><div class="wrap"><table><tr><td>干预</td><td>若成绩恢复</td><td>仍然排除不了什么</td></tr><tr><td>提供可靠参考材料</td><td>事实提取可能是限制</td><td>模型也许直接复制了答案</td></tr><tr><td>提供已知的中间规则</td><td>规则归纳可能困难</td><td>文字描述本身更清楚</td></tr><tr><td>允许结构化输出</td><td>格式错误占一部分</td><td>工具还可能改变搜索路径</td></tr><tr><td>替换同构新题</td><td>可检查对模板的依赖</td><td>新题难度可能不完全匹配</td></tr></table></div><details><summary>为什么不把这些题直接平均成一个能力指数？</summary><p>权重会隐含应用价值与替代关系。数学提高一分是否可以抵消安全任务下降一分，没有唯一答案。先列分项、最低门槛与实际任务混合，再决定是否需要总分。</p></details></details><details class="more" id="L12-s12"><summary>微平均、宏平均与一个会翻转的排名</summary><p>设模型甲处理常见任务 900 个，准确率 90%；罕见任务 100 个，准确率 40%。</p><p>模型乙分别是 85% 和 65%。按所有题直接平均，甲答对 850 个，乙答对 830 个，甲好两分。</p><p>若两类各占一半权重，甲得 65%，乙为 75%。</p><p>令常见任务比例为 w，甲减乙为 0.05w−0.25(1−w)。解得 w=5/6 是交点。</p><p>真实目标人群中常见任务比例一旦低于 83.33%，排名就改变。</p><aside class="lab" id="lab112"><h3>动手算一算</h3><div class="fields"><label>常见任务占比百分数<input max="100" min="0" step="any" type="number" value="90"/></label><label>每天任务数<input max="1000000000000.0" min="1" step="1" type="number" value="1000"/></label><label>常见错误代价<input max="1000000000000.0" min="1e-10" step="any" type="number" value="1"/></label><label>罕见错误代价<input max="1000000000000.0" min="1e-10" step="any" type="number" value="10"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">甲准确率百分数</option><option value="1">乙准确率百分数</option><option value="2">甲预期损失</option><option value="3">乙预期损失</option></select></label><label>改变哪个输入<select class="axis"><option value="0">常见任务占比百分数</option><option value="1">每天任务数</option><option value="2">常见错误代价</option><option value="3">罕见错误代价</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>注意第二个判断。甲即使按数量获胜，也可能带来更高的总错误代价。把罕见错误代价从 10 降到 1，看看预期损失与准确率的排序何时一致。</p><p>权重应来自真实目标或明确的情景，不能为了让偏爱的模型胜出而事后挑选。</p><details><summary>抽样时增加罕见任务的比例，怎样估计总体表现？</summary><p>多抽有助于估计罕见任务表现。若用抽样后的简单比例直接推回真实人群，就会偏。需要先估分层结果，再用真实人群权重汇总。报告样本数，防止很小的分组被误解为精确结论。</p></details></details><details class="more" id="L12-s20"><summary>相同的准确率，可以有完全不同的决策价值</summary><p>模型甲和模型乙各答对 80 道题。甲每一次都声称有八成把握。乙在正确的 80 题上报 99%，错误的 20 题上报 51%。</p><p>若必须每道都答，它们的准确率完全相同。若只能请人复核其中 20 题，乙的置信度排序却能把所有错误送去检查。</p><p>现在看校准。甲报 80% 的题中确实有 80% 正确，在这份样本上整体校准很好，但完全不能给题目排序。</p><p>乙能完美分开对错，两个分数档里的实际正确率却是 100% 和 0%，与报告的 99% 和 51% 并不相同。</p><p>排序能力、校准与最终正确率要分别检验。</p><p>在语言模型里，置信度从哪里来本身也是评测协议的一部分。可以读取给定选项集合归一化后的概率，可以要求模型报一个数，还可以独立采样后计算最常见答案的频率。</p><p>三者含义不同。语言模型给某串文本的概率还受长度和措辞影响，不能不经验证就当作命题为真的概率。</p><div class="wrap"><table><tr><td>数字</td><td>直接描述的对象</td><td>容易误用的地方</td></tr><tr><td>候选归一概率</td><td>给定候选与模板内的相对分数</td><td>选项不完整时仍会合计为一</td></tr><tr><td>自述把握程度</td><td>模型按指令生成的数字</td><td>可能受礼貌、措辞和示例锚定</td></tr><tr><td>多次采样一致率</td><td>采样分布中的答案集中程度</td><td>稳定重复同一错误也会很高</td></tr><tr><td>独立验证器得分</td><td>验证器基于已有证据的预测</td><td>可能遗漏未知错误类型</td></tr></table></div><details><summary>若只能保留一条置信度指标，如何先判断它有没有用？</summary><p>先明确用途。用于排队复核，测高风险样本能否排在前面。用于期望成本计算，检查分数与真实频率的对应。用于解释给用户，额外检验表达是否让人误解其覆盖范围。</p></details></details><details class="more" id="L12-s21"><summary>手算一张可靠性表，找到被总体平均遮住的问题</summary><p>下面是一百道题的教学记录。每道题都有最终答案、是否正确和一个事先保存的置信度。将分数完全相同的题放在同一组，计算该组正确率，再将正确率减去报告分数。</p><p>正值表示模型在这个分组里偏保守，负值表示偏自信。</p><div class="wrap"><table><tr><td>报告把握</td><td>题数</td><td>正确</td><td>实际正确率</td><td>实际减报告</td></tr><tr><td>50%</td><td>30</td><td>17</td><td>56.67%</td><td>+6.67 个百分点</td></tr><tr><td>60%</td><td>20</td><td>14</td><td>70%</td><td>+10 个百分点</td></tr><tr><td>70%</td><td>20</td><td>15</td><td>75%</td><td>+5 个百分点</td></tr><tr><td>80%</td><td>15</td><td>11</td><td>73.33%</td><td>−6.67 个百分点</td></tr><tr><td>90%</td><td>10</td><td>7</td><td>70%</td><td>−20 个百分点</td></tr><tr><td>99%</td><td>5</td><td>2</td><td>40%</td><td>−59 个百分点</td></tr></table></div><p>一共答对 66 题。把每档人数乘分数再相加，模型预计答对 66.95 题，整体非常接近。</p><p>若只看这两个数的差，会认为误差不足一个百分点。但把每档偏差先取绝对值再按人数加权，得到 10.95 个百分点。</p><p>低分段的保守与高分段的自信此前相互抵消。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><msub><mo>∑</mo><mi>b</mi></msub><mfrac><mrow><msub><mi>n</mi><mi>b</mi></msub></mrow><mrow><mi>N</mi></mrow></mfrac><mrow><mo fence="true" form="prefix" stretchy="true">|</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>−</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">f</mi></mrow><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo fence="true" form="postfix" stretchy="true">|</mo></mrow></mrow></math></div><p>这里不必把最后一档 40% 当成一个精确总体结论。五道题多对一道就变成 60%。若用很细的区间，每格样本太少，绝对值会把随机波动也算进去。</p><p>若把所有题塞进一格，正负偏差又会互相抵消。应保留各格计数、分箱规则及分层不确定性。</p><details><summary>调分箱边界直到 ECE 最小，为什么即使模型完全没变也可能得到好结果？</summary><p>合并正负偏差相反的分组即可降低数值。应提前固定规则，并同时报告可靠性表、计数及不依赖分箱的评分。用开发集选校准方法后在独立集评估。</p></details></details><details class="more" id="L12-s22"><summary>从两种正确评分规则推回真实概率</summary><p>设某类任务真实成功概率为 q，模型报告 p，最终成功指示 y 取 0 或 1。Brier 分数用 (p−y)²。</p><p>若成功，误差是 (1−p)²。若失败，误差是 p²。将两者按 q 加权，再配方。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mi>y</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo stretchy="false">]</mo><mo>=</mo><mi>q</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo><msup><mi>p</mi><mn>2</mn></msup><mo>=</mo><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mi>q</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math></div><p>右侧第二项不由模型决定，第一项只有在 p=q 时最小。这给出了「如实报告概率在期望下最有利」的直接证明。</p><p>注意这并不意味着单题报告 80% 后答错就能立刻认定报告不诚信，概率判断需要多次同类事件评估。</p><p>另一种是对数损失。若报告 0.99 却失败，损失为 −log 0.01，约 4.605。</p><p>若报告 0.6 却失败，损失只有约 0.916。它对极端自信的错误特别敏感。以 q 为真分布，报告 p 相比报告 q 的额外期望损失就是两个伯努利分布的 KL 散度。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mi>q</mi><mi>log</mi><mi>p</mi><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo><mi>log</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mi>‖</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math></div><p>两种规则都鼓励真实概率，却对极端错误的代价不同。工程实现若把概率裁剪到一个很小正数，应保存裁剪阈值。</p><p>否则一个系统输出精确零带来的无穷大，可能在报告中变成任意一个由实现者选定的有限值。</p><details><summary>模型从来只报 0 和 1。用对数损失评分会发生什么？</summary><p>若一次自信预测错误，理想对数损失就为无穷大。若只能拿到硬标签，先报告准确率和错误结构，另行说明缺少概率。不要随意给硬标签附上假定置信度。</p></details></details><details class="more" id="L12-s23"><summary>把低分题交给人，错误率为什么先降后升？</summary><p>设门槛为 t，只自动回答分数不低于 t 的题。保留数量除以总题数得到覆盖率。保留部分的错误数除以保留数叫选择性风险。</p><p>下方程序从同一张可靠性表重新计算全部门槛。因为本例恰好一百题，保留题数在数值上也等于覆盖百分数。</p><div class="bench" data-points='[["50", "100", "34", "0.2414"], ["60", "70", "30", "0.23772"], ["70", "50", "30", "0.24481"], ["80", "30", "33.33333", "0.28135"], ["90", "15", "40", "0.3627"], ["99", "5", "60", "0.5881"]]'><small>参数实验　/　6 组结果</small><div class="rail"><button aria-label="上一组">−</button><label>最低置信度百分数<select><option>50</option><option>60</option><option>70</option><option>80</option><option>90</option><option>99</option></select></label><button aria-label="下一组">＋</button></div><div class="plots"><div class="trace"><div><span>自动回答题数</span><b></b></div><svg aria-label="自动回答题数" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="33" x="106" y="30">100</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="11" x="106" y="109">5</text><polyline fill="none" points="116.00,25.00 200.80,49.95 285.60,66.58 370.40,83.21 455.20,95.68 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>最低置信度百分数 50 · 100</title></circle><circle cx="200.8" cy="49.94736842105263" data-j="1" r="4"><title>最低置信度百分数 60 · 70</title></circle><circle cx="285.6" cy="66.57894736842105" data-j="2" r="4"><title>最低置信度百分数 70 · 50</title></circle><circle cx="370.4" cy="83.21052631578948" data-j="3" r="4"><title>最低置信度百分数 80 · 30</title></circle><circle cx="455.2" cy="95.6842105263158" data-j="4" r="4"><title>最低置信度百分数 90 · 15</title></circle><circle cx="540.0" cy="104.0" data-j="5" r="4"><title>最低置信度百分数 99 · 5</title></circle><text x="116.0" y="132">50</text><text x="285.6" y="132">70</text><text x="540.0" y="132">99</text></svg></div><div class="trace"><div><span>自动回答中的错误率 %</span><b></b></div><svg aria-label="自动回答中的错误率 %" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="30">60</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="109">30</text><polyline fill="none" points="116.00,93.47 200.80,104.00 285.60,104.00 370.40,95.22 455.20,77.67 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="93.46666666666667" data-j="0" r="4"><title>最低置信度百分数 50 · 34</title></circle><circle cx="200.8" cy="104.0" data-j="1" r="4"><title>最低置信度百分数 60 · 30</title></circle><circle cx="285.6" cy="104.0" data-j="2" r="4"><title>最低置信度百分数 70 · 30</title></circle><circle cx="370.4" cy="95.22222222222221" data-j="3" r="4"><title>最低置信度百分数 80 · 33.33333</title></circle><circle cx="455.2" cy="77.66666666666667" data-j="4" r="4"><title>最低置信度百分数 90 · 40</title></circle><circle cx="540.0" cy="25.0" data-j="5" r="4"><title>最低置信度百分数 99 · 60</title></circle><text x="116.0" y="132">50</text><text x="285.6" y="132">70</text><text x="540.0" y="132">99</text></svg></div><div class="trace"><div><span>保留样本 Brier 分数</span><b></b></div><svg aria-label="保留样本 Brier 分数" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="66" x="106" y="30">0.5881</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="109">0.23772</text><polyline fill="none" points="116.00,103.17 200.80,104.00 285.60,102.40 370.40,94.16 455.20,75.82 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="103.1694636413675" data-j="0" r="4"><title>最低置信度百分数 50 · 0.2414</title></circle><circle cx="200.8" cy="104.0" data-j="1" r="4"><title>最低置信度百分数 60 · 0.23772</title></circle><circle cx="285.6" cy="102.40173689682587" data-j="2" r="4"><title>最低置信度百分数 70 · 0.24481</title></circle><circle cx="370.4" cy="94.16304813161274" data-j="3" r="4"><title>最低置信度百分数 80 · 0.28135</title></circle><circle cx="455.2" cy="75.82103031415" data-j="4" r="4"><title>最低置信度百分数 90 · 0.3627</title></circle><circle cx="540.0" cy="25.0" data-j="5" r="4"><title>最低置信度百分数 99 · 0.5881</title></circle><text x="116.0" y="132">50</text><text x="285.6" y="132">70</text><text x="540.0" y="132">99</text></svg></div></div><p class="tip">选择参数或点击曲线查看同一组结果。横轴按实验顺序等距排列，三幅图各用自己的纵轴范围。</p><details class="sheet"><summary>展开全部测量值</summary><div class="wrap"><table><tr><td>最低置信度百分数</td><td>自动回答题数</td><td>自动回答中的错误率 %</td><td>保留样本 Brier 分数</td></tr><tr><td>50</td><td>100</td><td>34</td><td>0.2414</td></tr><tr><td>60</td><td>70</td><td>30</td><td>0.23772</td></tr><tr><td>70</td><td>50</td><td>30</td><td>0.24481</td></tr><tr><td>80</td><td>30</td><td>33.33333</td><td>0.28135</td></tr><tr><td>90</td><td>15</td><td>40</td><td>0.3627</td></tr><tr><td>99</td><td>5</td><td>60</td><td>0.5881</td></tr></table></div></details></div><div class="program"><button>复制代码</button>PYTHON 3 · 复现实验<pre><strong>from</strong> math <strong>import</strong> log
+# 置信度按百分数记，每一档保留题数与正确数
+table=[(50,30,17),(60,20,14),(70,20,15),(80,15,11),
+       (90,10,7),(99,5,2)]
+<strong>def</strong> evaluate(threshold):
+    kept=[row <strong>for</strong> row <strong>in</strong> table <strong>if</strong> row[0]&gt;=threshold]
+    n=sum(m <strong>for</strong> p,m,c <strong>in</strong> kept)
+    right=sum(c <strong>for</strong> p,m,c <strong>in</strong> kept)
+    brier=sum(c*(1-p/100)**2+(m-c)*(p/100)**2 <strong>for</strong> p,m,c <strong>in</strong> kept)/n
+    nll=-sum(c*log(p/100)+(m-c)*log(1-p/100) <strong>for</strong> p,m,c <strong>in</strong> kept)/n
+    risk=100*(n-right)/n
+    <strong>assert</strong> 0&lt;=brier&lt;=1 <strong>and</strong> nll&gt;=0
+    <strong>return</strong> n,risk,brier
+<strong>for</strong> t,_,_ <strong>in</strong> table:
+    print(t,*evaluate(t))</pre><details><summary>查看示例运行结果</summary><pre>50 100 34.0 0.24140499999999998
+60 70 30.0 0.23772142857142856
+70 50 30.0 0.24481000000000003
+80 30 33.333333333333336 0.28135
+90 15 40.0 0.3627
+99 5 60.0 0.5881
+</pre></details></div><p>门槛从 50 提高到 60，删掉 30 题，其中 13 道错误。剩余 70 题有 21 道错，风险从 34% 降到 30%。</p><p>门槛到 90，只保留 15 题，其中竟有 6 道错误，风险回到 40%。到 99，剩五题错三道。</p><p>模型最信任的一组恰好包含了最集中的系统性误判。</p><p>在每次错误损失 10 个成本单位、人工复核成本 2、人工可完全纠正的简化条件下，全部自动回答花 340。</p><p>门槛 60 花 21×10+30×2=270，门槛 90 花 6×10+85×2=230。</p><p>若全交人工只需 200，单看这些策略甚至没有自动化优势。真实决策还要受人工容量和等待时间约束。</p><details><summary>为什么保留样本的错误率变高，错误总数仍可能下降？</summary><p>覆盖的分母下降得更快。门槛 90 时只错 6 道，远少于全部自动时的 34 道。需要把错误总量、条件风险、人工转交量和最终成本放在同一张表里。</p></details></details><details class="more" id="L12-s3"><summary>聊天偏好怎样变成一个排名？</summary><p>同一提示让两个匿名模型作答，随机交换左右位置，再收集胜负和平局。Bradley–Terry 模型给每个系统一个实数强度。</p><p>若强度差是 ln 3，前者获胜概率就是 3/4。</p><div class="eq">P(A胜B)=1/(1+exp(−(sA−sB)))</div><p>只看差值，给所有分数加同一个常数不会改变预测。若两个模型从没通过任何对手相连，它们的相对位置也缺少依据。</p><p>Elo 式在线更新则根据实际结果与预期差调整评分。抽样人群和问题类型会改变排名。</p><p>模型裁判可以扩大覆盖面，也可能偏好更长、更有条理或与自己写法接近的文本。抽取一批由人独立评分，做左右互换、遮蔽身份和长度分桶。</p><p>裁判一致性高也不一定事实正确，必要时还要查证。</p></details><details class="more" id="L12-s13"><summary>从偏好票数推到 Bradley–Terry 和 Elo</summary><p>设两个匿名回答的质量分数分别为 sA 和 sB。定义差值 d=sA−sB，用 sigmoid 把它映射到胜率。</p><p>若 A 在无平局的 100 次独立比较中获胜 70 次，最大似然估计会让模型预测胜率等于观察频率。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℓ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mn>70</mn><mi>log</mi><mi>σ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>+</mo><mn>30</mn><mi>log</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"></mspace><msup><mi>ℓ</mi><mi>′</mi></msup><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mn>70</mn><mo>−</mo><mn>100</mn><mi>σ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></math></div><p>令导数为零，得到 d=log(70/30)≈0.847。采用经典以 10 为底、尺度为 400 的 Elo 表达，等价分差约为 147.2。</p><p>两者只是把同一胜率投到不同尺度，数字大小不能跨评分体系比较。</p><p>如果甲从未输过，极大似然会推动分差不断增大。实际榜单需要更多对手、正则化或统计先验。若平局按半胜处理，则隐含把它当作一半成功。</p><p>若大量平局来自「两者都答得很差」，这个处理会隐藏绝对质量问题。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> exp
+games=[(0,1,70,30),(1,2,65,35),(0,2,52,48)]
+<strong>def</strong> fit(data,penalty):
+    score=[0.]*3
+    <strong>for</strong> step <strong>in</strong> range(500):
+        g=[-penalty*x <strong>for</strong> x <strong>in</strong> score]
+        <strong>for</strong> i,j,win,lose <strong>in</strong> data:
+            p=1/(1+exp(score[j]-score[i]))
+            delta=win-(win+lose)*p
+            g[i]+=delta
+            g[j]-=delta
+        score=[x+.005*d <strong>for</strong> x,d <strong>in</strong> zip(score,g)]
+        avg=sum(score)/len(score)
+        score=[x-avg <strong>for</strong> x <strong>in</strong> score]
+    <strong>return</strong> score
+s=fit(games,.1)
+print('strengths',[round(x,3) <strong>for</strong> x <strong>in</strong> s])
+<strong>for</strong> i,j,w,l <strong>in</strong> games:
+    predicted=1/(1+exp(s[j]-s[i]))
+    print(i,j,'observed',w/(w+l),'fit',round(predicted,3))
+<strong>assert</strong> abs(sum(s))&lt;1e-9
+</pre><details><summary>查看示例运行结果</summary><pre>strengths [0.298, -0.068, -0.23]
+0 1 observed 0.7 fit 0.591
+1 2 observed 0.65 fit 0.541
+0 2 observed 0.52 fit 0.629
+</pre></details></div><p>程序固定每轮更新后所有分数的均值为零，消除任意整体平移。正则项让完全分离的对手也有有限解。</p><p>把最后一个模型与其余所有模型的比赛都删除，观察正则化仍能给它一个数字，但这个数字已经没有跨组事实依据。</p><details><summary>A 胜 B、B 胜 C、C 又胜 A。拟合程序会怎样处理这组结果？</summary><p>不会。它会尝试找到一组能折中拟合所有票数的一维分数。此时要看成对预测残差与不同任务分组。循环偏好可能来自人群混合或能力互补，单一排名不能表达全部关系。</p></details></details><details class="more" id="L12-s14"><summary>把裁判模型也当成需要评测的系统</summary><p>假设裁判给出了甲胜乙的结论。先不问它写的理由是否漂亮，把两个回答在完全相同的题目中换个次序。</p><p>第一轮左侧是甲，第二轮左侧是乙。若都选左侧，说明有位置敏感性。只有把选择映射回答案身份，才能统计一致性。</p><div class="wrap"><table><tr><td>第一次选项</td><td>交换后选项</td><td>按答案身份解释</td></tr><tr><td>左</td><td>右</td><td>两次都支持甲</td></tr><tr><td>右</td><td>左</td><td>两次都支持乙</td></tr><tr><td>左</td><td>左</td><td>位置变化导致答案身份改变</td></tr><tr><td>右</td><td>右</td><td>同样不一致，需要复核</td></tr></table></div><p>对长度偏好也做控制。给出事实完全一致的短版与加入重复句的长版。若强烈偏向长版，不能据此直接扣掉每个长回答的分数，因为真实任务中长度有时确实代表覆盖更多条件。</p><p>可以在相近长度内比较，另将必须列出细节的任务单独标记。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">抽取人类金标</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">隐藏模型身份</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">交换回答顺序</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">检查不同分组</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">送回争议样本</text></svg></figure><p>评估裁判与人工一致性时，用一套独立的人类标注集。若题目是事实型，至少需要一条独立证据路径，而不是只让另一台风格相似的语言模型复述。</p><p>还要保留明显不合格、证据不足和两者都合格的样本，避免被强迫二选一。</p><details><summary>若 95% 的样本都是合格答案，裁判永远给通过，也有 95% 准确率，怎样暴露它？</summary><p>单列不合格样本被检出的比例、合格样本被误判的比例和两类的样本量。可以额外构造平衡的挑战集看辨别力，再用实际人群比例估算部署风险。</p></details></details><details class="more" id="L12-s24"><summary>把一道开放式问答变成可复查的校准评测</summary><p>先从独立问题集中抽样，按领域、语言、长短与是否需要外部证据分层。让模型在接触评分依据前提交答案和分数。</p><p>独立评审对最终答案判定正确、错误、题目歧义或依据不足。若一条回答包含多个事实，事先确定是每个事实单独打分，还是整段全部正确才算通过。</p><p>用一部分开发题拟合温度或其他校准映射。对于二分类置信度，一个严格单调的映射保持排序，能改善绝对数值，却无法把上面那五个高分错误移到队列前面。</p><p>若瓶颈在排序，就需要新的证据、独立检查器或能区分任务类型的特征。再次训练之后仍要用从未参与选型的数据复核。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">先封存回答</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">独立核对事实</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">分层可靠性表</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">设复核预算</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">留出集验收</text></svg></figure><p>最后拿出排名最靠前的错误，逐条检查其共同原因。一次错误是单位换算问题，一次是用户问了错误前提，一次是系统检索到了同名实体，一次是评分脚本不接受同义答案。</p><p>它们会在同一张可靠性图上看起来完全一样，修复方法却分别落在推理、提问澄清、证据检索与评测实现。</p><details><summary>只收集转交人工的低分问题，能评估系统的哪些性质？</summary><p>不能从选择性观察的低分题恢复整个分布。应在自动通过流保留随机抽查，并保存抽样概率。若不同分层抽查比例不同，估计整体错误量时需要相应加权。</p></details><details><summary>一个校准映射在旧题上表现很好，换一批新文档后首先应当测什么？</summary><p>按来源与时间切片重新检查基准正确率、分数分布、每档样本量及高分错误。若发生分布变化，旧映射可能不再适用。先在新开发集重估，再冻结独立测试集。</p></details></details><details class="more" id="L12-s4"><summary>智能体究竟在测模型还是工具？</summary><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">用户任务</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">模型提议</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">工具与环境</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">观察再决策</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">外部验收</text></svg></figure><p>一个编程智能体由模型、检索、上下文整理、工具接口和重试规则共同组成。SWE-bench 类型任务的结果取决于固定代码版本、依赖、测试覆盖和时间预算。</p><p>若只换模型，应保持其他条件尽量一致。若比较整套产品，则允许不同策略，但要同报资源代价。</p><p>安全评测也需要正反例。只奖励拒绝会让总是拒绝的模型显得很好。把有害请求与语义相近的正当请求分开统计，兼顾不当响应和过度拒绝。</p><p>真实交互有助于提高代表性，使用前还要处理隐私与授权。</p></details><details class="more" id="L12-s7"><summary>pass@k 怎样从有限样本估出来？</summary><p>同一道编程题生成 n=10 份代码，其中 c=3 份通过测试。你想知道从这十份中不放回抽两份，至少一份正确的概率。</p><p>所有无序二元组有 45 个，两份全错的组合有 21 个，所以成功概率是 24/45≈53.3%。</p><p>为什么要先数全错的组合？</p><p>如果直接去数成功，可以抽到一对正确，也可以抽到一对一错，还得避免同一对被数两遍。失败只有一种情形，从 7 份错误代码里任意取两份。</p><div class="eq">全部配对 10 × 9 ÷ 2 = 45　　全错配对 7 × 6 ÷ 2 = 21</div><p>这里除以 2，因为先取甲再取乙和先取乙再取甲是同一个集合。推广到 k 个候选，失败比例就是从 n−c 个错误里取 k 个的组合数，除以从全部 n 个里取 k 个的组合数。</p><p>这个指标允许用测试找出成功样本，无法保证真实用户能从中挑对。</p><div class="eq">pass@k = 1 − C(n−c,k)/C(n,k)</div><p>另一种写法 1−0.7²=51% 对应把成功率当作已知 0.3 的独立重复尝试。有限样本估计时，利用所有不重复子集可以避免把同一份结果重复抽到。</p><p>若 n−c 小于 k，全错组合数为零。</p><p>现在换成两道题。第一题十份全对，第二题十份全错。逐题算 pass@2 再平均是 50%。</p><p>若把二十份混成一池，你就允许从第一题抽到的正确代码替第二题作答，结果会严重失真。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">每题独立采样</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">执行并计数</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">逐题算组合</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">按题平均</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">分组看误差</text></svg></figure><details><summary>你会怎样估计 pass@k 与线上用户实际成功率之间的关系？</summary><p>只有存在可靠验收器能在候选中选出正确答案，或用户能识别好答案时才有机会。若线上只能用另一个模型挑选，应实测选择器的成功率并计入成本。</p></details><details><summary>若只允许一半题多试几次，怎样比较两个系统？</summary><p>固定整组题的时间、生成位置或费用上限，让各自策略分配预算。再同时报告平均成功率、每题成本分布和未尝试的题数，防止通过跳过难题提高表面成绩。</p></details></details><details class="more" id="L12-s27"><summary>修订基准后分数变了，提升究竟来自哪里？</summary><p>课程提到 SWE-bench Verified 与高质量修订题集。想象旧版有 100 道题，系统 A 对 70，B 对 72。</p><p>复核后判定其中十题存在题面或测试问题，A 在这些题里对 4，B 对 9。只看剩下的 90 题，A 是 66/90，B 是 63/90，排名反转。</p><p>整个过程中没有更新任何模型。</p><p>这时至少要报告三列。原版成绩记录与旧工作可比的结果。共同有效子集揭示移除问题题目的影响。</p><p>新修订题重新运行，测评分器和环境变化的影响。若把删题、改题与模型更新放在同一列，就没有办法归因。</p><div class="wrap"><table><tr><td>阶段</td><td>模型 A</td><td>模型 B</td><td>解释</td></tr><tr><td>旧版 100 题</td><td>70%</td><td>72%</td><td>原始排名</td></tr><tr><td>被标记的 10 题</td><td>40%</td><td>90%</td><td>差异集中在待审核题</td></tr><tr><td>共同有效 90 题</td><td>73.33%</td><td>70%</td><td>未改模型，只改评价范围</td></tr></table></div><p>再考虑一个智能体基准。某个测试只检查目标文件是否出现，完全不看文件中的内容。一个始终写空文件的极简策略也能通过。</p><p>先做「完全不行动」「只生成空结果」「提供一个合理但缺关键条件的结果」等负对照，再做已知正确结果的正对照。</p><p>若负对照高分，先修评测，再谈模型能力。</p><details><summary>审核员看见两台模型的身份以后才决定删哪道题，会出现什么偏差？</summary><p>删题规则可能无意中偏向某一方。尽量先按匿名题目和独立标准判定有效性，再解盲统计。保存所有排除理由，并做包含与剔除争议题的敏感性分析。</p></details></details><details class="more" id="L12-s30"><summary>将评测版本锁定到一条实际预测</summary><p>把题面、候选顺序、完整提示、模型返回、解析结果和评分规则分开存。先用旧规则在旧回答上重跑，确保重放能得到原分。</p><p>接着只换评分器，测已保存回答的重新判分差。最后才用新模型生成新回答。这样当排行榜突然变化，可以分辨是模型真的换了行为，还是评分器终于接受另一种等价写法。</p><p>例如 100 个问题中旧模型原来计 72 个正确。检查发现三条输出在数值后带了允许的单位，被旧提取规则误拒。</p><p>修复后旧输出为 75，新模型按新规则为 77。发布时应说同规则下多了两题，同时披露评分修订给旧结果带来的三题变化。</p><p>将两种变化合计为五题模型进步，会让后续训练者追错方向。</p><details><summary>历史回答没有保存，只剩总成绩。改版后怎样处理跨版本比较？</summary><p>通常无法精确修正。能重跑原模型时保留版本与采样限制，另行测量。若无法重跑，就把两版分数分开标注，避免将未经核对的差值当成改进证据。</p></details></details><h2 id="driving">自动驾驶 · 轨迹误差更低，为什么闭环里反而表现更差？</h2><p class="note">教学扩展　·　Evaluation　　<a href="Autonomous-Driving.html#av12">进入整篇专题 ↗</a></p><p>假设路口有两种合理的驾驶方式。较早地减速，等骑车人通过。或者在他还很远时先通过。日志只记录了其中一种。一个与记录不同的方案不一定错，一个处处贴近记录的方案也未必能应对自己造成的新局面。</p><p>先想一个更小的例子。真实终点在左侧 2 米或右侧 2 米，各占一半。若用平方误差训练单个点，预测中间的 0 米，期望平方误差是 4。始终预测左侧，期望误差却是 8。中间在数学上更优，即使那里恰好是一块不能通行的隔离带。</p><p><strong>误差衡量的是预先定义的相似性。规划需要评估行动产生的后果。</strong></p><figure><div class="wrap"><svg role="img" aria-label="开环 · 与日志未来比较" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">开环</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">固定历史观测</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">一次生成轨迹</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">与日志未来比较</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>开环 · 与日志未来比较</figcaption></figure><figure><div class="wrap"><svg role="img" aria-label="闭环 · 策略重新决策" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">闭环</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">策略输出动作</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:11.7px">环境推进并产生新观测</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">策略重新决策</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>闭环 · 策略重新决策</figcaption></figure><p>nuPlan 提供闭环规划评测的研究框架。NAVSIM 采用非反应式模拟，在固定的其他参与者行为下评价候选轨迹。两种实验能够回答的问题不同。如果要论证「骑车人会因为自车让行而改变速度」，固定回放没有生成这种反应。</p><p>给 A、B 两版模型相同的起始场景。先看预测分布、轨迹误差，再看闭环中的碰撞、越界、进度、舒适性和超时。按遮挡长短、夜间和道路结构拆开，并报告同一事件上 A 改善和 B 改善的次数。切换模拟器行为模型，检查排名是否稳定。</p><p>假设 300 个独立事件里两版都没有失败。是不是已经能说失败率低于千分之一了？</p><p>若每个事件失败概率相同，记作 p。连续 n 次均未失败的概率是 (1−p)ⁿ。令它等于 0.05，解出单侧 95% 置信上限。</p><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">u</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mn>0.05</mn><mrow><mn>1</mn><mo>&#x0002F;</mo><mi>n</mi></mrow></msup></mrow></math></div><p>代入 300，上限约为 0.994%，还远大于千分之一。如果 300 帧来自同一次事件，连独立试验这个前提都不成立。</p><div class="lab" id="avrisk"><button>复原</button><strong>没有观察到失败，可以排除多大的失败概率？</strong><div class="fields"><label>独立事件数<output></output><input value="300" type="range" min="10" max="10000" step="10"></label><label>单侧置信水平 · %<output></output><input value="95" type="range" min="90" max="99" step="1"></label></div><div class="answer" aria-live="polite"></div><small>仅适用于固定试验次数、独立同分布的 Bernoulli 事件，且观察到零次失败。</small></div><p><strong>如果 B 的碰撞更少但进度也大幅下降，你会怎样向团队解释结果？</strong></p><details><summary>展开一种分析思路</summary><p>先检查是否出现长时间停滞、超时或提前终止。统一有效曝光和任务完成口径，分别报告约束违规、进度与完成率，再检查初始状态和对方行为模型。在这些结果明确之前，不把更低的单项碰撞率解读为整体能力提高。</p></details><p class="paper"><a href="https://arxiv.org/abs/2106.11810">nuPlan · 闭环规划评测 ↗</a></p><p class="paper"><a href="https://arxiv.org/abs/2406.15349">NAVSIM · 非反应式模拟 ↗</a></p><p class="paper"><a href="https://arxiv.org/abs/2306.07962">Dauner 等 · 短期规划与长期轨迹预测 ↗</a></p><h2 id="sources">课程资料与编写说明</h2><p class="note">主体按《视频内容总结》中可读取的回答排版，保留讲解顺序。图表和交互演示按文字、参数和可恢复的数据重建，部分图为重新绘制的教学示意。原回答中给出的时间范围可用于粗略定位。</p><p class="end"><a href="https://cs336.stanford.edu/lectures/?trace=lecture_12">官方讲义 ↗</a>　<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV">课程播放列表 ↗</a>　<a href="https://cs336.stanford.edu/">Stanford CS336 ↗</a></p><div class="navend"><a href="Lecture-11.html">← 第 11 讲</a><a href="index.html">全书目录</a><a href="Lecture-13.html">第 13 讲 →</a></div></article></main><script>const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement
+q('#tone').onclick=()=>root.classList.toggle('dark');root.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+q('#menu').onclick=()=>q('nav').classList.toggle('show')
+q('nav').onclick=e=>{if(e.target.closest('a'))q('nav').classList.remove('show')}
+q('#find').oninput=e=>{let s=e.target.value.toLowerCase().trim();for(let a of all('nav a'))a.hidden=!a.textContent.toLowerCase().includes(s)}
+let links=all('nav a'),heads=links.map(a=>q(a.hash)),last
+function track(){let j=0;for(let i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top>105)break;j=i}
+if(last!==j){links[last]?.classList.remove('active');last=j;let a=links[j];a.classList.add('active');let r=a.getBoundingClientRect();if(innerWidth>1000&&(r.bottom>innerHeight-20||r.top<70))q('nav').scrollTop+=r.top-innerHeight*.45}
+q('#read').style.width=100*scrollY/Math.max(1,root.scrollHeight-innerHeight)+'%'}
+onscroll=track;track()
+
+all('.snippet pre').forEach(p=>{let btn=document.createElement('button');btn.textContent='复制';p.parentNode.insertBefore(btn,p);btn.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);btn.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='已选中'}setTimeout(()=>btn.textContent='复制',1500)}})
+
+const pref='cs336-reader-theme'
+function setTheme(dark){root.classList.toggle('dark',dark);q('#tone').textContent=dark?'浅色':'深色'}
+let opt;try{opt=localStorage.getItem(pref)}catch{}
+setTheme(opt?opt==='1':matchMedia('(prefers-color-scheme:dark)').matches)
+q('#tone').onclick=()=>{let b=!root.classList.contains('dark');setTheme(b);try{localStorage.setItem(pref,b?'1':'0')}catch{}}
+function focusPart(id){
+ const el=document.getElementById(id);if(!el)return
+ for(let a=el;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true
+ el.scrollIntoView();track()
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(!a)return
+ let link=a.getAttribute('href')||''
+ if(link.startsWith('#')){
+   e.preventDefault()
+   if(window===parent)history.replaceState(null,'',link)
+   else if(parent.mark)parent.mark(link.slice(1))
+   focusPart(link.slice(1))
+ }
+ if(/^(index|Autonomous-Driving|Lecture-\d+)\.html/.test(link)&&window!==parent&&parent.turn){e.preventDefault();parent.turn(link)}
+})
+if(location.hash&&window===parent)focusPart(location.hash.slice(1))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')q('nav').classList.remove('show')})
+for(let a of all('a[href^=http]')){a.target='_blank';a.rel='noopener noreferrer'}
+</script><script>(()=>{
+;(()=>{const loss=(n,d)=>1.69+406.4/n**.34+410.7/d**.28
+const fmt=x=>!Number.isFinite(x)?'超出范围':x&& (Math.abs(x)<.0001||Math.abs(x)>1e9)?x.toExponential(3):(+x.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:8})
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const met=xs=>tb(['观察量','当前值'],xs.map(([k,v])=>[k,typeof v==='number'?fmt(v):v]))
+function plot(fs,x0,x1,keys,caption){
+ let data=fs.map(f=>Array.from({length:81},(_,i)=>f(x0+i*(x1-x0)/80))),lo=Math.min(...data.flat()),hi=Math.max(...data.flat()),colors=['#148272','#c26733','#597cc2']
+ return '<svg viewBox="0 0 560 210" role="img" aria-label="'+caption+'"><path d="M84 14V178H538" fill="none" stroke="var(--quiet)"/>'+data.map((v,k)=>'<polyline fill="none" stroke="'+colors[k]+'" stroke-width="3" points="'+v.map((y,j)=>(84+454*j/80)+','+(175-155*(y-lo)/(hi-lo||1))).join(' ')+'"/>').join('')+'<text x="4" y="24">'+fmt(hi)+'</text><text x="4" y="172">'+fmt(lo)+'</text><text x="85" y="199">'+fmt(x0)+'</text><text x="535" y="199" text-anchor="end">'+fmt(x1)+'</text></svg><div>'+keys.map((x,i)=>'<span style="color:'+colors[i]+'">━ '+x+'</span>').join('　')+'</div><small>'+caption+'</small>'
+}
+function sim(id,fn){
+ let el=document.getElementById(id),out=el.querySelector('.answer'),c=[...el.querySelectorAll('input,textarea')],init=c.map(i=>i.value)
+ function calc(){let v=c.map(i=>{if(i.type==='range')i.previousElementSibling.textContent=i.value;return i.tagName==='TEXTAREA'?i.value:+i.value})
+ out.innerHTML=c.some(i=>!i.validity.valid||!i.value.trim())?'请填入有效数值或文本。':fn(...v)}
+ el.oninput=calc;el.querySelector('button').onclick=()=>{c.forEach((i,j)=>i.value=init[j]);calc()};calc()
+}
+function demo(k,a,b,c,d){
+ let p='',m=[],seq=n=>Array.from({length:n},(_,i)=>i),str=v=>v.map(fmt).join('　'),vec=f=>str([1,2,3,4].map(v=>f(v))),sq=Math.sqrt
+ switch(k){
+ case 'quant':{
+ let dx=a*Math.floor(c/a+.5000001),dy=a*Math.floor(d/a+.5000001),z=245/Math.max(1,b*c,b*dx,b*d,b*dy)
+ let line=(x,y,col,dash)=>'<path d="M35 290L'+(35+x*b*z)+' '+(290-y*b*z)+'" stroke="'+col+'" fill="none" stroke-width="3" stroke-dasharray="'+dash+'"/><circle cx="'+(35+x*b*z)+'" cy="'+(290-y*b*z)+'" r="4" fill="'+col+'"/>'
+ p='<svg role="img" aria-label="真实轨迹与量化重建轨迹" viewBox="0 0 500 320"><path d="M35 23V290H298" stroke="var(--quiet)" fill="none"/>'+line(c,d,'var(--accent)','0')+line(dx,dy,'var(--red)','6 3')+'<text x="309" y="111" fill="var(--accent)">实线　真实位移</text><text x="309" y="147" fill="var(--red)">虚线　量化重建</text><text x="37" y="309">向前 →</text><text x="12" y="17">横移 ↑</text></svg>'
+ m=[['重建的每步位移 · 米','('+fmt(dx)+', '+fmt(dy)+')'],['向前偏差 · 米',b*(dx-c)],['横移偏差 · 米',b*(dy-d)],['终点误差 · 米',b*Math.hypot(dx-c,dy-d)]];break}
+
+ case 'bpe':{let v=[[97,98,97,98,97,98,97,98,97,99],[256,256,256,256,97,99],[257,257,97,99],[258,97,99]][a]
+ p='<p>'+v.join(' · ')+'</p>';m=[['序列长度',v.length],['词表大小',256+a],['压缩倍数',10/v.length]];break}
+ case 'sft':return tb(['输入片段','用户消息','助手角色','回答内容','结束符'],[['目标数',0,0,a,1],['计分','忽略','忽略','计入','计入']])+'这里示范一种包含结束符的训练约定。'
+ case 'stride':return tb(['Shape','Stride','逻辑行'],[a?['[3,2]','[1,3]','[1,4]　[2,5]　[3,6]']:['[2,3]','[3,1]','[1,2,3]　[4,5,6]']])+'底层存储始终是 1, 2, 3, 4, 5, 6。'
+ case 'roof':p=plot([x=>Math.min(x*c,b)],0,800,['TFLOP/s 上限'],'横轴为 FLOPs/byte。折点是峰值算力与带宽之比。');m=[['折点',b/c],['当前上界 · TFLOP/s',Math.min(a*c,b)],['当前瓶颈',a*c<b?'带宽':'算力']];break
+ case 'norm':return tb(['向量','各通道的值'],[['x',vec(v=>b*v+a)],['LayerNorm',vec(v=>(v-2.5)/sq(1.25))],['RMSNorm',vec(v=>(v*b+a)/sq(7.5*b*b+5*b*a+a*a))]])+'取 x = [1,2,3,4] × 缩放倍数 + 偏移，忽略 ε。'
+ case 'act':{let f=[x=>Math.max(0,x),x=>.5*x*(1+Math.tanh(sq(2/Math.PI)*(x+.044715*x**3))),x=>x/(1+Math.exp(-x))],n=['ReLU','GELU','SiLU']
+ return plot(f,-5,5,n,'函数值曲线。下表用中心差分近似导数。')+tb(['函数','值','梯度'],f.map((g,i)=>[n[i],fmt(g(a)),!i&&!a?'不可导':fmt((g(a+.00001)-g(a-.00001))/.00002)]))}
+ case 'systolic':return tb(['行 / 列',0,1,2,3],seq(4).map(i=>[i,...seq(4).map(j=>{let t=a-1-i-j;return t<0||t>=4?'·':'k='+t})]))+'标为 k 的单元正在将 A[i,k] × B[k,j] 加到 C[i,j]。'
+ case 'tile':return '<p>对左上角的输出块 C[0:2,0:2]，本轮加上</p><b>A[0:2,'+(2*a-2)+':'+2*a+'] × B['+(2*a-2)+':'+2*a+',0:2]</b><p>已经完成 '+a+' / 4 轮。每个输出元素累加了 '+a*2+' 项。</p>'
+ case 'bank':{let banks=seq(32).map(i=>i*a%32);return '按线程编号排列的 bank<br>'+banks.join(' · ')+met([['命中 bank 数',new Set(banks).size],['冲突倍数',32/new Set(banks).size]])}
+ case 'overlap':{let t=Math.min(a,b)*c/100;m=[['串行 · ms',a+b],['重叠后 · ms',a+b-t],['加速倍数',(a+b)/(a+b-t)]];p='<div class="track"><b style="width:'+100*a/(a+b)+'%">计算</b><b style="background:#99603c;margin-left:'+100*(a-t)/(a+b)+'%;width:'+100*b/(a+b)+'%">通信</b></div>';break}
+ case 'mask':return tb(['offset','可访问','操作'],seq(4).map(i=>[4*a+i,4*a+i<10?'True':'False',4*a+i<10?'读写':'屏蔽']))
+ case 'sp':{let x=a*b*4096*32/2**30,y=d*5*32*a/4096;m=[['无 TP · GiB',x*(34+y)],['TP · GiB',x*(10+(24+y)/c)],['TP + SP · GiB',x*(34+y)/c]];break}
+ case 'ra':return tb(['设备','常驻查询','本轮到达','需计算的键块'],seq(4).map(i=>['GPU '+i,'Q'+i,'KV'+((i-a+4)%4),(i-a+4)%4>i?'因果遮罩跳过':'参与计算']))+'每轮沿 0 → 1 → 2 → 3 → 0 轮转一块 KV。'
+ case 'causal':return tb(['设备','可见的 Q-K 对数'],seq(4).map(i=>[i,fmt(i*a*a+a*(a+1)/2)]))
+ case 'power':p=plot([x=>b?Math.log10(10)-a*x:10*x**(-a)],b?0:1,b?3:100,['Excess loss'],b?'两轴均取以 10 为底的对数。':'横轴为相对规模，纵轴为 10x⁻ᵅ。');m=[['扩大十倍后的降幅 · %',100*(1-10**(-a))],['减半所需规模倍数',2**(1/a)]];break
+ case 'mean':p=plot([x=>Math.exp(-x*x*a/2)],-2,2,['相对密度'],'正态总体，σ² = 1，曲线峰值统一设为 1。');m=[['MSE',1/a],['RMSE',1/sq(a)]];break
+ case 'cross':return plot([x=>10**(-a*x),x=>1.7*10**(-b*x)],0,4,['A','B'],'横轴为相对规模的 log₁₀，初始误差取 1 与 1.7。')
+ case 'iso':{let C=10**a,N=(.34*406.4/(.28*410.7)*(C/6)**.28)**(1/.62),D=C/(6*N)
+ p=plot([x=>loss(N*2**x,D/2**x)],-4,4,['预测 loss'],'横轴为模型大小相对最优规模的 log₂，固定 C ≈ 6ND。');m=[['最优 N · B',N/1e9],['当前 N · B',N*b/1e9],['当前 D · B',D/b/1e9],['当前 loss',loss(N*b,D/b)],['最优 loss',loss(N,D)]];break}
+ case 'wsd':{let v=seq(a).map(i=>100*b**i),t=v.reduce((x,y)=>x+y),s=v[a-1]*(1-c/100)+t*c/100;m=[['各终点 · 步',str(v)],['独立训练',t],['共享稳定主线',s],['节约比例 · %',100*(1-s/t)]];break}
+ case 'ellipse':return '<svg viewBox="0 0 480 200"><circle cx="100" cy="100" r="51" fill="var(--tint)" stroke="var(--accent)"/><text x="205" y="105">→</text><ellipse cx="350" cy="100" rx="'+a*18+'" ry="'+b*18+'" fill="var(--tint)" stroke="var(--accent)"/></svg>左图为单位圆，右图按轴比单独缩放。'+met([['条件数',Math.max(a,b)/Math.min(a,b)]])
+ case 'orth':return tb(['奇异值','第一项','第二项','第三项'],[['原矩阵',3,1,.1],['当前矩阵',...a?[1,1,1]:[3,1,.1]]])
+ case 'newton':{let x=a;return tb(['迭代','σ'],seq(b+1).map(t=>{if(t)x=(3*x-x**3)/2;return[t,fmt(x)]}))}
+ case 'length':return tb(['候选','目标概率','得分'],[['A','0.4',fmt(Math.log(.4))],['B','0.6 × 0.6',fmt(Math.log(.6)*(a?1:2))]])+'得分最高的候选为 '+(a?'B':'A')+'。'
+ case 'bloom':{let v=seq(10).map(i=>+(!!((a&&[1,3,6].includes(i))||(b&&[2,4,7].includes(i)))));return 'A 置位 1、3、6，B 置位 2、4、7。位图从 0 开始。<p>'+v.join('　')+'</p>查询 C 的位置 1、4、6。'+(v[1]*v[4]*v[6]?'全部为 1，出现假阳性。':'含有 0，确定不存在。')}
+ case 'shingle':case 'jacc':{let f=s=>{let t=s.trim().split(/\s+/);return new Set(seq(Math.max(0,t.length-a+1)).map(i=>t.slice(i,i+a).join(' ')))},A=f(b||'the cat sat on the mat'),B=f(c||''),I=[...A].filter(x=>B.has(x)).length,U=A.size+B.size-I
+ let show=(s,t)=>[...s].map(v=>t.has(v)?'<b>'+esc(v)+'</b>':esc(v)).join(' / ')
+ return k==='shingle'?show(A,B)+'　不同片段数 '+A.size:'A　'+show(A,B)+'<br>B　'+show(B,A)+'<p>交集 '+I+'，并集 '+U+'。'+(U?'Jaccard = '+fmt(I/U):'没有生成片段，请减小 k。')+'</p>'}
+ }
+ return p+met(m)
+}
+
+sim('sim252',(a,b,c,d,e)=>met([['Cross entropy',-Math.log(a/100)],['Perplexity',100/a]]));
+sim('sim400',(a,b,c,d,e)=>met([['Loss / token',12/a],['Perplexity',Math.exp(12/a)],['Bits / byte',12/24/Math.LN2]]));
+sim('sim548',(a,b,c,d,e)=>demo('length',a,b,c,d));
+sim('sim722',(a,b,c,d,e)=>met([['Pass@1 · %',a],['Pass@k · %',100*(1-(1-a/100)**b)]]));
+sim('sim967',(a,b,c,d,e)=>met([['A 的得分 · %',100/(1+10**((b-a)/400))],['B 的得分 · %',100/(1+10**((a-b)/400))]]));
+sim('sim1298',(a,b,c,d,e)=>met([['示例总分',25*(a+b+c+d)]]));
+sim('avrisk',(a,b,c,d,e)=>met([['失败率上限 · %',100*(-Math.expm1(Math.log(1-b/100)/a))],['若真实失败率为 1%，零失败概率 · %',100*.99**a]]))
+})();
+})()</script><script>(()=>{const $=x=>document.querySelector(x),all=x=>[...document.querySelectorAll(x)],root=document.documentElement;
+window.addEventListener('beforeprint',()=>{for(const n of all('details:not([open])')){n.dataset.printOpen='1';n.open=true}});window.addEventListener('afterprint',()=>{for(const n of all('details[data-print-open]')){n.open=false;delete n.dataset.printOpen}});
+all('.program>button').forEach(b=>b.onclick=async()=>{let p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(p);b.textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}})
+for(let panel of all('aside:not(.lab)')){
+let fields=[...panel.querySelectorAll('input,select')],init=fields.map(e=>e.value),out=panel.querySelector('output')
+function update(){
+let x=fields.map(e=>+e.value);out.textContent='请检查输入，长度和批量须为正整数，接受率范围为 0–100%。'
+if(fields.some((e,i)=>!e.value||x[i]<0||!Number.isFinite(x[i])||x[i]>1e10))return
+let f=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:3})
+if(panel.id==='calc'){
+let [B,S,K,n,w,c,h,b]=x;if(!B||!S||!w||!c||!Number.isInteger(B)||!Number.isInteger(S))return
+n=n||(2*32000*5120+40*(3*5120*13824+2*5120*128*(40+K)))/1e9
+let A=n*h/8,m=2*40*K*128*S*b/8/1e9,M=A+B*m,t=M/w
+out.innerHTML='参数 '+f(n)+' B（十亿） · 权重 '+f(A)+' GB · KV '+f(B*m)+' GB<br>总占用 <b>'+f(M)+' GB</b>　'+(M>c?'超出容量，以下仅为假设值':'未超容量，尚未预留工作区')+'<br>最多 '+Math.max(0,Math.floor((c-A)/m))+' 条 · 单步 '+f(t)+' ms<br>单人 '+f(1000/t)+' token/s · 全卡 <b>'+f(1000*B/t)+' token/s</b><br>每人至少 50 token/s 时，容量与带宽合计最多允许 <b>'+Math.max(0,Math.floor((Math.min(c,20*w)-A)/m))+' 人</b>'
+}else{
+let [k,a,d,v,t,r]=x;if(!Number.isInteger(k)||!k||a>100||!v||!t)return
+let y=a===100?k+1:(1-(a/100)**(k+1))/(1-a/100),ms=(k*d+v+r)/y
+out.textContent='平均提交 '+f(y)+' 词 / 轮　·　每词 '+f(ms)+' ms　·　相对速度 '+f(t/ms)+' ×（低于 1 表示变慢）'
+}}
+panel.oninput=update;panel.querySelector('button').onclick=()=>{fields.forEach((e,i)=>e.value=init[i]);update()};update()}
+
+function lab(id,fn,valid){
+let panel=document.getElementById(id);if(!panel)return
+let fields=[...panel.querySelectorAll('input')],out=panel.querySelector('output'),bars=panel.querySelector('.bars'),sel=panel.querySelector('select'),labels=fields.map(x=>x.parentElement.textContent)
+let fmt=n=>Math.abs(n)>1e10||(n!==0&&Math.abs(n)<.0001)?n.toExponential(3):n.toLocaleString('zh-CN',{maximumFractionDigits:5})
+function calc(){
+let v=fields.map(x=>+x.value);out.textContent='请检查数值范围，数量取正整数，比例不超过 100%。';bars.replaceChildren()
+if(fields.some(x=>!x.value||!x.checkValidity()))return
+if(!valid(...v)){out.textContent=({lab4:'每次激活的专家数不能超过专家总数。',lab6:'拆分流量至少含读与写两份。',lab11:'退火阶段须短于总预算。',lab103:'每头宽度需为偶数，平面编号不能超过其一半。',lab109:'服务已用尽预算，请增大总计算或降低服务开销。',lab212:'准确率差不能大于不一致比例。',lab113:'没有保留下来的文档，比例无定义。',lab114:'未选出任何文档，精确率无定义。',lab216:'有效位置不能超过槽位数乘以总步数。',lab118:'深度请设置在 1 至 1000 之间。',lab218:'在给定假设下不会出现该失败记录，请更改命中率或成功率。',lab213:'两组都没有合格文档，召回率无定义。',lab219:'依赖链时长不能超过给定三项串行总时长。'})[id]||'请检查输入组合。';return}
+let rows=fn(...v);if(rows.some(x=>!Number.isFinite(x[1]))){out.textContent='结果超出数值范围，请缩小输入。';return}
+out.innerHTML=rows.map(([l,n])=>'<div><span>'+l+'</span><b>'+fmt(n)+'</b></div>').join('')
+let j=+sel.value,axis=+panel.querySelector('.axis').value,sets=[]
+for(let f of [.25,.5,1,1.5,2]){let p=v.slice();p[axis]=fields[axis].step==='1'?Math.max(1,Math.round(v[axis]*f)):v[axis]*f
+if(p[axis]>+fields[axis].max||!valid(...p)||sets.some(i=>i[0]===p[axis]))continue
+let y=fn(...p)[j][1];if(Number.isFinite(y))sets.push([p[axis],y])}
+let max=Math.max(...sets.map(x=>Math.abs(x[1])),1e-20);for(let [k,n] of sets){let row=document.createElement('div');row.innerHTML=labels[axis]+' '+fmt(k)+'　→　<span>'+fmt(n)+'</span><i style="width:'+100*Math.abs(n)/max+'%;opacity:'+(k===v[axis]?1:.4)+'"></i>';bars.append(row)}
+}
+panel.oninput=calc;panel.querySelector('button').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);panel.querySelectorAll('select').forEach(e=>e.selectedIndex=0);calc()};calc()}
+for(let w of all('.bench')){
+let tab=w.querySelector('select'),steps=JSON.parse(w.dataset.points),cards=[...w.querySelectorAll('.trace')],buttons=w.querySelectorAll('button')
+function draw(j){
+ tab.selectedIndex=j;buttons[0].disabled=j===0;buttons[1].disabled=j===steps.length-1;
+ cards.forEach((card,k)=>{card.querySelector('b').textContent=steps[j][k+1];card.querySelectorAll('circle').forEach((c,i)=>{c.classList.toggle('pin',i===j);c.setAttribute('r',i===j?7:4)})})
+}
+tab.onchange=()=>draw(tab.selectedIndex);buttons.forEach((el,k)=>el.onclick=()=>draw(tab.selectedIndex+(k?1:-1)))
+for(let chart of w.querySelectorAll('svg'))chart.onclick=e=>{let bounds=chart.getBoundingClientRect(),v=((e.clientX-bounds.left)*580/bounds.width-116)/424;draw(Math.max(0,Math.min(steps.length-1,Math.round(v*(steps.length-1)))))}
+draw(Math.floor((steps.length-1)/2))
+}
+lab('lab1',(a,b,c,d)=>[['训练位置（百万）',a/b],['嵌入参数（百万）',c*d/1e6],['词表投影（TFLOPs）',2*a*c*d/b/1e6]],(a,b,c,d)=>true);
+lab('lab101',(a,b,c,d)=>[['完整分数表 MiB',2*a*c/1048576],['按位置分块 MiB',2*Math.min(a/d,1)*d*c/1048576],['投影 GFLOPs',2*a*b*c/1e9],['共享词表权重 MiB',2*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab2',(a,b,c,d)=>[['训练状态 GB',16*a/1000],['单层概率 GB',2*b*c*c*d/1e9],['八层与状态 GB',16*a/1000+16*b*c*c*d/1e9]],(a,b,c,d)=>true);
+lab('lab102',(a,b,c,d)=>[['全部激活 GiB',a*c/1024],['分段激活 GiB',(Math.ceil(a/b)+Math.min(a,b))*c/1024],['分段总量 GiB',d+(Math.ceil(a/b)+Math.min(a,b))*c/1024]],(a,b,c,d)=>true);
+lab('lab3',(a,b,c,d)=>[['每层前馈参数',3*a*b],['每层标准注意力参数',4*a*a],['共享词表总参数（百万）',(c*(3*a*b+4*a*a)+a*d)/1e6]],(a,b,c,d)=>true);
+lab('lab103',(a,b,c,d)=>[['角频率',b**(-2*(c-1)/a)],['周期位置数',2*Math.PI*b**(2*(c-1)/a)],['相位差弧度',d*b**(-2*(c-1)/a)],['同向单位向量点积',Math.cos(d*b**(-2*(c-1)/a))]],(a,b,c,d)=>a%2===0 && c<=a/2);
+lab('lab4',(a,b,c,d)=>[['路由专家总量（百万）',a*c],['每词激活（百万）',b*c],['平均分派行数每专家',d*b/a]],(a,b,c,d)=>a>=b);
+lab('lab104',(a,b,c,d)=>[['递推状态 KiB',4*a*(b+1)*d/1024],['窗口缓存 KiB',2*(a+b)*c*d/1024],['容量相等的窗口',2*a*(b+1)/(a+b)]],(a,b,c,d)=>true);
+lab('lab5',(a,b,c,d)=>[['算术强度',c/d],['算力时间 ms',c/a],['带宽时间 ms',d/b],['理想下界 ms',Math.max(c/a,d/b)]],(a,b,c,d)=>true);
+lab('lab105',(a,b,c,d)=>[['拆分流量 MB',7*a*a*b/1e6],['融合流量 MB',2*a*a*b/1e6],['串行拆分微秒',3*d+7*a*a*b/(c*1000)],['串行融合微秒',d+2*a*a*b/(c*1000)]],(a,b,c,d)=>true);
+lab('lab6',(a,b,c,d)=>[['拆分流量 MB',a*b*d],['融合流量 MB',2*a*b],['理想节约 ms',a*b*(d-2)/c]],(a,b,c,d)=>d>=2);
+lab('lab106',(a,b,c,d)=>[['二次幂块宽',2**Math.ceil(Math.log2(a))],['有效槽百分比',100*a/(2**Math.ceil(Math.log2(a)))],['每线程平均槽位',2**Math.ceil(Math.log2(a))/(32*d)],['理想输入输出 MiB',2*a*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab7',(a,b,c,d)=>[['每卡发送 MB',2*(a-1)*b/a],['延迟项 ms',2*(a-1)*d/1000],['总时间 ms',2*(a-1)*(d/1000+b/a/c)]],(a,b,c,d)=>true);
+lab('lab107',(a,b,c,d)=>[['算法 GB每秒',1000*b/c],['环归一化 GB每秒',2000*(a-1)*b/(a*c)],['每卡发送 GB',2*(a-1)*b/a],['固定延迟毫秒',2*(a-1)*d/1000]],(a,b,c,d)=>true);
+lab('lab8',(a,b,c,d)=>[['完整复制 GB',16*a+c+d],['阶段一 GB',(4+12/b)*a+c+d],['阶段二 GB',(2+14/b)*a+c+d],['全分片 GB',16*a/b+c+d]],(a,b,c,d)=>true);
+lab('lab108',(a,b,c,d)=>[['临界本地位置',1000*a/b],['完整块计算 ms',4*c*c*d/(a*1e9)],['单块传输 ms',4*c*d/(b*1e6)],['两者可重叠后 ms',Math.max(4*c*c*d/(a*1e9),4*c*d/(b*1e6))]],(a,b,c,d)=>true);
+lab('lab9',(a,b,c,d)=>[['参数扩大倍数',a**(c/(b+c))],['数据扩大倍数',a**(b/(b+c))],['新参数十亿',d*a**(c/(b+c))]],(a,b,c,d)=>true);
+lab('lab109',(a,b,c,d)=>[['推理支出',2*b*c],['可训练位置十亿',(a-2*b*c)/(6*c)],['剩余训练预算百分数',100*(1-2*b*c/a)]],(a,b,c,d)=>a>2*b*c);
+lab('lab11',(a,b,c,d)=>[['独立训练',a+b+c],['复用后成本',Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100],['节约百分比',100*(1-(Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100)/(a+b+c))]],(a,b,c,d)=>d<100);
+lab('lab111',(a,b,c,d)=>[['总更新步数',Math.ceil(1000*a/b)],['预热占比百分数',100*c/Math.ceil(1000*a/b)],['总训练分钟',Math.ceil(1000*a/b)*d/60000],['每秒位置',1e6*b/d]],(a,b,c,d)=>true);
+lab('lab211',(a,b,c,d)=>[['估算噪声尺度',a*c/b],['批量相对临界倍数',d*b/(a*c)],['二次模型相对进展 %',100*d/(d+a*c/b)]],(a,b,c,d)=>true);
+lab('lab12',(a,b,c,d)=>[['平均损失',a/b],['perplexity',Math.exp(a/b)],['每字节比特',a/c/Math.LN2]],(a,b,c,d)=>true);
+lab('lab112',(a,b,c,d)=>[['甲准确率百分数',40+0.5*a],['乙准确率百分数',65+0.2*a],['甲预期损失',b*(a/100*.10*c+(1-a/100)*.60*d)],['乙预期损失',b*(a/100*.15*c+(1-a/100)*.35*d)]],(a,b,c,d)=>true);
+lab('lab212',(a,b,c,d)=>[['标准误百分点',100*Math.sqrt((b/100-(c/100)**2)/a)],['正态近似半宽百分点',196*Math.sqrt((b/100-(c/100)**2)/a)],['估计所需题数',Math.ceil(1.96**2*(b/100-(c/100)**2)/(d/100)**2)]],(a,b,c,d)=>c<=b);
+lab('lab13',(a,b,c,d)=>[['长文篇数占比 %',100*a/(a+c)],['长文 token 占比 %',100*a*b/(a*b+c*d)],['截到128后占比 %',100*a*Math.min(b,128)/(a*Math.min(b,128)+c*Math.min(d,128))]],(a,b,c,d)=>true);
+lab('lab113',(a,b,c,d)=>[['预计保留技术文档',d*a*b/10000],['预计保留其他文档',d*(100-a)*c/10000],['保留后技术占比百分数',100*a*b/(a*b+(100-a)*c)]],(a,b,c,d)=>a*b+(100-a)*c>0);
+lab('lab213',(a,b,c,d)=>[['合格保留万篇',a*c/100],['漏掉合格万篇',b*d/100],['原始总体合格率 %',100*(a*c+b*d)/(100*(a+b))],['估算召回率 %',100*a*c/(a*c+b*d)]],(a,b,c,d)=>a*c+b*d>0);
+lab('lab14',(a,b,c,d)=>[['候选概率 %',100*(1-(1-(a/100)**c)**b)],['签名长度',b*c],['全部配对数',d*(d-1)/2]],(a,b,c,d)=>true);
+lab('lab114',(a,b,c,d)=>[['合格保留',a*b*c/10000],['误收数量',a*(100-b)*d/10000],['保留中合格百分数',100*b*c/(b*c+(100-b)*d)]],(a,b,c,d)=>b*c+(100-b)*d>0);
+lab('lab214',(a,b,c,d)=>[['大模型遍数',a*b/(100*c)],['直接缩小的遍数',a*b/(100*c*d)],['同步缩小后的库容量 M',1000*c/d],['同步缩小的遍数',(a/d)*b/100/(c/d)]],(a,b,c,d)=>true);
+lab('lab15',(a,b,c,d)=>[['相对偏好分数',c*Math.log(a/b)],['预测胜率 %',100/(1+(b/a)**c)],['DPO 损失',Math.log1p((b/a)**c)]],(a,b,c,d)=>true);
+lab('lab115',(a,b,c,d)=>[['全局逐位置损失',(a*b+c*d)/(a+c)],['等批次权重损失',(b+d)/2],['第一批位置权重百分数',100*a/(a+c)]],(a,b,c,d)=>true);
+lab('lab215',(a,b,c,d)=>[['短答总对数提升',a*Math.log(c)],['长答总对数提升',b*Math.log(d)],['总和差',a*Math.log(c)-b*Math.log(d)],['均值差',Math.log(c)-Math.log(d)]],(a,b,c,d)=>true);
+lab('lab16',(a,b,c,d)=>[['至少答对一次 %',100*(1-(1-a/100)**b)],['混合组比例 %',100*(1-(1-a/100)**b-(a/100)**b)],['生成 token 总数',b*c*d]],(a,b,c,d)=>true);
+lab('lab116',(a,b,c,d)=>[['真梯度',a/100*(1-a/100)],['成功时估计',(1-b/100)*(1-a/100)],['失败时估计',a*b/10000],['梯度方差',a/100*(1-a/100)*(1-b/100-a/100)**2]],(a,b,c,d)=>true);
+lab('lab216',(a,b,c,d)=>[['槽位利用百分数',100*c/(a*b)],['批时间秒',b*d/1000],['有效位置每秒',1000*c/(b*d)],['空置槽位步数',a*b-c]],(a,b,c,d)=>c<=a*b);
+lab('lab17',(a,b,c,d)=>[['补边后图块数',Math.ceil(a/c)*Math.ceil(b/c)],['二乘二合并后',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))],['合并后总位置',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))+d]],(a,b,c,d)=>true);
+lab('lab117',(a,b,c,d)=>[['正样本概率百分数',100/(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))],['近邻概率百分数',100/(1+Math.exp((a-b)/d)+Math.exp((c-b)/d))],['损失',Math.log(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))]],(a,b,c,d)=>true);
+lab('lab217',(a,b,c,d)=>[['长样本逐位置占比 %',100*b/(a+b)],['长样本平方根占比 %',100*Math.sqrt(b)/(Math.sqrt(a)+Math.sqrt(b))],['逐样本占比 %',50]],(a,b,c,d)=>true);
+lab('lab18',(a,b,c,d)=>[['成功率 %',100*(1-(1-a/100)**b)],['平均执行次数',(1-(1-a/100)**b)/(a/100)],['平均串行秒数',c*(1-(1-a/100)**b)/(a/100)]],(a,b,c,d)=>true);
+lab('lab118',(a,b,c,d)=>[['完整树节点',a===1?b+1:(a**(b+1)-1)/(a-1)],['串行秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000],['仅按总工作量的理想秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000/d],['单路径依赖秒数',(b+1)*c/1000]],(a,b,c,d)=>a>=1 && b<=1000);
+lab('lab218',(a,b,c,d)=>[['前提已命中后验 %',100*a*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['继续一次成功率 %',a*b*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['新路线首次成功率 %',a*b/100],['新路线首试每单位成功率 %',a*b/100/(1+d)]],(a,b,c,d)=>100-a+a*(1-b/100)**c>0);
+lab('lab19',(a,b,c,d)=>[['搬回 ms',1000*a/b],['命中时节省 ms',c-1000*a/b],['含一次必付移出后期望节省 ms',d/100*(c-1000*a/b)-1000*a/b]],(a,b,c,d)=>true);
+lab('lab119',(a,b,c,d)=>[['每秒完成任务',a/b],['每秒成功任务',a*c/(100*b)],['每度电成功任务',36*a*c/(b*d)],['每次尝试能耗焦耳',1000*d*b/a]],(a,b,c,d)=>true);
+lab('lab219',(a,b,c,d)=>[['顺序模型毫秒',a+b+c],['资源下界毫秒',Math.max(a,b,c)],['合并下界毫秒',Math.max(a,b,c,d)],['理想加速上限',(a+b+c)/Math.max(a,b,c,d)]],(a,b,c,d)=>d<=a+b+c);
+})()</script><script>
+(()=>{
+const ns='http://www.w3.org/2000/svg',els=[...document.querySelectorAll('figure.schema svg')],initial=els.map(s=>s.innerHTML),views=els.map(s=>s.getAttribute('viewBox')),small=matchMedia('(max-width:700px)')
+function render(){
+ els.forEach((s,i)=>{
+  s.innerHTML=initial[i];s.setAttribute('viewBox',views[i]);if(!small.matches)return;
+  const boxes=[...s.querySelectorAll('rect')],count=boxes.length,branch=views[i].endsWith('302')
+  let nodes=boxes.map(r=>[r,r.nextElementSibling,r.nextElementSibling.nextElementSibling])
+  s.replaceChildren()
+  let pos=branch?[0,1,2,3]:count==6?[0,1,2,5,4,3]:[0,1,2,3]
+  s.setAttribute('viewBox','0 0 340 '+(count*94-20))
+  for(let [row,j] of pos.entries()){
+   let [r,t,u]=nodes[j],y=2+row*94;
+   r.setAttribute('x',25);r.setAttribute('width',290);r.setAttribute('y',y)
+   for(let [a,v] of [[t,27],[u,53]]){a.setAttribute('x',170);a.setAttribute('y',y+v)}
+   s.append(r,t,u)
+   for(let a of [t,u])if(a.getComputedTextLength()>276){a.setAttribute('textLength',274);a.setAttribute('lengthAdjust','spacingAndGlyphs')}
+   if(row==0||branch)continue
+   let arrow=document.createElementNS(ns,'path')
+   arrow.setAttribute('d','M170 '+(y-24)+'v20m-5 -6 5 6 5 -6')
+   arrow.setAttribute('stroke',row>=3&&count==6?'var(--red)':'var(--a)');arrow.setAttribute('stroke-width','2');arrow.setAttribute('fill','none');s.append(arrow)
+  }
+  if(branch){let fork=document.createElementNS(ns,'path')
+  fork.setAttribute('d','M25 37H9V225H22m-5 -5 5 5 -5 5 M9 131H22m-5 -5 5 5 -5 5 M315 131H331V319H318m5 -5 -5 5 5 5 M315 225H331')
+  fork.setAttribute('fill','none');fork.setAttribute('stroke','var(--a)');fork.setAttribute('stroke-width','2.2');s.append(fork)}
+ })
+}
+small.addEventListener('change',render);render()
+})()
+</script>
+</body></html>

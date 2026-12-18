@@ -1,0 +1,1080 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 5 · GPUs &amp; TPUs　·　CS336</title><style>:root{--bg:#fff;--text:#202122;--quiet:#62666b;--soft:#f6f7f7;--line:#e3e6e6;--accent:#096c62;--tint:#e7f5ef;color-scheme:light}
+:root.dark{--bg:#1d1e20;--text:#ececed;--quiet:#b3b7bc;--soft:#27292b;--line:#404447;--accent:#80dbbb;--tint:#263e39;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:72px}body{font:17px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--bg);margin:0;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:4px}#read{height:2px;position:fixed;top:0;left:0;z-index:5;background:var(--accent)}
+header{height:53px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;display:flex;align-items:center;gap:22px;font-size:14px;letter-spacing:.025em;padding:0 4vw}header span{color:var(--quiet);margin-right:auto}header a{text-decoration:none}
+main{display:grid;grid-template-columns:245px minmax(0,744px);gap:6%;max-width:1180px;padding:0 28px;margin:auto}nav{height:calc(100vh - 53px);position:sticky;top:53px;overflow:auto;scrollbar-width:thin;padding:25px 12px 48px 0;background:var(--bg);z-index:2}nav a{display:block;color:var(--quiet);text-decoration:none;font-size:13px;margin:3px 0;padding:4px 8px 4px 19px;line-height:1.55;border-radius:5px}nav .group{font-size:14px;font-weight:650;color:var(--text);padding-left:8px;margin-top:15px}nav a:hover,nav .active{background:var(--tint);color:var(--accent)}[hidden]{display:none!important}
+#find{width:100%;font:inherit;font-size:14px;padding:8px 10px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px}#menu{display:none}
+article{padding:40px 0 105px;min-width:0}h1,h2,h3,h4{line-height:1.44;text-wrap:pretty;letter-spacing:-.016em}h1{font-size:clamp(26px,3vw,33px);margin:0 0 25px}h2{font-size:25px;margin:50px 0 20px;padding-top:30px;border-top:1px solid var(--line)}h3{font-size:21px;margin:37px 0 17px}h4{font-size:17px;margin:24px 0 10px}p{margin:14px 0}blockquote{margin:22px 0;border-left:4px solid var(--line);padding:0 0 0 19px}ul{padding-left:1.6em}li{margin:5px 0}
+.wrap,.math,pre{overflow-x:auto;max-width:100%}.math{padding:6px 0;margin:16px 0;line-height:1.55}.math math{font-size:1.15em;min-width:max-content;margin:auto}.inline math{font-size:1.05em}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;margin:8px 0 18px;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;min-width:70px;word-break:normal;overflow-wrap:normal}th,.answer tr:first-child{font-weight:600}td:first-child,th:first-child{padding-left:2px}td:last-child{padding-right:2px}#overview+div td:last-child{white-space:nowrap;letter-spacing:1px;color:var(--accent)}#overview+div td:first-child{min-width:43px}#overview+div a{text-decoration:none;color:var(--text)}#overview+div a:hover{text-decoration:underline}
+pre,code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;line-height:1.62}code{background:var(--soft);padding:2px 4px;border-radius:5px}.snippet{margin:20px 0;padding:12px 17px 6px;background:var(--soft);border-radius:12px}.snippet button{float:right}small,.note,figcaption{font-size:14px;color:var(--quiet);line-height:1.7}button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;padding:5px 10px}button:hover{background:var(--tint)}
+.lab,figure{margin:20px 0;padding:19px 20px;border:1px solid var(--line);border-radius:12px}figure svg{display:block;min-width:500px;width:100%;font-size:16px;fill:var(--text);text-anchor:middle}figcaption{margin-top:10px}.lab>button{float:right;font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px 22px;clear:both;margin:14px 0}.fields label{font-size:14px;color:var(--quiet)}.fields select,.fields input{width:100%;display:block;margin:4px 0;accent-color:var(--accent)}output{float:right;color:var(--accent);font-weight:650}.answer{font-size:15px}.answer p:last-child{margin-bottom:0}.answer td{white-space:nowrap;min-width:40px}.answer table{margin:0 0 7px}.chip,.timeline i{display:inline-block;background:var(--soft);color:#fff;text-align:center;font-size:14px;min-width:24px;border-radius:4px;padding:3px 0}.array{text-align:center}.array .chip{width:18%;margin:2px}.timeline{display:grid;gap:3px;font-size:13px;align-items:stretch}.timeline span{align-self:center}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--accent);font-weight:550}.end{font-size:14px;line-height:1.8;background:var(--soft);padding:14px 18px;border-radius:8px;margin:25px 0}#origin{color:var(--quiet);font-size:14px}
+@media(max-width:1000px){#menu{display:block}nav{display:none;position:fixed;left:0;width:min(330px,92vw);padding:22px;box-shadow:6px 8px 26px #0002}nav.show{display:block}main{display:block;max-width:800px;margin:auto}}
+@media(max-width:600px){header{gap:9px;font-size:12px}header a{display:none}main{padding:0 19px}article{padding-top:25px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}td,th{padding:9px 7px}figure,.lab{padding:12px}figure figcaption:after{content:"　可横向滑动查看全图";font-size:12px}.fields{grid-template-columns:1fr 1fr;gap:9px}.fields label:only-child{grid-column:1/-1}.fields label{min-width:0}.math math{font-size:1.07em}.lab>button{padding:4px 7px}.answer table{font-size:14px}.answer td{min-width:34px}}
+@media print{header,nav,button,#read{display:none!important}main{display:block}figure,table,.lab,.math{break-inside:avoid}pre{white-space:pre-wrap}.wrap{overflow:visible}figure svg{min-width:0}}
+
+h1{text-wrap:balance}nav .group:first-of-type{margin-top:20px}nav #find{position:sticky;top:0;z-index:1} #overview+div td:nth-child(2){min-width:172px} .fields label{overflow-wrap:anywhere}
+:root{--a:var(--accent);--mut:var(--quiet);--ink:var(--text);--red:#ad502e}html.dark{--red:#ffac83}
+nav a{overflow-wrap:anywhere}nav #find{position:static}#home{display:inline}header span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{gap:14px}
+.pagebody{min-width:0}h1{font-size:clamp(24px,2.6vw,32px)}h2{line-height:1.48}h3{font-weight:670}h4{font-size:18px}strong{font-weight:650}
+.pagebody>section{padding:0;margin:0}.pagebody>section>small,.pagebody>section>.bridge,.pagebody>section>.check{display:none}
+.pagebody section>p{margin:15px 0}.pagebody section table tr:first-child{font-weight:600}.pagebody section p:first-of-type{margin-top:0}
+.pagebody .more{font-size:16px}.more>summary{font-size:17px;line-height:1.65}.more[open]>summary{margin-bottom:22px}.more .check{display:none}
+.lab .answer svg,figure svg{display:block;max-width:100%;width:100%;fill:var(--text)}
+.lab .answer svg{font-size:15px;overflow:visible;max-height:275px}.lab .answer svg text{text-anchor:start}.lab label{display:block}.lab input,.lab textarea,aside input,aside select,.bench select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;width:100%;color:inherit;font-size:15px;min-width:0}input[type=range]{padding:3px 0}.lab input[type=number]{margin-top:3px}.fields label{min-width:0}.lab textarea{min-height:72px;resize:vertical}.lab output{font-size:14px;margin-left:6px}.lab .answer td{white-space:normal;overflow-wrap:anywhere}.lab .answer td:last-child{min-width:100px}.track{margin:16px 0}.track b{display:block;padding:6px;background:#23796e;color:white;border-radius:5px;text-align:center;white-space:nowrap;min-width:44px}
+figure,.eq,.schema,.picture,.bench{overflow:auto}figure svg{font-size:15px}figure.recover{padding:8px}figure.recover svg{min-width:0;text-anchor:start;max-height:650px}figure.recover>div{margin:auto}figure.recover svg text{fill:currentColor}.schema svg{min-width:570px}.legend{font-weight:600;padding:0 0 10px}.schema .picture{overflow-x:auto}.eq{font:19px/1.95 "STIX Two Math",Cambria,Georgia,serif;text-align:center;white-space:pre-wrap;margin:1em auto}.bench,.program,aside{border-radius:12px;padding:16px;margin:24px 0;border:1px solid var(--line);min-width:0;max-width:100%}.program{background:var(--soft);font-size:13px;color:var(--quiet)}.program pre{color:var(--text);font-size:14px}.program button{float:right}.program pre strong{color:var(--accent)}.program details{padding:0;border:0}.program summary{font-size:14px}.program details pre{white-space:pre-wrap}
+aside .fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}aside h3,.bench h3{margin:4px 0 12px}aside output,.bars,aside label{display:block;float:none;white-space:pre-line}aside output{line-height:1.7;padding:14px 0;font-size:16px}aside output div{display:flex;justify-content:space-between;gap:10px}.bars div{display:flex;gap:10px;align-items:center}.bars i{display:block;background:var(--accent);height:9px;border-radius:3px}.bars small{min-width:52px}.bars{margin:18px 0}.bars span{font-size:14px}.bar,.bars div{min-width:0}.bench .trace svg{min-width:0;max-width:100%;cursor:crosshair;width:100%;fill:var(--text)}.bench .trace{max-width:100%;min-width:0}.bench .traces,.bench .curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}.bench .trace b{margin:5px}.bench label{display:block}
+.lab input[type=range]{accent-color:var(--accent)}.navend{display:flex;align-items:center;justify-content:space-between;margin:38px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px}#find{max-width:100%}.end a{word-break:break-word}.hub{display:grid;gap:0}.hub a{display:flex;gap:18px;color:var(--text);text-decoration:none;padding:15px 6px;border-bottom:1px solid var(--line)}.hub a b{color:var(--accent);font-variant-numeric:tabular-nums}.hub a:hover{background:var(--tint)}.hub a span{display:block}.hub small{display:block}
+@media(max-width:600px){.lab .fields,aside .fields{grid-template-columns:1fr 1fr}.lab .answer td{padding:6px 4px}.bench,.program,aside{padding:12px}.fields input{font-size:16px}.schema figcaption:after{content:''}header{gap:9px}header span{font-size:12px}#home{font-size:13px}h3{font-size:19px}figure.recover{border:0;padding:0}.program pre{font-size:13px}table{font-size:14px}}
+@media print{.more:not([open]){display:none}details:not(.more){break-inside:avoid}}
+.boundary{font-size:14px;color:var(--quiet);padding:12px 0;border-top:1px dashed var(--line);margin:36px 0 20px}.pagebody>hr{display:none}.pagebody section>h3,.pagebody section>h4{font-size:18px;line-height:1.6}section figure:not(.schema) svg{font-family:inherit}.pagebody .source{font-size:14px;color:var(--quiet)}.pagebody section svg{max-width:100%}aside .graph{overflow:auto}.graph select{max-width:100%}.graph i{height:7px;background:var(--a);border-radius:6px;display:block}.graph div{font-size:14px;margin:9px 0}.graph svg{width:100%;fill:var(--ink);min-width:305px}.trace>div{display:flex;justify-content:space-between;align-items:baseline}.trace b{color:var(--red);font-family:monospace}.trace circle{fill:var(--a)}.trace circle.pin{fill:var(--red);stroke:var(--bg);stroke-width:2}.trace text{font:16px monospace;fill:var(--mut)}.bench .tip{font-size:14px}.bench select{max-width:100%}.sheet{overflow:auto}.l9curve label{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.l9curve input{width:45%}.l9curve svg{min-width:0;max-width:550px;margin:10px auto;text-anchor:start}.l9curve #pred{text-anchor:middle;fill:var(--red)}#find{position:sticky;top:0}.schema .picture svg{margin:auto}.recover svg{height:auto}.hub a small{font-weight:400}.hub a span{line-height:1.6}.hub a b{font-size:15px;min-width:24px}.hub a strong{font-size:18px}.hub a em{display:block;font-style:normal;font-size:15px;color:var(--quiet);margin:5px 0 0}article a{overflow-wrap:anywhere}nav a[hidden],.hub a[hidden]{display:none!important}.homesearch{padding:12px 15px;border:1px solid var(--line);border-radius:10px;width:100%;font-size:16px;color:var(--text);background:var(--soft)}.bench .trace svg{height:auto}#results{font-size:14px;color:var(--quiet)}#results a{display:block;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}#results a small{display:block}figure.recover svg text{font-size:revert-layer}
+@media(max-width:700px){.schema .picture svg{min-width:0;width:100%;max-width:385px}.schema .legend{margin-bottom:10px}.pagebody .more{font-size:16px}body #start{font-size:24px}.lab .fields label:only-child{grid-column:1/-1}.hub a strong{font-size:16px}.pagebody>.navend{gap:10px}}
+.lab .answer svg text[text-anchor="end"],.trace text[x="540.0"]{text-anchor:end}.trace text[y="132"]{text-anchor:middle}.bench .rail{display:flex;gap:9px;align-items:end}.rail label{flex:1;min-width:0}.rail select{margin-top:5px}.rail button{height:36px}.trace{margin:14px 0}.trace text{font-size:15px}.trace>div{font-size:15px}.sheet table{margin-bottom:12px}.sheet th,.sheet td{min-width:85px}.lab output div{display:flex;justify-content:space-between}.lab output{font-variant-numeric:tabular-nums}.lab .answer svg text[text-anchor="middle"]{text-anchor:middle}.pagebody section figure:not(.schema,.l9curve) svg text[text-anchor="start"]{text-anchor:start}
+header button,header #home{white-space:nowrap;flex:none}header span{min-width:0}header #home{letter-spacing:0}.paper{font-size:14px}.paper+.paper{margin-top:-8px}#driving{font-size:24px}#avquant .answer svg{margin:5px auto 12px}.program pre,.snippet pre{clear:both;padding-top:8px}.pagebody .lab .answer{overflow-x:auto}nav{scroll-padding-top:54px}html.dark .recover svg text{fill:currentColor}.lab .graph .bars div{display:flex;flex-wrap:nowrap}.lab .graph .bars span{min-width:56px}.lab .graph .bars small{min-width:70px}
+@media(max-width:480px){header{padding:0 10px;gap:8px}header button{padding:4px 7px}header span{font-size:11px}header #home{font-size:12px}#driving{font-size:21px}.lab .graph .bars div{gap:5px}.pagebody .lab .answer svg{min-width:300px}}
+</style></head><body><div id="read"></div><header><button id="menu">目录</button><a id="home" href="index.html">CS336　/　05 / 19</a><span>硬件架构与数据搬运</span><a href="#extra">课后实验</a><button id="tone">深浅色</button></header><main><nav aria-label="章节目录"><input id="find" placeholder="查找章节" type="search" aria-label="查找章节"><a href="#topic1" class="group">课程内容总览</a><a href="#topic2" class="group">一　GPU 为什么会成为 AI 的核心硬件？</a><a href="#topic3" class="minor">1. 从 CPU 主频提升到并行计算</a><a href="#topic4" class="minor">2. CPU 和 GPU 的设计哲学</a><a href="#topic5" class="group">二　GPU 的硬件架构</a><a href="#topic6" class="minor">3. SM（Streaming Multiprocessor）</a><a href="#topic7" class="minor">4. CUDA Core 与 Tensor Core 的区别</a><a href="#topic8" class="group">三　GPU 的内存层级</a><a href="#topic9" class="minor">5. Memory Hierarchy</a><a href="#topic10" class="minor">6. 为什么不把全部 GPU 显存都做成 SRAM？</a><a href="#topic11" class="minor">7. Memory Wall</a><a href="#topic12" class="group">四　GPU 的执行模型</a><a href="#topic13" class="minor">8. Thread、Warp、Block、Grid</a><a href="#topic14" class="minor">9. 一个 PyTorch 操作如何映射到 GPU？</a><a href="#topic15" class="minor">10. GPU 为什么能够隐藏内存延迟？</a><a href="#topic16" class="minor">11. Occupancy</a><a href="#topic17" class="group">五　TPU 与 GPU 的区别</a><a href="#topic18" class="minor">12. TPU 的设计动机</a><a href="#topic19" class="minor">13. Systolic Array 是什么？</a><a href="#topic20" class="minor">14. GPU 与 TPU 的软件栈</a><a href="#topic21" class="group">六　Roofline Model</a><a href="#topic22" class="minor">15. 如何判断一个算子为什么慢？</a><a href="#topic23" class="minor">16. 以 Vector Addition 为例</a><a href="#topic24" class="minor">17. 为什么 Matmul 更适合 GPU？</a><a href="#topic25" class="group">七　GPU 性能优化技巧</a><a href="#topic26" class="minor">18. Control Divergence</a><a href="#topic28" class="minor">19. Low Precision Computing</a><a href="#topic29" class="minor">20. FP8 为什么不能直接替换 BF16？</a><a href="#topic30" class="minor">21. MXFP8 与 Microscaling</a><a href="#topic31" class="group">八　Operator Fusion</a><a href="#topic32" class="minor">22. 为什么 PyTorch 中的简单算子可能很慢？</a><a href="#topic33" class="minor">23. 为什么 Fusion 不能无限进行？</a><a href="#topic34" class="minor">24. PyTorch 如何自动实现 Fusion？</a><a href="#topic35" class="group">九　Recomputation</a><a href="#topic36" class="minor">25. 为什么重复计算反而可能更快？</a><a href="#topic37" class="minor">26. 什么时候 Recomputation 划算？</a><a href="#topic38" class="group">十　Memory Coalescing</a><a href="#topic39" class="minor">27. 为什么访问连续内存更快？</a><a href="#topic40" class="minor">28. 与 Tensor Stride 的关系</a><a href="#topic41" class="group">十一　Tiling</a><a href="#topic42" class="minor">29. 为什么矩阵乘法需要 Tiling？</a><a href="#topic43" class="minor">30. Tiled Matrix Multiplication 的数据流</a><a href="#topic44" class="minor">31. Tiling 如何减少访存量？</a><a href="#topic45" class="minor">32. 为什么 Tile Size 不能无限增大？</a><a href="#topic46" class="group">十二　Alignment 与 Wave Quantization</a><a href="#topic47" class="minor">33. 为什么增加矩阵大小反而可能更快？</a><a href="#topic48" class="minor">34. 只看 FLOPs 为什么会选错矩阵形状？</a><a href="#L05-s19" class="minor">35. 为什么矩阵只大了一点，时间却跳了一截？</a><a href="#L05-s23" class="minor">36. 一个几乎没有吞吐的尾块</a><a href="#L05-s22" class="minor">37. 从一行注意力走到分块训练的反向传播</a><a href="#L05-s26" class="minor">38. 四个乘加单元怎样配合算出一个二阶矩阵？</a><a href="#check" class="group">留一个问题</a><a href="#extra" class="group">课后实验与补充推导</a><a href="#L05-s13" class="minor">为什么一块芯片要同时养这么多线程？</a><a href="#L05-s18" class="minor">TPU 的矩阵阵列和 GPU 有什么不同？</a><a href="#L05-s16" class="minor">读懂 Roofline 的两个上限</a><a href="#L05-s20" class="minor">别只看理论峰值，先算一次真实访问的上下界</a><a href="#L05-s17" class="minor">FlashAttention 怎样避免保存整行分数？</a><a href="#L05-s14" class="minor">同样读 128 字节，为什么代价不同？</a><a href="#L05-s24" class="minor">明明只读 128 字节，为什么会触碰 1024 字节？</a><a href="#L05-s21" class="minor">Shared Memory 为什么会在转置时突然变慢？</a><a href="#L05-s25" class="minor">把这个实验带回矩阵转置</a><a href="#L05-s15" class="minor">分块为什么提高算术强度？</a><a href="#driving" class="group">自动驾驶 · 少算了八成 FLOPs，为什么车端延迟几乎没变？</a><a href="#sources" class="group">课程资料与编写说明</a></nav><article class="pagebody"><h1 id="start">Stanford CS336 Lecture 5：GPUs &amp; TPUs</h1><p><strong><a href="https://youtu.be/izZba4UA7iY">Lecture 5: GPUs, TPUs</a></strong></p>
+<p>Stanford CS336 · Spring 2026</p>
+<p>2026 年 4 月 20 日 · 约 78 分钟</p>
+<p><a href="https://cs336.stanford.edu/">课程官网</a> · <a href="https://github.com/stanford-cs336/lectures">官方讲义仓库</a></p>
+<p>这节课是 CS336 从 <strong>Model Architecture 转向 AI Systems / AI Infra</strong> 的重要分界点。</p>
+<p>前面几节课，我们主要站在模型设计者的角度思考问题：如何设计 Attention、如何减少 KV Cache、如何通过 MoE 增加参数容量，以及如何估算模型训练的 FLOPs。</p>
+<p>从这一节课开始，我们要站在硬件和系统的角度思考：</p>
+<p><strong>一个 PyTorch 中的矩阵乘法，究竟是如何在 GPU 上执行的？为什么理论计算量相同的两个算法，实际运行速度可能相差几十倍？</strong></p>
+<p>这对于你后续学习 CUDA、Triton、分布式训练，以及向 AI Infra 转型都非常重要。尤其是下一节课的 Kernel Optimization，如果没有理解这一节的硬件知识，会很容易停留在代码层面，而无法理解优化背后的原理。</p>
+<p>本节课由 Tatsunori Hashimoto 主讲。我参考了课程目录、带时间戳的课程笔记和公开讲义整理，以下会按照知识依赖关系展开，并补充数学推导、硬件结构图和代码示例，而不是逐字翻译视频。由于没有直接核验完整视频画面，时间节点仅作为学习定位参考。</p><h2 id="topic1">课程内容总览</h2><div class="wrap"><table>
+<thead>
+<tr>
+<th>视频时间</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00:00–10:45</td>
+<td>GPU 的发展背景、CPU 与 GPU</td>
+</tr>
+<tr>
+<td>10:45–17:20</td>
+<td>Memory Hierarchy、Thread、Block、Warp</td>
+</tr>
+<tr>
+<td>17:20–30:17</td>
+<td>TPU、Tensor Core、Memory Wall</td>
+</tr>
+<tr>
+<td>30:17–35:04</td>
+<td>Roofline、Control Divergence</td>
+</tr>
+<tr>
+<td>35:04–47:44</td>
+<td>低精度计算、FP8、FP4</td>
+</tr>
+<tr>
+<td>47:44–50:15</td>
+<td>Operator Fusion</td>
+</tr>
+<tr>
+<td>50:15–52:54</td>
+<td>Recomputation</td>
+</tr>
+<tr>
+<td>52:54–57:51</td>
+<td>Memory Coalescing</td>
+</tr>
+<tr>
+<td>57:51–1:11:52</td>
+<td>Tiling、Alignment、Wave Quantization</td>
+</tr>
+<tr>
+<td>1:11:52–结束</td>
+<td>FlashAttention</td>
+</tr>
+</tbody>
+</table></div>
+<p>整节课可以归纳为三个层次：硬件如何组织计算资源、软件如何利用硬件资源，以及如何根据硬件特性重新设计机器学习算法。</p>
+<p>本节课的知识依赖关系：从理解硬件，到优化程序，再到重新设计算法。</p><h2 id="topic2">第一部分：GPU 为什么会成为 AI 的核心硬件？</h2><h3 id="topic3">1. 从 CPU 主频提升到并行计算</h3><p>早期计算机性能提升主要依赖三个因素：</p>
+<ul>
+<li>晶体管数量增加。</li>
+<li>CPU 时钟频率提高。</li>
+<li>单个 CPU Core 的执行效率提高。</li>
+</ul>
+<p>其中一个重要的理论背景是 Dennard Scaling。</p>
+<p>CMOS 电路的动态功耗可以近似表示为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mtext>dynamic</mtext></mrow></msub><mo>&#x02248;</mo><mi>&#x003B1;</mi><mi>C</mi><msup><mi>V</mi><mn>2</mn></msup><mi>f</mi></mrow></math></div>
+<p>其中：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></span></td>
+<td>晶体管开关活动比例</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math></span></td>
+<td>等效负载电容</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi></mrow></math></span></td>
+<td>工作电压</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi></mrow></math></span></td>
+<td>时钟频率</td>
+</tr>
+</tbody>
+</table></div>
+<p>过去，随着晶体管尺寸缩小，工作电压也能够下降，因此可以在相对可控的功耗下提高主频。</p>
+<p>但在 2000 年代中期，电压缩放逐渐遇到物理限制，漏电和散热问题变得严重。</p>
+<p>继续增加主频不再是提升性能的主要方式。</p>
+<p>计算机体系结构开始从：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Faster&#x000A0;Single&#x000A0;Core</mtext></mrow></math></div>
+<p>转向：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>More&#x000A0;Parallel&#x000A0;Cores</mtext></mrow></math></div>
+<p>GPU 正好代表了后一种设计路线。</p><h3 id="topic4">2. CPU 和 GPU 的设计哲学</h3><p>CPU 与 GPU 的区别，并不只是 Core 数量不同，而是晶体管资源的分配方式不同。</p><figure><div class="wrap"><svg role="img" aria-label="芯片面积的两种取舍（示意）" viewBox="0 0 600 112"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">CPU</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">控制逻辑与缓存</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">减少单任务延迟</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="0.0" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="91.33333333333333" y="90" style="font-size:16.0px">GPU</text><rect x="208.66666666666666" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="300.0" y="90" style="font-size:16.0px">大量并行计算单元</text><path d="M184.66666666666666 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="62" width="182.66666666666666" height="45" rx="7" fill="var(--soft)"/><text x="508.66666666666663" y="90" style="font-size:16.0px">提高总体吞吐</text><path d="M393.3333333333333 85h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>芯片面积的两种取舍（示意）</figcaption></figure><p>概念性结构图，并非真实芯片的晶体管面积比例。</p>
+<p>CPU 需要高效处理复杂的串行任务，因此大量硬件资源用于 Branch Prediction、Out-of-order Execution、Speculative Execution 和 Cache。</p>
+<p>GPU 则将更多资源分配给 Arithmetic Units，以便同时处理大量相似的计算任务。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>CPU</th>
+<th>GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>优化目标</td>
+<td>单任务低延迟</td>
+<td>大规模高吞吐</td>
+</tr>
+<tr>
+<td>控制逻辑</td>
+<td>复杂</td>
+<td>相对简单</td>
+</tr>
+<tr>
+<td>分支处理</td>
+<td>强</td>
+<td>不规则分支效率较低</td>
+</tr>
+<tr>
+<td>并行计算规模</td>
+<td>较小</td>
+<td>很大</td>
+</tr>
+<tr>
+<td>典型任务</td>
+<td>OS、业务逻辑</td>
+<td>Matmul、Attention</td>
+</tr>
+<tr>
+<td>隐藏内存延迟</td>
+<td>Cache、乱序执行</td>
+<td>大量并发 Warp</td>
+</tr>
+</tbody>
+</table></div>
+<p>假设有两个处理器：</p>
+<ul>
+<li>CPU 每 1 ms 完成一个任务。</li>
+<li>GPU 每 10 ms 同时完成 1000 个任务。</li>
+</ul><div class="lab" id="sim123"><button>复原</button><strong>Latency 与 Throughput</strong><div class="fields"><label>并行任务数<input value="1000" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>每批耗时 · ms<input value="10" type="number" min="0.00000001" max="1000000000000" required step="any"></label></div><div class="answer" aria-live="polite"></div><small>单线程基线每次完成一个任务，耗时 1 ms。</small></div><p>GPU 的单任务延迟可能更高，但整体吞吐量却高得多。</p>
+<p>这就是为什么 GPU 适合神经网络：神经网络包含大量可以同时执行的规则化数学运算。</p><h2 id="topic5">第二部分：GPU 的硬件架构</h2><h3 id="topic6">3. SM（Streaming Multiprocessor）</h3><p>理解 NVIDIA GPU，最重要的硬件概念是 SM。</p>
+<p>不要简单地把一个 CUDA Core 理解成一个 CPU Core。GPU 的硬件组织是分层的。</p>
+<p>GPU 由多个 SM 组成，每个 SM 包含调度、计算和局部存储资源。具体数量随硬件架构变化。</p>
+<p>一个 SM 可以理解为一个能够独立调度和执行大量线程的计算资源集合。</p>
+<p>其内部主要包含：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Warp Scheduler</td>
+<td>选择当前可以执行的 Warp</td>
+</tr>
+<tr>
+<td>CUDA Core</td>
+<td>通用浮点、整数等运算</td>
+</tr>
+<tr>
+<td>Tensor Core</td>
+<td>专用矩阵乘加运算</td>
+</tr>
+<tr>
+<td>Register File</td>
+<td>保存线程局部变量</td>
+</tr>
+<tr>
+<td>Shared Memory</td>
+<td>同一个 Block 内共享数据</td>
+</tr>
+<tr>
+<td>L1 Cache</td>
+<td>自动缓存数据</td>
+</tr>
+<tr>
+<td>Load/Store Unit</td>
+<td>执行内存读写</td>
+</tr>
+<tr>
+<td>Special Function Unit</td>
+<td>特殊数学函数等运算</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里最重要的是：<strong>GPU 并不是所有计算单元都可以执行所有类型的数学运算。</strong></p>
+<p>矩阵乘法、逐元素加法、指数函数、整数索引计算，可能分别使用不同的执行单元。</p>
+<p>因此 GPU 标注的 Tensor Core 峰值算力，并不代表所有 PyTorch 算子都能达到这个速度。</p><h3 id="topic7">4. CUDA Core 与 Tensor Core 的区别</h3><p>普通浮点计算单元可以执行：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>d</mi><mo>&#x0003D;</mo><mi>a</mi><mi>&#x000D7;</mi><mi>b</mi><mo>&#x0002B;</mo><mi>c</mi></mrow></math></div>
+<p>也就是之前讨论过的 FMA（Fused Multiply-Add），一次 FMA 按照惯例计为两个 FLOPs。</p>
+<p>Tensor Core 则是专门面向小块矩阵乘加的硬件：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>D</mi><mo>&#x0003D;</mo><mi>A</mi><mi>B</mi><mo>&#x0002B;</mo><mi>C</mi></mrow></menclose></mrow></math></div>
+<p>4×4 矩阵仅用于解释计算概念，实际 Tensor Core 指令支持的矩阵形状因架构和数据类型而异。</p>
+<p>如果执行一个 4×4 矩阵乘加：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mn>4</mn></mrow></msubsup><msub><mi>A</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>B</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></div>
+<p>一共有：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>4</mn><mi>&#x000D7;</mi><mn>4</mn><mi>&#x000D7;</mi><mn>4</mn><mo>&#x0003D;</mo><mn>64</mn><mtext>&#x000A0;FMA</mtext></mrow></math></div>
+<p>即：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>128</mn><mtext>&#x000A0;FLOPs</mtext></mrow></math></div>
+<p>Tensor Core 的优势在于能够通过专用硬件高效完成大量这样的运算。</p>
+<p>这也解释了为什么 Transformer 的架构设计大量依赖矩阵乘法。</p>
+<p>例如：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>Q</mi><mo>&#x0003D;</mo><mi>X</mi><msub><mi>W</mi><mi>Q</mi></msub><mo>&#x0002C;</mo><mspace width="1em" /><mi>K</mi><mo>&#x0003D;</mo><mi>X</mi><msub><mi>W</mi><mi>K</mi></msub><mo>&#x0002C;</mo><mspace width="1em" /><mi>V</mi><mo>&#x0003D;</mo><mi>X</mi><msub><mi>W</mi><mi>V</mi></msub></mrow></math></div>
+<p>以及：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>FFN</mo><mo stretchy="false">&#x00028;</mo><mi>X</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>W</mi><mn>2</mn></msub><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>W</mi><mn>1</mn></msub><mi>X</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>都可以将主要计算映射到 Tensor Core 上。</p>
+<p>但 Softmax、RMSNorm、RoPE 等操作通常不能直接享受同等的矩阵乘法峰值吞吐量。</p><h2 id="topic8">第三部分：GPU 的内存层级</h2><h3 id="topic9">5. Memory Hierarchy</h3><p>这是整节课最重要的基础知识之一。</p>
+<p>GPU 内部并不是只有显存，而是有多个速度、容量和访问权限不同的存储层级。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>存储层级</th>
+<th>访问范围</th>
+<th>管理方式</th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register</td>
+<td>Thread</td>
+<td>编译器分配</td>
+<td>局部变量、累加结果</td>
+</tr>
+<tr>
+<td>Shared Memory</td>
+<td>Block</td>
+<td>程序显式管理</td>
+<td>数据共享与复用</td>
+</tr>
+<tr>
+<td>L1 Cache</td>
+<td>SM</td>
+<td>硬件管理</td>
+<td>局部缓存</td>
+</tr>
+<tr>
+<td>L2 Cache</td>
+<td>GPU</td>
+<td>硬件管理</td>
+<td>全局缓存</td>
+</tr>
+<tr>
+<td>Global Memory</td>
+<td>GPU</td>
+<td>程序分配</td>
+<td>模型参数、Tensor</td>
+</tr>
+<tr>
+<td>Host Memory</td>
+<td>CPU/GPU 可传输访问</td>
+<td>系统及程序管理</td>
+<td>数据集、Offloading</td>
+</tr>
+</tbody>
+</table></div>
+<p>Shared Memory 与 L1 Cache 是两个容易混淆的概念。</p>
+<p>两者都位于 SM 附近，部分架构还共享物理存储资源。但 L1 Cache 主要由硬件自动管理，而 Shared Memory 允许程序员显式决定哪些数据需要放进去、何时读取、如何复用。</p>
+<p>后续学习 CUDA 和 Triton 时，Shared Memory 会非常重要。</p><h3 id="topic10">6. 为什么不把全部 GPU 显存都做成 SRAM？</h3><p>从硬件设计上看，Register、Shared Memory 和 Cache 使用的存储结构追求低延迟和高带宽，但单位容量占用的芯片面积和成本较高。</p>
+<p>HBM 使用 DRAM 技术，能够提供更大的存储容量，但访问路径更长，延迟也更高。</p>
+<p>这实际上是计算机体系结构中一个经典的 Trade-off：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Capacity</mtext><mspace width="1em" /><mtext>Bandwidth</mtext><mspace width="1em" /><mtext>Latency</mtext><mspace width="1em" /><mtext>Cost</mtext></mrow></math></div>
+<p>无法同时做到最优。</p>
+<p>因此 GPU 的设计思想不是让所有数据都放在最快的内存中，而是：</p>
+<p><strong>将即将被频繁使用的数据搬到距离计算单元最近的位置，并尽可能多次复用。</strong></p>
+<p>这句话就是后面 Tiling、FlashAttention 等优化技术的理论基础。</p><h3 id="topic11">7. Memory Wall</h3><p>现代 AI 芯片面临的一个核心问题是，矩阵计算能力的增长速度往往快于外部内存带宽的增长速度。</p>
+<p>下面使用假设性数据展示这一趋势，而非真实历史统计。</p><figure><div class="wrap"><svg role="img" viewBox="0 0 580 222"><polyline stroke="var(--accent)" stroke-width="2.3" fill="none" points="36.0,160.16666666666666 161.0,152.91666666666666 286.0,136.0 411.0,97.33333333333333 536.0,20.0"/><circle cx="36.0" cy="160.16666666666666" r="4" fill="var(--accent)"/><text x="36.0" y="152.16666666666666">1</text><text x="36.0" y="210">Gen 1</text><circle cx="161.0" cy="152.91666666666666" r="4" fill="var(--accent)"/><text x="161.0" y="144.91666666666666">2.5</text><text x="161.0" y="210">Gen 2</text><circle cx="286.0" cy="136.0" r="4" fill="var(--accent)"/><text x="286.0" y="128.0">6</text><text x="286.0" y="210">Gen 3</text><circle cx="411.0" cy="97.33333333333333" r="4" fill="var(--accent)"/><text x="411.0" y="89.33333333333333">14</text><text x="411.0" y="210">Gen 4</text><circle cx="536.0" cy="20.0" r="4" fill="var(--accent)"/><text x="536.0" y="12.0">30</text><text x="536.0" y="210">Gen 5</text><polyline stroke="var(--red)" stroke-width="2.3" fill="none" points="36.0,160.16666666666666 161.0,157.26666666666668 286.0,153.4 411.0,148.08333333333334 536.0,140.83333333333334"/><circle cx="36.0" cy="160.16666666666666" r="4" fill="var(--red)"/><text x="36.0" y="178.16666666666666">1</text><circle cx="161.0" cy="157.26666666666668" r="4" fill="var(--red)"/><text x="161.0" y="175.26666666666668">1.6</text><circle cx="286.0" cy="153.4" r="4" fill="var(--red)"/><text x="286.0" y="171.4">2.4</text><circle cx="411.0" cy="148.08333333333334" r="4" fill="var(--red)"/><text x="411.0" y="166.08333333333334">3.5</text><circle cx="536.0" cy="140.83333333333334" r="4" fill="var(--red)"/><text x="536.0" y="158.83333333333334">5</text></svg></div><figcaption>绿色为计算能力（相对值），橙色为内存带宽（相对值）。</figcaption></figure><p>计算单元越来越快，但是将数据送到计算单元的能力没有同比例提升。</p>
+<p>结果就是 GPU 可能拥有非常强大的计算资源，却有大量时间在等待数据。</p>
+<p>这被称为 Memory Wall。</p>
+<p>从之前 Lecture 2 的资源估算来看，你已经知道一个模型需要多少 FLOPs、多少显存。这节课进一步解释了为什么即使显存足够、理论 FLOPs 也不高，模型仍然可能运行得很慢。</p><h2 id="topic12">第四部分：GPU 的执行模型</h2><h3 id="topic13">8. Thread、Warp、Block、Grid</h3><p>硬件架构和编程模型需要分开理解。</p>
+<p>SM、CUDA Core、Tensor Core 是硬件概念。</p>
+<p>Thread、Warp、Block、Grid 则是程序执行和调度概念。</p>
+<p>一个 Grid 包含多个 Block。一个 Block 包含多个 Warp。NVIDIA GPU 的一个 Warp 包含 32 个 Thread。</p>
+<p>四者之间的关系如下：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thread</td>
+<td>最基本的逻辑执行实体</td>
+</tr>
+<tr>
+<td>Warp</td>
+<td>32 个线程组成的硬件调度单位</td>
+</tr>
+<tr>
+<td>Block</td>
+<td>一组能够共享 Shared Memory 的线程</td>
+</tr>
+<tr>
+<td>Grid</td>
+<td>一次 Kernel Launch 中的全部 Block</td>
+</tr>
+</tbody>
+</table></div>
+<p>一个普通 Thread Block 会被分配到一个 SM 上执行，不会被拆分到多个 SM。一个 SM 可以同时驻留多个 Block，前提是寄存器、Shared Memory 和线程数量等资源允许。</p><h3 id="topic14">9. 一个 PyTorch 操作如何映射到 GPU？</h3><p>假设执行：</p><div class="snippet"><small>python</small><pre>c = a + b</pre></div><p>其中：</p><div class="snippet"><small>python</small><pre>a.shape = [1024]
+b.shape = [1024]</pre></div><p>最简单的并行策略是让每个 Thread 负责一个元素。</p>
+<p>对应的 CUDA 代码可以写成：</p><div class="snippet"><small>cpp</small><pre>__global__ void vector_add(
+    const float* a,
+    const float* b,
+    float* c,
+    int n
+) {
+    int i = blockIdx.x * blockDim.x
+            + threadIdx.x;
+
+    if (i &lt; n) {
+        c[i] = a[i] + b[i];
+    }
+}</pre></div><p>启动 Kernel：</p><div class="snippet"><small>cpp</small><pre>int threads = 256;
+int blocks = (1024 + threads - 1) / threads;
+
+vector_add&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;(
+    a, b, c, 1024
+);</pre></div><p>此时：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Blocks</mtext><mo>&#x0003D;</mo><mn>4</mn></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Threads&#x000A0;per&#x000A0;Block</mtext><mo>&#x0003D;</mo><mn>256</mn></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Warps&#x000A0;per&#x000A0;Block</mtext><mo>&#x0003D;</mo><mn>256</mn><mo>&#x0002F;</mo><mn>32</mn><mo>&#x0003D;</mo><mn>8</mn></mrow></math></div>
+<p>一共 32 个 Warp。</p><div class="lab" id="sim381"><button>复原</button><strong>CUDA Kernel Launch</strong><div class="fields"><label>元素数量<input value="10000" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>Threads per Block<output></output><input value="256" type="range" min="32" max="1024" step="32"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>这里假设每个 Thread 处理一个元素。真实 Kernel 也可以让一个 Thread 处理多个元素。</p>
+<p>需要注意，启动 1024 个 Thread 不意味着 GPU 必须拥有 1024 个独立的物理计算单元。</p>
+<p>Thread 是逻辑执行实体，物理计算资源可以通过调度被多个 Thread 复用。</p><h3 id="topic15">10. GPU 为什么能够隐藏内存延迟？</h3><p>假设一个 Warp 正在执行：</p><div class="snippet"><small>cpp</small><pre>x = global_memory[i];</pre></div><p>此时需要等待内存返回数据。</p>
+<p>如果只有一个 Warp，计算单元可能只能空闲等待。</p>
+<p>但 GPU 可以同时维护多个 Warp 的执行状态。</p>
+<p>当 Warp A 等待内存时，Scheduler 可以选择已经准备好的 Warp B 执行。</p>
+<p>例如 A 在第 1 拍请求读取，直到第 5 拍才就绪。第 2 到 4 拍若分别有 B、C、D 的独立指令可以发射，计算单元就不用等着 A 的数据。切换 Warp 可以隐藏这段延迟，单次读取的时长仍然相同。</p>
+<p>这就是 Latency Hiding。</p>
+<p>与 CPU 通过复杂的乱序执行机制隐藏延迟不同，GPU 很大程度上依赖大量并发 Warp。</p><h3 id="topic16">11. Occupancy</h3><p>Occupancy 衡量 SM 上驻留的活跃 Warp 数量与硬件允许的最大驻留 Warp 数量之比。</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Occupancy</mtext><mo>&#x0003D;</mo><mfrac><mrow><mtext>Active&#x000A0;Warps&#x000A0;per&#x000A0;SM</mtext></mrow><mrow><mtext>Max&#x000A0;Warps&#x000A0;per&#x000A0;SM</mtext></mrow></mfrac></mrow></math></div>
+<p>假设一个 SM 最多支持 64 个驻留 Warp。</p>
+<p>当前只能驻留 32 个：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Occupancy</mtext><mo>&#x0003D;</mo><mn>50</mn><mi>&#x00025;</mi></mrow></math></div>
+<p>影响 Occupancy 的因素包括 Register Usage、Shared Memory Usage、Block Size，以及硬件允许的最大线程和 Block 数量。</p>
+<p>例如，假设某个 SM 拥有 65536 个 32-bit Register，每个 Block 有 256 个 Thread。</p><div class="lab" id="sim460"><button>复原</button><strong>Register Pressure 与 Occupancy</strong><div class="fields"><label>每线程寄存器数<output></output><input value="64" type="range" min="8" max="255" step="1"></label></div><div class="answer" aria-live="polite"></div><small>假设一个 SM 有 65536 个寄存器、2048 个线程槽。忽略分配粒度与其他资源约束。</small></div><p>这里出现了一个很有意思的优化矛盾：</p>
+<p>如果每个 Thread 使用更多 Register，就可以保存更多中间结果，减少内存访问。</p>
+<p>但与此同时，每个 SM 能够容纳的 Warp 数量可能下降，隐藏内存延迟的能力也会下降。</p>
+<p>所以高性能 Kernel 需要在局部数据复用和 Occupancy 之间找到平衡。</p>
+<p><strong>Occupancy 高不一定代表性能高。</strong> 如果较低的 Occupancy 已经足够隐藏延迟，更多的寄存器和更好的数据复用反而可能提高性能。</p><h2 id="topic17">第五部分：TPU 与 GPU 的区别</h2><h3 id="topic18">12. TPU 的设计动机</h3><p>GPU 最初是为图形计算设计的，后来逐渐发展为通用并行计算设备。</p>
+<p>TPU 则从一开始就针对机器学习计算进行设计。</p>
+<p>它的核心思想是：既然神经网络的大部分计算都是矩阵乘法，那么可以进一步减少通用控制逻辑，将更多硬件资源分配给矩阵运算和数据传输。</p>
+<p>概念性对比：GPU 以多个通用 SM 为基础，TPU 更强调专用矩阵运算单元 MXU。实际芯片结构因代际而异。</p>
+<p>TPU 中的 MXU（Matrix Multiply Unit）通常采用 Systolic Array 结构。</p><h3 id="topic19">13. Systolic Array 是什么？</h3><p>这是理解 AI 芯片非常重要的一个概念。</p>
+<p>普通矩阵乘法中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0003D;</mo><msub><mo>&#x02211;</mo><mi>k</mi></msub><msub><mi>A</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>B</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub></mrow></math></div>
+<p>每个 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow></math></span> 会参与多个输出元素的计算，每个 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub></mrow></math></span> 也会被重复使用。</p>
+<p>如果每个计算单元都独立从外部内存读取这些数据，就会产生大量重复访存。</p>
+<p>Systolic Array 的思想是，让数据在相邻计算单元之间规律地流动，而不是每次都重新访问外部内存。</p><div class="lab" id="sim522"><button>复原</button><strong>Systolic Array</strong><div class="fields"><label>时钟周期<output></output><input value="4" type="range" min="1" max="10" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>每个 Processing Element 执行：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x02190;</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>a</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>b</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub></mrow></math></div>
+<p>同时将 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math></span> 传递给右侧的 PE，将 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span> 传递给下方的 PE。</p>
+<p>这样，同一个数据可以被多个计算单元连续使用。</p>
+<p>对于一个充分流水化的 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mi>&#x000D7;</mi><mi>N</mi></mrow></math></span> 阵列，在稳态下，每个周期理论上可以完成：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>N</mi><mn>2</mn></msup><mtext>&#x000A0;FMA</mtext></mrow></math></div>
+<p>例如 128×128 的阵列：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mn>128</mn><mn>2</mn></msup><mo>&#x0003D;</mo><mn>16384</mn><mtext>&#x000A0;FMA/cycle</mtext></mrow></math></div>
+<p>即：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>32768</mn><mtext>&#x000A0;FLOPs/cycle</mtext></mrow></math></div>
+<p>其关键优势并不只是计算单元多，而是数据复用方式非常规则，能够减少复杂的调度和远距离访存。</p>
+<p>实际计算还存在流水线填充、排空、矩阵尺寸不匹配等开销。</p><h3 id="topic20">14. GPU 与 TPU 的软件栈</h3><p><strong>GPU 软件栈</strong></p>
+<p><strong>TPU 软件栈</strong></p>
+<p>典型执行路径示意。GPU 同样可以使用 XLA，PyTorch 也存在多种其他后端。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>GPU</th>
+<th>TPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通用计算灵活性</td>
+<td>高</td>
+<td>更偏 ML 专用</td>
+</tr>
+<tr>
+<td>矩阵运算</td>
+<td>Tensor Core</td>
+<td>MXU</td>
+</tr>
+<tr>
+<td>编程生态</td>
+<td>CUDA、Triton 等</td>
+<td>XLA、JAX 等</td>
+</tr>
+<tr>
+<td>底层优化</td>
+<td>丰富的 Kernel 控制能力</td>
+<td>更强调编译器映射</td>
+</tr>
+<tr>
+<td>适合任务</td>
+<td>广泛的并行计算</td>
+<td>规则化 ML Workload</td>
+</tr>
+</tbody>
+</table></div>
+<p>两者并不是完全不同的硬件路线。</p>
+<p>随着 GPU 引入 Tensor Core，以及 TPU 增强 Vector Unit 和其他通用计算能力，两者在 AI Workload 上也呈现出一定的趋同演化。</p><h2 id="topic21">第六部分：Roofline Model</h2><h3 id="topic22">15. 如何判断一个算子为什么慢？</h3><p>上一节资源核算中已经接触过 Arithmetic Intensity。这节课需要进一步理解它与硬件的关系。</p>
+<p>一个 Kernel 的执行时间至少受到两个因素限制。</p>
+<p>计算时间下界：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>t</mi><mrow><mtext>compute</mtext></mrow></msub><mo>&#x02265;</mo><mfrac><mrow><mi>F</mi></mrow><mrow><msub><mi>P</mi><mrow><mtext>peak</mtext></mrow></msub></mrow></mfrac></mrow></math></div>
+<p>访存时间下界：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>t</mi><mrow><mtext>memory</mtext></mrow></msub><mo>&#x02265;</mo><mfrac><mrow><mi>M</mi></mrow><mrow><mi>B</mi><mi>W</mi></mrow></mfrac></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math></span>：需要执行的 FLOPs。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math></span>：需要传输的数据量，单位 Bytes。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mrow><mtext>peak</mtext></mrow></msub></mrow></math></span>：硬件对应运算类型的峰值算力。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><mi>W</mi></mrow></math></span>：内存带宽。</li>
+</ul>
+<p>在理想重叠情况下：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>t</mi><mo>&#x02265;</mo><mo>max</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>F</mi></mrow><mrow><msub><mi>P</mi><mrow><mtext>peak</mtext></mrow></msub></mrow></mfrac><mo>&#x0002C;</mo><mfrac><mrow><mi>M</mi></mrow><mrow><mi>B</mi><mi>W</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p>定义 Arithmetic Intensity：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>I</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>F</mi></mrow><mrow><mi>M</mi></mrow></mfrac></mrow></math></div>
+<p>因此实际计算吞吐量的理论上界为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>P</mi><mo>&#x02264;</mo><mo>min</mo><mo stretchy="false">&#x00028;</mo><msub><mi>P</mi><mrow><mtext>peak</mtext></mrow></msub><mo>&#x0002C;</mo><mi>B</mi><mi>W</mi><mi>&#x000D7;</mi><mi>I</mi><mo stretchy="false">&#x00029;</mo></mrow></menclose></mrow></math></div>
+<p>这就是 Roofline Model。</p><div class="lab" id="sim653"><button>复原</button><strong>Roofline Model</strong><div class="fields"><label>算术强度 · FLOPs/B<output></output><input value="220" type="range" min="1" max="800" step="1"></label><label>峰值 TFLOP/s<input value="989" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>带宽 TB/s<input value="3.35" type="number" min="0.00000001" max="1000000000000" required step="any"></label></div><div class="answer" aria-live="polite"></div><small></small></div><h3 id="topic23">16. 以 Vector Addition 为例</h3><p>假设：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo>&#x0003D;</mo><mi>A</mi><mo>&#x0002B;</mo><mi>B</mi></mrow></math></div>
+<p>三个 Tensor 均使用 BF16。</p>
+<p>每个元素需要：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读取 A</td>
+<td>2 Bytes</td>
+</tr>
+<tr>
+<td>读取 B</td>
+<td>2 Bytes</td>
+</tr>
+<tr>
+<td>写入 C</td>
+<td>2 Bytes</td>
+</tr>
+<tr>
+<td>加法</td>
+<td>1 FLOP</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>I</mi><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mo>&#x02248;</mo><mn>0.167</mn><mtext>&#x000A0;FLOPs/Byte</mtext></mrow></math></div>
+<p>即使内存带宽达到 3.35 TB/s，其性能上界也只有：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo>&#x02264;</mo><mn>3.35</mn><mi>&#x000D7;</mi><mn>0.167</mn><mo>&#x02248;</mo><mn>0.558</mn><mtext>&#x000A0;TFLOP/s</mtext></mrow></math></div>
+<p>相比数百 TFLOP/s 的矩阵乘法峰值，这个数字非常小。</p>
+<p>当然，逐元素加法和 Tensor Core 矩阵乘法本身使用的计算单元也不同，不能直接将两者的峰值视为同一个值。</p><h3 id="topic24">17. 为什么 Matmul 更适合 GPU？</h3><p>考虑：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo>&#x0003D;</mo><mi>A</mi><mi>B</mi></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo>&#x0002C;</mo><mi>C</mi><mo>&#x02208;</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>N</mi><mi>&#x000D7;</mi><mi>N</mi></mrow></msup></mrow></math></div>
+<p>计算量：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>F</mi><mo>&#x02248;</mo><mn>2</mn><msup><mi>N</mi><mn>3</mn></msup></mrow></math></div>
+<p>假设每个输入矩阵只从 HBM 读取一次，输出矩阵写入一次，BF16 下的理想数据量为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mrow><mo>min</mo></mrow></msub><mo>&#x0003D;</mo><mn>6</mn><msup><mi>N</mi><mn>2</mn></msup></mrow></math></div>
+<p>于是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>I</mi><mrow><mtext>ideal</mtext></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><msup><mi>N</mi><mn>3</mn></msup></mrow><mrow><mn>6</mn><msup><mi>N</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mi>N</mi><mn>3</mn></mfrac></mrow></math></div>
+<p>随着矩阵尺寸增加，计算量以三次方增长，而理想数据传输量只以二次方增长。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>矩阵尺寸 N</th>
+<th>理想 Arithmetic Intensity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>128</td>
+<td>42.7</td>
+</tr>
+<tr>
+<td>512</td>
+<td>170.7</td>
+</tr>
+<tr>
+<td>1024</td>
+<td>341.3</td>
+</tr>
+<tr>
+<td>4096</td>
+<td>1365.3</td>
+</tr>
+</tbody>
+</table></div>
+<p>但这个结果隐含了一个非常强的假设：数据能够被充分复用。</p>
+<p>如果实现方式不好，每次乘加都需要重新从 HBM 读取数据，那么 Matmul 也可能变成 Memory-bound。</p>
+<p>所以，<strong>Matmul 的高 Arithmetic Intensity 不是自动获得的，而是需要硬件和 Kernel 实现共同实现的。</strong></p>
+<p>这正是 Tiling 要解决的问题。</p><h2 id="topic25">第七部分：GPU 性能优化技巧</h2><p>课程接下来介绍了一系列优化方法。理解这些方法时，不应该把它们当成独立的编程技巧，而应该关注它们分别解决什么硬件瓶颈。</p><h3 id="topic26">18. Control Divergence</h3><p>GPU 使用 SIMT（Single Instruction, Multiple Threads）执行模型。</p>
+<p>一个 Warp 中的多个 Thread 通常共同执行一条指令，但是每个 Thread 可以拥有不同的数据。</p>
+<p>例如：</p><div class="snippet"><small>cpp</small><pre>c[i] = a[i] + b[i];</pre></div><p>32 个 Thread 可以同时执行加法。</p>
+<p>但如果代码中出现：</p><div class="snippet"><small>cpp</small><pre>if (x[i] &gt; 0) {
+    y[i] = expensive_function_a(x[i]);
+} else {
+    y[i] = expensive_function_b(x[i]);
+}</pre></div><p>同一个 Warp 中的不同 Thread 可能进入不同分支。</p>
+<p>GPU 通常需要分别执行这些分支，并在每个分支中屏蔽不参与的线程。</p><div class="lab" id="sim799"><button>复原</button><strong>Warp Divergence</strong><div class="fields"><label>走分支 A 的线程数<output></output><input value="16" type="range" min="0" max="32" step="1"></label></div><div class="answer" aria-live="polite"></div><small>两条路径等长且分开执行，忽略编译器的谓词化优化。</small></div><p>如果所有 Thread 都进入同一个分支，就不一定产生 Divergence。</p><h4 id="topic27">与自动驾驶的联系</h4><p>例如自动驾驶中的 Collision Checking，如果为大量轨迹并行计算碰撞风险，不同轨迹可能涉及不同类型障碍物、不同的几何计算和提前退出条件。</p>
+<p>如果直接把大量不规则逻辑映射到 GPU 上，可能产生严重的 Warp Divergence。</p>
+<p>将相似任务分组、将复杂分支转化为规则的 Tensor 运算，往往有利于 GPU 并行效率。</p><h3 id="topic28">19. Low Precision Computing</h3><p>之前已经讨论过 FP16 与 BF16。这节课从硬件角度进一步解释为什么低精度如此重要。</p>
+<p>Sign</p>
+<p>Exponent</p>
+<p>Mantissa</p>
+<p>低精度带来的收益主要有三个。</p>
+<p>第一，降低存储成本。例如 1B 参数模型：</p>
+<p>仅计算理想权重存储，不包含 Scale、Padding、Optimizer State 等额外开销。</p>
+<p>第二，降低 Memory Bandwidth 需求。同样的带宽可以传输更多元素。</p>
+<p>第三，在支持对应精度的专用硬件上，可以获得更高的矩阵运算吞吐量。</p>
+<p>低精度因此能够同时缓解计算和访存瓶颈。</p><h3 id="topic29">20. FP8 为什么不能直接替换 BF16？</h3><p>FP8 的问题不仅是精度低，还包括动态范围有限。</p>
+<p>假设一个 Tensor：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mn>0.001</mn><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mn>0.002</mn><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mn>1</mn><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mn>1000</mn><mo stretchy="false">]</mo></mrow></math></div>
+<p>如果直接转换为低精度格式，较大的数可能溢出，较小的数可能下溢或失去有效精度。</p>
+<p>一种解决方法是引入 Scaling Factor：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>x</mi><mi>q</mi></msub><mo>&#x0003D;</mo><mo>Quantize</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002F;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>恢复时：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>x</mi><mo stretchy="false">&#x0005E;</mo></mover><mo>&#x0003D;</mo><mi>s</mi><msub><mi>x</mi><mi>q</mi></msub></mrow></math></div>
+<p>例如：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>s</mi><mo>&#x0003D;</mo><mfrac><mrow><mo>max</mo><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x0007C;</mo></mrow><mrow><msub><mi>q</mi><mrow><mo>max</mo></mrow></msub></mrow></mfrac></mrow></math></div>
+<p>将原始数据缩放到低精度格式可表示的范围内。</p>
+<p>但如果整个 Tensor 共用一个 Scale，极端值仍然可能损害其他元素的精度。</p>
+<p>因此出现了 Block-wise Quantization 和 Microscaling。</p><h3 id="topic30">21. MXFP8 与 Microscaling</h3><p>示意图每组画出 4 个元素。标准 MXFP8 使用 32 个元素共享一个 E8M0 Scale。</p>
+<p>Microscaling 将 Tensor 划分成较小的数据块，每个 Block 使用自己的 Scale。</p>
+<p>这样不同数值范围的数据可以独立缩放，降低 Outlier 对其他数据的影响。</p>
+<p>不过低精度训练并不是简单地执行：</p><div class="snippet"><small>python</small><pre>model.to(fp8)</pre></div><p>通常还需要处理权重、Activation、Gradient 的缩放策略，以及高精度累加、Optimizer State 和数值稳定性问题。</p>
+<p>这也是 FP8 Training Infra 的重要研究方向。</p><h2 id="topic31">第八部分：Operator Fusion</h2><h3 id="topic32">22. 为什么 PyTorch 中的简单算子可能很慢？</h3><p>假设：</p><div class="snippet"><small>python</small><pre>y = torch.relu(a * b + c)</pre></div><p>在普通 eager execution 中，可能被拆分成三个 GPU Kernel：</p><div class="snippet"><small>python</small><pre>t1 = a * b
+t2 = t1 + c
+y = torch.relu(t2)</pre></div><p>Fusion 将多个算子放入同一个 Kernel，使中间结果可以保留在 Register 等局部存储中。</p>
+<p>假设所有 Tensor 都有 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 个 BF16 元素。</p>
+<p>Unfused 的逻辑访存量：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>6</mn><mi>N</mi></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mn>6</mn><mi>N</mi></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mn>3</mn></msub><mo>&#x0003D;</mo><mn>4</mn><mi>N</mi></mrow></math></div>
+<p>合计：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mrow><mtext>unfused</mtext></mrow></msub><mo>&#x0003D;</mo><mn>16</mn><mi>N</mi><mtext>&#x000A0;Bytes</mtext></mrow></math></div>
+<p>Fused 版本只需要读取三个输入并写入一个输出：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mrow><mtext>fused</mtext></mrow></msub><mo>&#x0003D;</mo><mn>8</mn><mi>N</mi><mtext>&#x000A0;Bytes</mtext></mrow></math></div>
+<p>忽略 Cache 命中等因素，比较中间 Tensor 物化所产生的逻辑读写量。</p>
+<p>计算量没有减少，但访存量减少了一半，同时 Kernel Launch 次数从三次减少到一次。</p>
+<p>这就是 Operator Fusion。</p><h3 id="topic33">23. 为什么 Fusion 不能无限进行？</h3><p>理论上，可以尝试将整个 Transformer Block 融合成一个 Kernel。</p>
+<p>但实际上 Fusion 会受到 Register Pressure、Shared Memory 容量、同步边界、计算单元差异以及不同算子的并行划分方式限制。</p>
+<p>例如，一个大型 GEMM 与后续逐元素操作可能适合做 Epilogue Fusion。</p>
+<p>但两个大型 GEMM 之间的中间结果可能需要跨 Block 交换，直接融合就会困难得多。</p>
+<p>所以 Kernel Fusion 不是越多越好，而是需要找到适合共享局部数据的计算边界。</p><h3 id="topic34">24. PyTorch 如何自动实现 Fusion？</h3><p>现代 PyTorch 中可以使用：</p><div class="snippet"><small>python</small><pre>@torch.compile
+def fused_op(a, b, c):
+    return torch.relu(a * b + c)</pre></div><p>典型的执行过程如下：</p><figure><div class="wrap"><svg role="img" aria-label="torch.compile 的典型路径" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">Python / PyTorch</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">Dynamo 捕获图</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">FX / AOTAutograd</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H91.33333333333333v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="99" style="font-size:16.0px">Inductor 融合</text><rect x="208.66666666666666" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="99" style="font-size:16.0px">Triton 或库调用</text><path d="M184.66666666666666 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="99" style="font-size:16.0px">GPU 执行</text><path d="M393.3333333333333 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>torch.compile 的典型路径</figcaption></figure><p>编译器可以通过观察整个计算图，判断哪些算子适合融合。</p>
+<p>这也是下一节 Lecture 6 中 Triton 和 XLA 的学习背景。</p><h2 id="topic35">第九部分：Recomputation</h2><h3 id="topic36">25. 为什么重复计算反而可能更快？</h3><p>在传统算法设计中，通常认为：</p>
+<p>如果一个结果后面还会使用，那么应该把它保存下来，避免重复计算。</p>
+<p>但在 GPU 上，保存结果意味着可能需要将其写入 HBM，后续再从 HBM 读取。</p>
+<p>如果这个结果很容易重新计算，那么重新计算的成本可能低于保存和读取的成本。</p>
+<p>考虑：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mo>&#x0003D;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>b</mi><mo>&#x0003D;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>反向传播需要中间 Activation。</p>
+<p>如果中间结果的重新计算能够与 Backward 融合，并保留在局部存储中，就有可能减少 HBM 访问。</p><h3 id="topic37">26. 什么时候 Recomputation 划算？</h3><p>假设保存某个 Activation 需要写入 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math></span> Bytes，之后还需要读取 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math></span> Bytes。</p>
+<p>额外的内存时间约为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>t</mi><mrow><mtext>store/load</mtext></mrow></msub><mo>&#x02248;</mo><mfrac><mrow><mn>2</mn><mi>M</mi></mrow><mrow><mi>B</mi><mi>W</mi></mrow></mfrac></mrow></math></div>
+<p>重新计算该 Activation 需要 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mi>r</mi></msub></mrow></math></span> FLOPs：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>t</mi><mrow><mtext>recompute</mtext></mrow></msub><mo>&#x02248;</mo><mfrac><mrow><msub><mi>F</mi><mi>r</mi></msub></mrow><mrow><mi>P</mi></mrow></mfrac></mrow></math></div>
+<p>如果：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><msub><mi>F</mi><mi>r</mi></msub></mrow><mrow><mi>P</mi></mrow></mfrac><mo>&#x0003C;</mo><mfrac><mrow><mn>2</mn><mi>M</mi></mrow><mrow><mi>B</mi><mi>W</mi></mrow></mfrac></mrow></math></div>
+<p>那么重新计算在这个简化模型中可能更快。</p><div class="lab" id="sim1065"><button>复原</button><strong>重新计算与读回</strong><div class="fields"><label>计算量 · GFLOPs<input value="100" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>可省的读写量 · GB<input value="1" type="number" min="0.00000001" max="1000000000000" required step="any"></label></div><div class="answer" aria-live="polite"></div><small>假设有效吞吐为 989 TFLOP/s，带宽为 3.35 TB/s。</small></div><p>需要区分两类 Recomputation：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>主要目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activation Checkpointing</td>
+<td>降低训练峰值显存，通常增加计算时间</td>
+</tr>
+<tr>
+<td>Kernel-level Recomputation</td>
+<td>减少 HBM 读写，有时同时提高速度</td>
+</tr>
+</tbody>
+</table></div>
+<p>FlashAttention 的 Backward 就很好地体现了第二种思路。</p><h2 id="topic38">第十部分：Memory Coalescing</h2><h3 id="topic39">27. 为什么访问连续内存更快？</h3><p>GPU 的内存系统不是每次只读取一个 float，而是以一定粒度的内存事务传输数据。</p>
+<p>假设一个 Warp 中的 32 个 Thread，每个 Thread 读取一个 FP32 元素。</p>
+<p>如果读取地址连续：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mo stretchy="false">[</mo><mn>0</mn><mo stretchy="false">]</mo><mo>&#x0002C;</mo><mi>a</mi><mo stretchy="false">[</mo><mn>1</mn><mo stretchy="false">]</mo><mo>&#x0002C;</mo><mi>a</mi><mo stretchy="false">[</mo><mn>2</mn><mo stretchy="false">]</mo><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><mi>a</mi><mo stretchy="false">[</mo><mn>31</mn><mo stretchy="false">]</mo></mrow></math></div>
+<p>总共需要的数据是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>32</mn><mi>&#x000D7;</mi><mn>4</mn><mo>&#x0003D;</mo><mn>128</mn><mtext>&#x000A0;Bytes</mtext></mrow></math></div>
+<p>这些请求可以被合并成较少的内存事务。</p>
+<p>但如果每个 Thread 读取的地址间隔很远：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mo stretchy="false">[</mo><mn>0</mn><mo stretchy="false">]</mo><mo>&#x0002C;</mo><mi>a</mi><mo stretchy="false">[</mo><mn>32</mn><mo stretchy="false">]</mo><mo>&#x0002C;</mo><mi>a</mi><mo stretchy="false">[</mo><mn>64</mn><mo stretchy="false">]</mo><mo>&#x0002C;</mo><mi>&#x02026;</mi></mrow></math></div>
+<p>即使总共只需要 128 Bytes 的有效数据，也可能触发大量不同的内存事务。</p><div class="lab" id="sim1136"><button>复原</button><strong>Memory Coalescing</strong><div class="fields"><label>相邻线程间隔 · FP32 元素<output></output><input value="2" type="range" min="1" max="32" step="1"></label></div><div class="answer" aria-live="polite"></div><small>起始地址对齐，32 个线程各读取一个 FP32。</small></div><h3 id="topic40">28. 与 Tensor Stride 的关系</h3><p>回顾 Lecture 2 中的 Tensor Storage。</p>
+<p>假设一个 Row-major 矩阵：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0003D;</mo><mo>&#x0005B;</mo><mtable><mtr><mtd><msub><mi>a</mi><mrow><mn>00</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>01</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>02</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>03</mn></mrow></msub></mtd></mtr><mtr><mtd><msub><mi>a</mi><mrow><mn>10</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>11</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>12</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>13</mn></mrow></msub></mtd></mtr><mtr><mtd><msub><mi>a</mi><mrow><mn>20</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>21</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>22</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>23</mn></mrow></msub></mtd></mtr><mtr><mtd><msub><mi>a</mi><mrow><mn>30</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>31</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>32</mn></mrow></msub></mtd><mtd><msub><mi>a</mi><mrow><mn>33</mn></mrow></msub></mtd></mtr></mtable><mo>&#x0005D;</mo></mrow></math></div>
+<p>实际内存排列是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">[</mo><msub><mi>a</mi><mrow><mn>00</mn></mrow></msub><mo>&#x0002C;</mo><msub><mi>a</mi><mrow><mn>01</mn></mrow></msub><mo>&#x0002C;</mo><msub><mi>a</mi><mrow><mn>02</mn></mrow></msub><mo>&#x0002C;</mo><msub><mi>a</mi><mrow><mn>03</mn></mrow></msub><mo>&#x0002C;</mo><msub><mi>a</mi><mrow><mn>10</mn></mrow></msub><mo>&#x0002C;</mo><msub><mi>a</mi><mrow><mn>11</mn></mrow></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo stretchy="false">]</mo></mrow></math></div>
+<p><strong>按行访问</strong></p>
+<p>地址：0, 1, 2, 3</p>
+<p>连续访问</p>
+<p><strong>按列访问</strong></p>
+<p>地址：0, 4, 8, 12</p>
+<p>跨步访问</p>
+<p>这就解释了为什么：</p><div class="snippet"><small>python</small><pre>x = x.transpose(0, 1)</pre></div><p>虽然通常不会复制 Tensor 的底层 Storage，却可能影响后续 Kernel 的性能。</p>
+<p>因为 Tensor 的逻辑布局变了，Stride 变了，后续 Thread 到内存地址的映射也可能变得不连续。</p>
+<p>当然，高性能 Matmul 库可以针对不同布局选择合适的 Kernel，因此非 Contiguous Tensor 并不一定更慢。</p><h2 id="topic41">第十一部分：Tiling</h2><h3 id="topic42">29. 为什么矩阵乘法需要 Tiling？</h3><p>这是整节课最值得花时间理解的优化技术。</p>
+<p>考虑：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo>&#x0003D;</mo><mi>A</mi><mi>B</mi></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo>&#x0002C;</mo><mi>C</mi><mo>&#x02208;</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>N</mi><mi>&#x000D7;</mi><mi>N</mi></mrow></msup></mrow></math></div>
+<p>最直接的实现：</p><div class="snippet"><small>cpp</small><pre>for (int i = 0; i &lt; N; i++) {
+    for (int j = 0; j &lt; N; j++) {
+        float sum = 0;
+
+        for (int k = 0; k &lt; N; k++) {
+            sum += A[i][k] * B[k][j];
+        }
+
+        C[i][j] = sum;
+    }
+}</pre></div><p>映射到 GPU 时，可以让每个 Thread 负责一个 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></span>。</p>
+<p>但这会导致不同 Thread 重复读取相同的 A 和 B 元素。</p>
+<p>例如：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>C</mi><mrow><mn>00</mn></mrow></msub><mo>&#x0003D;</mo><msub><mo>&#x02211;</mo><mi>k</mi></msub><msub><mi>A</mi><mrow><mn>0</mn><mi>k</mi></mrow></msub><msub><mi>B</mi><mrow><mi>k</mi><mn>0</mn></mrow></msub></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>C</mi><mrow><mn>01</mn></mrow></msub><mo>&#x0003D;</mo><msub><mo>&#x02211;</mo><mi>k</mi></msub><msub><mi>A</mi><mrow><mn>0</mn><mi>k</mi></mrow></msub><msub><mi>B</mi><mrow><mi>k</mi><mn>1</mn></mrow></msub></mrow></math></div>
+<p>两个输出都需要使用 A 的第一行。</p>
+<p>如果每个 Thread 独立读取 A，那么相同的数据可能被重复加载很多次。</p>
+<p>Tiling 的思想是让一个 Block 负责一小块输出矩阵，并在 Shared Memory 中共享输入数据。</p><h3 id="topic43">30. Tiled Matrix Multiplication 的数据流</h3><div class="lab" id="sim1271"><button>复原</button><strong>8 × 8 矩阵的分块乘法</strong><div class="fields"><label>当前 K 块<output></output><input value="1" type="range" min="1" max="4" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>C</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mtext>tile</mtext></mrow></msubsup><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>N</mi><mo>&#x0002F;</mo><mi>T</mi></mrow></msubsup><msubsup><mi>A</mi><mrow><mi>i</mi><mi>k</mi></mrow><mrow><mtext>tile</mtext></mrow></msubsup><msubsup><mi>B</mi><mrow><mi>k</mi><mi>j</mi></mrow><mrow><mtext>tile</mtext></mrow></msubsup></mrow></math></div>
+<p>其中 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> 是 Tile Size。</p>
+<p>每个 Block 负责一个 C Tile，在 K 维度上不断加载新的 A Tile 和 B Tile。</p>
+<p>重要的是，C Tile 的部分累加结果通常可以保存在 Register 中，而不需要每次都写回 HBM。</p><h3 id="topic44">31. Tiling 如何减少访存量？</h3><p>假设矩阵尺寸为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mi>&#x000D7;</mi><mi>N</mi></mrow></math></span>。</p>
+<p>Naive Matmul 中，每个输出元素需要读取 N 个 A 元素和 N 个 B 元素。</p>
+<p>总输入读取量：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>R</mi><mrow><mtext>naive</mtext></mrow></msub><mo>&#x0003D;</mo><mn>2</mn><msup><mi>N</mi><mn>3</mn></msup></mrow></math></div>
+<p>采用 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mi>&#x000D7;</mi><mi>T</mi></mrow></math></span> Tiling 后：</p>
+<p>输出 Tile 数量：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><msup><mi>N</mi><mn>2</mn></msup></mrow><mrow><msup><mi>T</mi><mn>2</mn></msup></mrow></mfrac></mrow></math></div>
+<p>每个输出 Tile 需要进行：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mi>N</mi><mi>T</mi></mfrac></mrow></math></div>
+<p>次 K 维度迭代。</p>
+<p>每次迭代加载两个 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mi>&#x000D7;</mi><mi>T</mi></mrow></math></span> 输入 Tile：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>2</mn><msup><mi>T</mi><mn>2</mn></msup></mrow></math></div>
+<p>所以：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>R</mi><mrow><mtext>tiled</mtext></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>N</mi><mn>2</mn></msup></mrow><mrow><msup><mi>T</mi><mn>2</mn></msup></mrow></mfrac><mi>&#x000B7;</mi><mfrac><mi>N</mi><mi>T</mi></mfrac><mi>&#x000B7;</mi><mn>2</mn><msup><mi>T</mi><mn>2</mn></msup></mrow></math></div>
+<p>整理得到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>R</mi><mrow><mtext>tiled</mtext></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><msup><mi>N</mi><mn>3</mn></msup></mrow><mrow><mi>T</mi></mrow></mfrac></mrow></menclose></mrow></math></div>
+<p>理论输入读取量减少：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><msub><mi>R</mi><mrow><mtext>naive</mtext></mrow></msub></mrow><mrow><msub><mi>R</mi><mrow><mtext>tiled</mtext></mrow></msub></mrow></mfrac><mo>&#x0003D;</mo><mi>T</mi></mrow></math></div>
+<p>这里忽略了 Cache 命中和其他优化，主要用于解释 Block 内的数据复用收益。</p><div class="lab" id="sim1365"><button>复原</button><strong>Tiling 访存量</strong><div class="fields"><label>Tile 边长的 log₂<output></output><input value="5" type="range" min="1" max="8" step="1"></label></div><div class="answer" aria-live="polite"></div><small>4096 阶 BF16 方阵，不计跨块缓存复用。</small></div><h3 id="topic45">32. 为什么 Tile Size 不能无限增大？</h3><p>从上面的公式来看，Tile 越大，数据复用越好。</p>
+<p>但 Tile 所需的局部存储空间以平方增长：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>M</mi><mrow><mtext>tile</mtext></mrow></msub><mo>&#x0221D;</mo><msup><mi>T</mi><mn>2</mn></msup></mrow></math></div>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Tile Size</th>
+<th>两个 BF16 输入 Tile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16×16</td>
+<td>1 KiB</td>
+</tr>
+<tr>
+<td>32×32</td>
+<td>4 KiB</td>
+</tr>
+<tr>
+<td>64×64</td>
+<td>16 KiB</td>
+</tr>
+<tr>
+<td>128×128</td>
+<td>64 KiB</td>
+</tr>
+<tr>
+<td>256×256</td>
+<td>256 KiB</td>
+</tr>
+</tbody>
+</table></div>
+<p>更大的 Tile 会消耗更多 Shared Memory 和 Register，降低同时驻留的 Block 数量。</p>
+<p>此外，大 Tile 可能降低并行任务数量，也可能造成边界 Padding 浪费。</p>
+<p>因此最佳 Tile Size 取决于：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Data&#x000A0;Reuse</mtext><mo>&#x0002B;</mo><mtext>Occupancy</mtext><mo>&#x0002B;</mo><mtext>Parallelism</mtext><mo>&#x0002B;</mo><mtext>Hardware&#x000A0;Constraints</mtext></mrow></math></div>
+<p>实际高性能 GEMM 还会使用多级 Tiling。</p>
+<p>多级 Tiling 将全局矩阵划分为 Block Tile、Warp Tile 和硬件矩阵指令所处理的小块。</p>
+<p>这也是 cuBLAS、CUTLASS 和 Triton Matmul Kernel 中的核心设计思想。</p><h2 id="topic46">第十二部分：Alignment 与 Wave Quantization</h2><h3 id="topic47">33. 为什么增加矩阵大小反而可能更快？</h3><p>假设矩阵的某个维度为 1025，而 Kernel 使用 Tile Size 128。</p>
+<p>需要的 Tile 数量为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x02308;</mo><mfrac><mrow><mn>1025</mn></mrow><mrow><mn>128</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x02309;</mo></mrow><mo>&#x0003D;</mo><mn>9</mn></mrow></math></div>
+<p>前 8 个 Tile 完全有效，最后一个 Tile 只有 1 个元素有效。</p>
+<p>1025 只比 1024 多一个元素，却可能需要额外处理一个几乎为空的 Tile。</p><p class="boundary">原对话可读取的内容到这里。下面接着上面的例子推导，并补充课程材料中的其余主题。</p><p>这种现象称为 <strong>Tile Quantization</strong>。矩阵只多了一行，要调度的工作却可能多出一整排 Tile。</p><p>还有一种类似的问题。如果一个 GPU 在当前资源约束下能同时处理 100 个 Block，100 个 Block 一轮就能完成。第 101 个怎么办？</p><p>它需要等下一轮出现空位。即使最后这一轮只有很少工作，也可能拖慢整个 Kernel。这称为 Wave Quantization。</p><h3 id="topic48">34. 只看 FLOPs 为什么会选错矩阵形状？</h3><p>假设每个 Tile 的成本完全一样，每一轮也必须同时开始。记总块数为 B，同时能处理的块数为 C。理想情况下，最后一轮一共空出了多少个位置？</p><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">w</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>&#x0003D;</mo><mi>&#x02308;</mi><mi>B</mi><mo>&#x0002F;</mo><mi>C</mi><mi>&#x02309;</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>U</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>B</mi></mrow><mrow><mi>C</mi><mi>&#x02308;</mi><mi>B</mi><mo>&#x0002F;</mo><mi>C</mi><mi>&#x02309;</mi></mrow></mfrac></mrow></math></div><p>实际 GPU 的 Block 会动态补位。这是解释尾部浪费的简化模型。真正判断矩阵形状时，还需要回到前面的访存、寄存器和并发限制。</p><h3 id="L05-s19">35. 为什么矩阵只大了一点，时间却跳了一截？</h3><section><p>先把 GPU 抽象为能同时执行 80 个同等耗时块的机器。一个矩阵乘把结果分成 80 块时只需要一轮。</p><p>增加到 81 块时，第 81 块要独占第二轮，按两轮容量计算的有效占比约 50.6%。</p><p>这个现象叫 wave quantization。</p><div class="eq">轮数 = ⌈块数/并发槽⌉；理想槽利用率 = 块数/(轮数×并发槽)</div><p>另一类浪费发生在块内。每块负责 128×128 的输出，边长 1024 时需要 8×8 块，边长 1025 时却需要 9×9 块。</p><p>即使边界掩码保护了读写，部分指令仍要为补齐位置执行。两种取整效应可能同时出现。</p><div class="wrap"><table><tr><td>输出边长</td><td>块数</td><td>按整块算的有效输出比例</td></tr><tr><td>1024</td><td>64</td><td>100%</td></tr><tr><td>1025</td><td>81</td><td>约 79.2%</td></tr><tr><td>1152</td><td>81</td><td>100%</td></tr></table></div><p>再考虑低精度。把 16 位输入换成 8 位能减少字节数，但如果矩阵计算峰值也翻倍，新的带宽平衡点就提高了。</p><p>分组共享尺度的格式还需要读取尺度，极端值可能导致整组精度损失。比较时同时确认累加精度、转换成本和最终误差。</p><details><summary>为何仅凭峰值算力不能预测低精度训练收益？</summary><p>训练仍有归一化、通信、优化器和不支持低精度的算子。若一次迭代里只有 60% 时间能理想加速两倍，整步最多约 1/(0.4+0.6/2)=1.43 倍。</p></details><details><summary>如何区分边界浪费和轮次浪费？</summary><p>分别固定块大小扫输出形状，和固定输出形状扫块大小。记录总块数、每个 SM 的驻留块数和尾轮空闲，比较哪些拐点与块内有效比例或轮数吻合。</p></details></section><h3 id="L05-s23">36. 一个几乎没有吞吐的尾块</h3><section><p>假设某个 GEMM 只有 81 个输出块，首轮运行 80 个，末轮只有 1 个。直接砍小所有块会提高并发数量，却可能降低片上复用。</p><p>还有一种路线是把缩并维 K 分给多个任务，分别计算同一输出块的部分和，再归约。</p><p>对于 K=8192，可以让两个任务各负责 4096 项乘加。原先一份输出现在有两份暂存。</p><p>若输出小而 K 大，额外归约成本可能小于填满设备的收益。若输出本就足够多，拆 K 会增加临时结果和加法，还有浮点舍入顺序变化。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">切分 K</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">并行部分乘积</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">写临时块</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">合并部分和</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">执行激活</text></svg></figure><p>做实验时先固定数据类型，扫输出尺寸观察台阶。再固定输出矩阵，扫 K 看是否出现不同最优分片数。</p><p>分别记录中间写回量和最后归约耗时。只有计入最后的合并，才能和原来完整的矩阵乘公平比较。</p><details><summary>为什么不能让每个部分和先加同一个偏置？</summary><p>偏置属于完整输出。若两份都加，最后会得到两倍偏置。非线性激活也必须在归约之后执行。这个问题与第 7 讲行并行线性层的偏置处理相同。</p></details></section><h3 id="L05-s22">37. 从一行注意力走到分块训练的反向传播</h3><section><p>前向推导过在线 Softmax。反向需要恢复概率 P 才能把输出梯度 G 传给值、查询和键。</p><p>若为了省显存没有存 P，只存了每行的对数归一化量 λ，就可以在每个块里重算分数 s，并恢复 exp(s−λ)。</p><p>被遮罩位置保持零概率。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo>=</mo><mi>P</mi><mi>V</mi><mo>,</mo><mspace width="1em"></mspace><mi>d</mi><mi>V</mi><mo>=</mo><msup><mi>P</mi><mo>⊤</mo></msup><mi>G</mi><mo>,</mo><mspace width="1em"></mspace><mi>d</mi><mi>P</mi><mo>=</mo><mi>G</mi><msup><mi>V</mi><mo>⊤</mo></msup></mrow></math></div><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mi>d</mi><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mi>d</mi><msub><mi>P</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo fence="true" form="postfix" stretchy="true">)</mo></mrow></mrow></math></div><p>最后一项看上去要额外扫完整行。把 dPᵢₖ 换成 Gᵢ 与 Vₖ 的点积，利用分配律提取共同向量 Gᵢ。</p><p>括号内的向量和恰好就是前向输出 Oᵢ。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>G</mi><mi>i</mi></msub><mi>·</mi><msub><mi>V</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>G</mi><mi>i</mi></msub><mi>·</mi><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>P</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>V</mi><mi>k</mi></msub><mo>=</mo><msub><mi>G</mi><mi>i</mi></msub><mi>·</mi><msub><mi>O</mi><mi>i</mi></msub></mrow></math></div><p>因此可以先对每行做长度 H 的点积得到一个标量，再逐块恢复 dS，最终 dQ=dSK/√H，dK=dSᵀQ/√H。</p><p>按块累加时，同一 K 块会收到多组查询的贡献。内核设计必须安排谁负责累加，避免两个执行单元同时覆盖同一块梯度。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> exp
+scores = [1.2,-.4,2.]
+values = [[1.,0.],[2.,1.],[-1.,3.]]
+g = [.2,-.7]
+<strong>def</strong> dot(x,y):
+    <strong>return</strong> sum(a*b <strong>for</strong> a,b <strong>in</strong> zip(x,y))
+<strong>def</strong> forward(s):
+    m = max(s)
+    u = [exp(a-m) <strong>for</strong> a <strong>in</strong> s]
+    p = [a/sum(u) <strong>for</strong> a <strong>in</strong> u]
+    <strong>return</strong> p,[dot(p,col) <strong>for</strong> col <strong>in</strong> zip(*values)]
+p,o = forward(scores)
+ds = [w*(dot(g,v)-dot(g,o)) <strong>for</strong> w,v <strong>in</strong> zip(p,values)]
+<strong>def</strong> objective(i,h):
+    x = scores.copy()
+    x[i] += h
+    <strong>return</strong> dot(g,forward(x)[1])
+<strong>for</strong> i,x <strong>in</strong> enumerate(ds):
+    h = 1e-5
+    numeric = (objective(i,h)-objective(i,-h))/(2*h)
+    print(i,round(x,6),round(numeric,6))
+    <strong>assert</strong> abs(x-numeric)&lt;1e-8
+<strong>assert</strong> abs(sum(ds))&lt;1e-12
+</pre><details><summary>查看示例运行结果</summary><pre>0 0.48222 0.48222
+1 0.067906 0.067906
+2 -0.550126 -0.550126
+</pre></details></div><details><summary>如何发现 Softmax 反向漏掉了减去加权均值？</summary><p>一整行分数同时加常数不改变概率。因此一行 dS 的和必须约等于 0。常数平移测试和有限差分检查能发现不同类型的错误。</p></details><details><summary>如果启用了 dropout，重算时要保存哪些信息？</summary><p>反向路径必须恢复前向真正使用的随机掩码。可保存掩码或足以完全重放随机数的状态，并保持分块到随机计数器的映射一致。重新独立采样不再是原来前向函数的梯度。</p></details></section><h3 id="L05-s26">38. 四个乘加单元怎样配合算出一个二阶矩阵？</h3><section><p>在 GPU 部分，我们一直把分块后的乘法当作基本动作。在脉动阵列里，可以把这个动作掰开看。</p><p>设左矩阵两行为 [1,2]、[3,4]，右矩阵两行为 [5,6]、[7,8]。有四个处理单元排成两行两列。</p><p>每个单元保留自己负责的输出累加器，左边的数每拍向右走一格，上面的数每拍向下走一格。</p><p>要让 A 的第 i 行第 k 个数与 B 的第 k 行第 j 个数相遇，下方的行要晚一些注入，右边的列也要晚一些注入。</p><p>采用从零计数的坐标，A 的元素于 i+k 拍开始进入，经过 j 格抵达单元 (i,j)。</p><p>B 的元素于 j+k 拍进入，经过 i 格，同样在 i+j+k 拍抵达。</p><div class="wrap"><table><tr><td>时刻</td><td>左上累加</td><td>右上累加</td><td>左下累加</td><td>右下累加</td></tr><tr><td>0</td><td>1×5</td><td>等待</td><td>等待</td><td>等待</td></tr><tr><td>1</td><td>2×7</td><td>1×6</td><td>3×5</td><td>等待</td></tr><tr><td>2</td><td>完成 19</td><td>2×8</td><td>4×7</td><td>3×6</td></tr><tr><td>3</td><td>完成</td><td>完成 22</td><td>完成 43</td><td>4×8，得到 50</td></tr></table></div><p>程序并不模拟电路的每条连线，只检查同一时刻到达的两个索引是否配对。改成三行、两列、内积长度四的情形，观察第一拍和最后一拍忙碌的单元数。</p><p>对比普通三重循环，确保没有乘错行列。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>def</strong> multiply(a,b):
+    m,k,n=len(a),len(b),len(b[0])
+    <strong>assert</strong> all(len(row)==k <strong>for</strong> row <strong>in</strong> a)
+    c=[[0]*n <strong>for</strong> _ <strong>in</strong> a]
+    busy=[]
+    <strong>for</strong> t <strong>in</strong> range(m+n+k-2):
+        used=0
+        <strong>for</strong> i <strong>in</strong> range(m):
+            <strong>for</strong> j <strong>in</strong> range(n):
+                r=t-i-j
+                <strong>if</strong> 0&lt;=r&lt;k:
+                    c[i][j]+=a[i][r]*b[r][j]
+                    used+=1
+        busy.append(used)
+    ref=[[sum(x*y <strong>for</strong> x,y <strong>in</strong> zip(row,col)) <strong>for</strong> col <strong>in</strong> zip(*b)] <strong>for</strong> row <strong>in</strong> a]
+    <strong>assert</strong> c==ref <strong>and</strong> sum(busy)==m*n*k
+    print("每拍活动单元",busy,"输出",c)
+multiply([[1,2],[3,4]],[[5,6],[7,8]])
+multiply([[1,2,3,4],[2,3,4,5],[3,4,5,6]],[[1,0],[0,1],[1,2],[2,1]])
+</pre><details><summary>查看示例运行结果</summary><pre>每拍活动单元 [1, 3, 3, 1] 输出 [[19, 22], [43, 50]]
+每拍活动单元 [1, 3, 5, 6, 5, 3, 1] 输出 [[12, 12], [16, 16], [20, 20]]
+</pre></details></div><p>对于 M×N 个输出，内积长度为 K，最后一个乘加出现在 (M−1)+(N−1)+(K−1) 拍。</p><p>从零起算，共占 M+N+K−2 拍。每个单元做 K 次有效乘加，因此单个孤立任务的利用率是 K/(M+N+K−2)。</p><p>这个公式没有计入更多输出块连续进入阵列时的重叠。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>=</mo><mfrac><mrow><mi>M</mi><mi>N</mi><mi>K</mi></mrow><mrow><mi>M</mi><mi>N</mi><mo stretchy="false">(</mo><mi>M</mi><mo>+</mo><mi>N</mi><mo>+</mo><mi>K</mi><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div><p>例如 128×128 个输出、内积长 128，孤立波前的利用率只有约 33.5%。将 K 增至 2048，填充和排空相对不那么显眼。</p><p>不能拿这个简化数字声称某一代 TPU 只发挥了三分之一能力，真实机器存在不同阵列映射、流水和多块调度。</p><details><summary>如果第一行和第二行在同一拍注入，会发生什么？</summary><p>第二行的左输入会提前到达，而匹配的上输入还在第一行。若不加缓冲或延迟，两个操作数的 k 索引会错开。错峰安排的作用就是让匹配项同拍相遇。</p></details><details><summary>把 K 切成四段并行计算，有哪些新工作？</summary><p>每段得到同一输出区域的部分和，需要存放、传递和归约，再保证非线性与偏置只在最终结果上按约定执行。浮点求和顺序也会改变。</p></details><details><summary>同样要提高利用率，为什么有时增加批量有时增加内积维度？</summary><p>批量可提供更多独立输出块，内积维度增加每个已分配单元的有效工作时长。前者对阵列数量不足与空波次有帮助，后者摊薄孤立波前的填充排空。两者增加的实际计算量与模型含义不同。</p></details></section><h2 id="check">留一个问题</h2><p>同一个转置程序处理宽度 1024 的矩阵时比宽度 1025 慢。你会如何找出原因？</p><details><summary>展开一种分析思路</summary><p>先验证正确性并控制预热与计时，再固定有效宽度、单独改变物理行距，观察差异是否跟随地址布局。分别检查全局事务、共享内存冲突与边缘块占比。只改一项布局后重新测量，才能把差异归到具体存储层。</p></details><h2 id="extra">课后实验与补充推导</h2><p class="note">下面是独立编写的教学扩展。可以直接展开感兴趣的实验，查看推导、实现或参考结果。</p><details class="more" id="L05-s13"><summary>为什么一块芯片要同时养这么多线程？</summary><p>CPU 要尽快完成一条可能频繁跳转、前后依赖复杂的指令流。GPU 把大量资源投入并行执行。</p><p>当一组线程等待远端数据，调度器可以选择另一组就绪线程。这种延迟隐藏需要有足够多互相独立的工作。</p><p>CUDA 程序先把任务分成 grid 中的多个 block。一个 block 驻留在一个流式多处理器 SM 上，内部线程按 warp 组织，在 NVIDIA GPU 上通常一个 warp 有 32 个线程。</p><p>若一半线程走 if，另一半走 else，执行不同分支时部分通道会闲置。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">HBM 显存</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">共享 L2</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">SM 内片上存储</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">寄存器</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">乘加单元</text></svg></figure><p>寄存器通常是线程私有的。Shared memory 让同一 block 内线程交换数据，需要正确同步。</p><p>增大每个 block 的缓存能提高复用，却可能减少同时驻留的 block 数。Occupancy 衡量驻留 warp 数与硬件上限之比，不直接等于计算吞吐率。</p><details><summary>一个 kernel 的 occupancy 从 75% 降到 50%。你会怎样评价这次修改？</summary><p>如果更多寄存器避免了溢出到显存，或者分块复用减少了等待，运行时间仍可能缩短。先比较时间，再看访存、就绪 warp 和指令吞吐。</p></details></details><details class="more" id="L05-s18"><summary>TPU 的矩阵阵列和 GPU 有什么不同？</summary><p>把一个矩阵乘画成二维处理单元阵列。输入从相邻方向流入，边乘边累加，数据在邻居间传递，这就是理解脉动阵列的一种方式。</p><p>阵列填满和排空需要时间。矩阵太小或边缘不整齐，部分单元就会空闲。GPU 也有专用矩阵单元，比较平台要看程序形状、存储层级、编译器与互连。</p><p>实验 · 用同样多的元素做连续求和、转置视图求和、先复制再求和。分别测试只用一次和重复一百次。</p><p>把复制时间计入整个任务，找出预先整理布局从哪一次开始划算。</p><details><summary>输入布局整理耗时 3 ms，每次从 0.8 ms 降到 0.5 ms，多少次才严格获益？</summary><p>3+0.5n 要小于 0.8n，因此第 10 次恰好持平，从第 11 次开始获益。若数据每轮都变化，复制就无法跨轮摊销。</p></details></details><details class="more" id="L05-s16"><summary>读懂 Roofline 的两个上限</summary><p>假设某设备算力 300 TFLOP/s，带宽 2 TB/s。拐点在 150 FLOP/B。</p><p>一个只做 10 FLOP/B 的操作最多达到 20 TFLOP/s。若它已经跑到 18，虽然只占标称算力 6%，却达到该带宽模型上限的 90%。</p><aside class="lab" id="lab5"><h3>动手算一算</h3><div class="fields"><label>峰值 TFLOP每秒<input max="1000000000000.0" min="1e-10" step="any" type="number" value="300"/></label><label>带宽 TB每秒<input max="1000000000000.0" min="1e-10" step="any" type="number" value="2"/></label><label>运算量 GFLOP<input max="1000000000000.0" min="1e-10" step="any" type="number" value="100"/></label><label>读写 GB<input max="1000000000000.0" min="1e-10" step="any" type="number" value="10"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">算术强度</option><option value="1">算力时间 ms</option><option value="2">带宽时间 ms</option><option value="3">理想下界 ms</option></select></label><label>改变哪个输入<select class="axis"><option value="0">峰值 TFLOP每秒</option><option value="1">带宽 TB每秒</option><option value="2">运算量 GFLOP</option><option value="3">读写 GB</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>试着把运算量提高一倍，同时让读写量缩到原来的四分之一。这正是重计算可能获益的情形。若已经受算力限制，同样的改动可能变慢。</p></details><details class="more" id="L05-s20"><summary>别只看理论峰值，先算一次真实访问的上下界</summary><p>拿一个 [4096,4096] 的 BF16 矩阵 X，执行 Y=sin(X)+cos(X)。</p><p>忽略常量，一份数组占 33554432 字节，恰好是 32 MiB。若两个三角函数各读一次 X 并分别写回，再用第三个内核读两份结果写一份输出，三步共涉及 7 份逻辑数组流量。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">读取 X</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">分别计算</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">保存两张临时表</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">逐项相加</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">写出 Y</text></svg></figure><p>融合以后可以在一条路径中完成两种计算，理论上只需两份逻辑流量。7/2=3.5 是流量比。</p><p>若输入重复命中缓存，第一次方案的真实 HBM 流量会更低。若三角函数本身很慢，两种方案的时间都可能由特殊函数单元决定。</p><p>要验证推断，必须同时测耗时和实际传输。</p><aside class="lab" id="lab105"><h3>动手算一算</h3><div class="fields"><label>矩阵边长<input max="1000000000000.0" min="1" step="1" type="number" value="4096"/></label><label>每元素字节<input max="1000000000000.0" min="1e-10" step="any" type="number" value="2"/></label><label>实测带宽 GB每秒<input max="1000000000000.0" min="1e-10" step="any" type="number" value="1500"/></label><label>内核固定开销微秒<input max="1000000000000.0" min="1e-10" step="any" type="number" value="4"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">拆分流量 MB</option><option value="1">融合流量 MB</option><option value="2">串行拆分微秒</option><option value="3">串行融合微秒</option></select></label><label>改变哪个输入<select class="axis"><option value="0">矩阵边长</option><option value="1">每元素字节</option><option value="2">实测带宽 GB每秒</option><option value="3">内核固定开销微秒</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>这个时间模型把提交与传输串行相加，未计真正的三角函数计算。把边长缩小到 64，再比较固定时间在总耗时中的比例。</p><p>一次大矩阵优化和一次小矩阵优化即使都叫融合，主要收益也可能不同。</p><details><summary>为什么用逻辑字节数除以秒数，可能超过设备的标称 HBM 带宽？</summary><p>逻辑读写可能在片上命中。相同的一个物理字节被多次使用，除法算出的是按算法口径计的有效带宽。验证硬件限制要用实际跨 HBM 的字节数和对应时间。</p></details><details><summary>如何确定编译器对这条表达式实际做了哪些融合？</summary><p>有可能。先看实际时间线和中间张量，再判断基线是否已经融合。若两个版本生成相同内核，源代码行数的差异不会产生预想的流量差。</p></details></details><details class="more" id="L05-s17"><summary>FlashAttention 怎样避免保存整行分数？</summary><p>普通注意力先产生分数，再生成概率，再与 V 相乘。中间两张长表会频繁往返显存。把一行分成两段，第一段分数 [1,2]，第二段 [4]。</p><p>第一段以 2 为基准，指数和为 exp(−1)+1。第二段来了，基准要升到 4。</p><figure class="schema"><div class="legend">FlashAttention 的一轮块更新</div><div class="picture"><svg aria-label="FlashAttention 的一轮块更新" role="img" viewBox="0 0 668 81"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="4" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="79.0" y="32">固定 Q 块</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="79.0" y="58">读取一块 K、V</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="174" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="249.0" y="32">局部分数</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="249.0" y="58">QKᵀ 与 mask</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="344" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="419.0" y="32">刷新行状态</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="419.0" y="58">最大值与分母</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="514" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="589.0" y="32">重标加权和</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="589.0" y="58">累积后再归一</text><path d="M154 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M324 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M494 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>最大值改变时，旧分母与旧加权和必须一起换尺度。只需保留行状态和当前块，无需把整张分数矩阵写回 HBM。</figcaption></figure><div class="eq">l新 = exp(2−4) × (exp(−1)+1) + 1</div><p>展开正好是 exp(−3)+exp(−2)+1。给每个指数乘对应的值向量，同样缩放累计分子，最后除一次即可。</p><p>反向可以保存行统计量再重算局部分数。这样改变的是中间流量，完整点积仍然存在。</p></details><details class="more" id="L05-s14"><summary>同样读 128 字节，为什么代价不同？</summary><p>以 32 字节的内存扇区做简化模型。32 个线程各读一个 4 字节浮点数。如果首地址对齐且连续，刚好触及 4 个扇区。</p><p>若每个线程的地址间隔是 32 字节，同样取回 128 个有效字节，却触及 32 个扇区。</p><div class="eq">连续读有效率 = 128/(4×32) = 100%；跨步读 = 128/(32×32) = 12.5%</div><p>这解释了为什么转置视图本身几乎免费，随后沿错误方向读取却可能很贵。可先沿连续方向协作加载一个小矩形到片上，再在片上转向。</p><p>共享内存也有 bank，多个线程访问同一 bank 的不同地址可能串行化。给二维块每行增加一个填充元素有时能错开冲突。</p><div class="program"><button>复制代码</button>PYTHON 3 · 标准库<pre><strong>def</strong> sectors(stride, offset=0):
+    addresses = [offset+4*i*stride <strong>for</strong> i <strong>in</strong> range(32)]
+    <strong>return</strong> len({a//32 <strong>for</strong> a <strong>in</strong> addresses})
+<strong>for</strong> stride <strong>in</strong> [1,2,4,8,16]:
+    n = sectors(stride)
+    print(stride,n,128/(32*n))
+<strong>assert</strong> sectors(1)==4 <strong>and</strong> sectors(8)==32
+<strong>assert</strong> sectors(1,4)==5
+</pre><details><summary>查看示例运行结果</summary><pre>1 4 1.0
+2 8 0.5
+4 16 0.25
+8 32 0.125
+16 32 0.125
+</pre></details></div></details><details class="more" id="L05-s24"><summary>明明只读 128 字节，为什么会触碰 1024 字节？</summary><p>把一个 warp 的 32 个线程排成一行。每人取一个四字节浮点数。教学模型把内存访问按 32 字节扇区计数，使用自然对齐的数组基址。</p><p>线程 i 的元素编号是 offset+i×stride。先乘 4 得到字节地址，再整除 32 得到扇区号，最后对所有编号去重。</p><p>步幅为 1、偏移为 0 时，线程 0 到 7 共享第一个扇区，8 到 15 共享第二个，共四个扇区。</p><p>把起点右移一个元素，线程 31 会落入第五个扇区。请求的有效数据仍是 128 字节，这次覆盖的扇区却有 160 字节。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="true">{</mo><mrow><mo fence="true" form="prefix" stretchy="true">⌊</mo><mfrac><mrow><mn>4</mn><mo stretchy="false">(</mo><mi>o</mi><mo>+</mo><mi>i</mi><mi>s</mi><mo stretchy="false">)</mo></mrow><mrow><mn>32</mn></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">⌋</mo></mrow><mi>:</mi><mn>0</mn><mo>≤</mo><mi>i</mi><mo>&lt;</mo><mn>32</mn><mo fence="true" form="postfix" stretchy="true">}</mo></mrow><mo>,</mo><mspace width="2em"></mspace><mi>η</mi><mo>=</mo><mfrac><mrow><mn>128</mn></mrow><mrow><mn>32</mn><mo stretchy="false">|</mo><mi>S</mi><mo stretchy="false">|</mo></mrow></mfrac></mrow></math></div><div class="bench" data-points='[["1", "4", "5", "100"], ["2", "8", "8", "50"], ["3", "12", "12", "33.33333"], ["4", "16", "16", "25"], ["5", "20", "20", "20"], ["6", "24", "24", "16.66667"], ["7", "28", "28", "14.28571"], ["8", "32", "32", "12.5"], ["9", "32", "32", "12.5"], ["10", "32", "32", "12.5"], ["11", "32", "32", "12.5"], ["12", "32", "32", "12.5"], ["13", "32", "32", "12.5"], ["14", "32", "32", "12.5"], ["15", "32", "32", "12.5"], ["16", "32", "32", "12.5"]]'><small>参数实验　/　16 组结果</small><div class="rail"><button aria-label="上一组">−</button><label>相邻线程的元素步幅<select><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option></select></label><button aria-label="下一组">＋</button></div><div class="plots"><div class="trace"><div><span>对齐起点触及的扇区</span><b></b></div><svg aria-label="对齐起点触及的扇区" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="30">32</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="11" x="106" y="109">4</text><polyline fill="none" points="116.00,104.00 144.27,92.71 172.53,81.43 200.80,70.14 229.07,58.86 257.33,47.57 285.60,36.29 313.87,25.00 342.13,25.00 370.40,25.00 398.67,25.00 426.93,25.00 455.20,25.00 483.47,25.00 511.73,25.00 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="104.0" data-j="0" r="4"><title>相邻线程的元素步幅 1 · 4</title></circle><circle cx="144.26666666666665" cy="92.71428571428571" data-j="1" r="4"><title>相邻线程的元素步幅 2 · 8</title></circle><circle cx="172.53333333333333" cy="81.42857142857143" data-j="2" r="4"><title>相邻线程的元素步幅 3 · 12</title></circle><circle cx="200.8" cy="70.14285714285714" data-j="3" r="4"><title>相邻线程的元素步幅 4 · 16</title></circle><circle cx="229.06666666666666" cy="58.857142857142854" data-j="4" r="4"><title>相邻线程的元素步幅 5 · 20</title></circle><circle cx="257.33333333333337" cy="47.57142857142857" data-j="5" r="4"><title>相邻线程的元素步幅 6 · 24</title></circle><circle cx="285.6" cy="36.28571428571429" data-j="6" r="4"><title>相邻线程的元素步幅 7 · 28</title></circle><circle cx="313.8666666666667" cy="25.0" data-j="7" r="4"><title>相邻线程的元素步幅 8 · 32</title></circle><circle cx="342.1333333333333" cy="25.0" data-j="8" r="4"><title>相邻线程的元素步幅 9 · 32</title></circle><circle cx="370.4" cy="25.0" data-j="9" r="4"><title>相邻线程的元素步幅 10 · 32</title></circle><circle cx="398.6666666666667" cy="25.0" data-j="10" r="4"><title>相邻线程的元素步幅 11 · 32</title></circle><circle cx="426.93333333333334" cy="25.0" data-j="11" r="4"><title>相邻线程的元素步幅 12 · 32</title></circle><circle cx="455.2" cy="25.0" data-j="12" r="4"><title>相邻线程的元素步幅 13 · 32</title></circle><circle cx="483.46666666666664" cy="25.0" data-j="13" r="4"><title>相邻线程的元素步幅 14 · 32</title></circle><circle cx="511.73333333333335" cy="25.0" data-j="14" r="4"><title>相邻线程的元素步幅 15 · 32</title></circle><circle cx="540.0" cy="25.0" data-j="15" r="4"><title>相邻线程的元素步幅 16 · 32</title></circle><text x="116.0" y="132">1</text><text x="313.8666666666667" y="132">8</text><text x="540.0" y="132">16</text></svg></div><div class="trace"><div><span>偏移一元素触及的扇区</span><b></b></div><svg aria-label="偏移一元素触及的扇区" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="30">32</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="11" x="106" y="109">5</text><polyline fill="none" points="116.00,104.00 144.27,95.22 172.53,83.52 200.80,71.81 229.07,60.11 257.33,48.41 285.60,36.70 313.87,25.00 342.13,25.00 370.40,25.00 398.67,25.00 426.93,25.00 455.20,25.00 483.47,25.00 511.73,25.00 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="104.0" data-j="0" r="4"><title>相邻线程的元素步幅 1 · 5</title></circle><circle cx="144.26666666666665" cy="95.22222222222223" data-j="1" r="4"><title>相邻线程的元素步幅 2 · 8</title></circle><circle cx="172.53333333333333" cy="83.51851851851852" data-j="2" r="4"><title>相邻线程的元素步幅 3 · 12</title></circle><circle cx="200.8" cy="71.81481481481481" data-j="3" r="4"><title>相邻线程的元素步幅 4 · 16</title></circle><circle cx="229.06666666666666" cy="60.111111111111114" data-j="4" r="4"><title>相邻线程的元素步幅 5 · 20</title></circle><circle cx="257.33333333333337" cy="48.407407407407405" data-j="5" r="4"><title>相邻线程的元素步幅 6 · 24</title></circle><circle cx="285.6" cy="36.70370370370371" data-j="6" r="4"><title>相邻线程的元素步幅 7 · 28</title></circle><circle cx="313.8666666666667" cy="25.0" data-j="7" r="4"><title>相邻线程的元素步幅 8 · 32</title></circle><circle cx="342.1333333333333" cy="25.0" data-j="8" r="4"><title>相邻线程的元素步幅 9 · 32</title></circle><circle cx="370.4" cy="25.0" data-j="9" r="4"><title>相邻线程的元素步幅 10 · 32</title></circle><circle cx="398.6666666666667" cy="25.0" data-j="10" r="4"><title>相邻线程的元素步幅 11 · 32</title></circle><circle cx="426.93333333333334" cy="25.0" data-j="11" r="4"><title>相邻线程的元素步幅 12 · 32</title></circle><circle cx="455.2" cy="25.0" data-j="12" r="4"><title>相邻线程的元素步幅 13 · 32</title></circle><circle cx="483.46666666666664" cy="25.0" data-j="13" r="4"><title>相邻线程的元素步幅 14 · 32</title></circle><circle cx="511.73333333333335" cy="25.0" data-j="14" r="4"><title>相邻线程的元素步幅 15 · 32</title></circle><circle cx="540.0" cy="25.0" data-j="15" r="4"><title>相邻线程的元素步幅 16 · 32</title></circle><text x="116.0" y="132">1</text><text x="313.8666666666667" y="132">8</text><text x="540.0" y="132">16</text></svg></div><div class="trace"><div><span>对齐时有效字节占比 %</span><b></b></div><svg aria-label="对齐时有效字节占比 %" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="33" x="106" y="30">100</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="44" x="106" y="109">12.5</text><polyline fill="none" points="116.00,25.00 144.27,70.14 172.53,85.19 200.80,92.71 229.07,97.23 257.33,100.24 285.60,102.39 313.87,104.00 342.13,104.00 370.40,104.00 398.67,104.00 426.93,104.00 455.20,104.00 483.47,104.00 511.73,104.00 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>相邻线程的元素步幅 1 · 100</title></circle><circle cx="144.26666666666665" cy="70.14285714285714" data-j="1" r="4"><title>相邻线程的元素步幅 2 · 50</title></circle><circle cx="172.53333333333333" cy="85.19047619047619" data-j="2" r="4"><title>相邻线程的元素步幅 3 · 33.33333</title></circle><circle cx="200.8" cy="92.71428571428571" data-j="3" r="4"><title>相邻线程的元素步幅 4 · 25</title></circle><circle cx="229.06666666666666" cy="97.22857142857143" data-j="4" r="4"><title>相邻线程的元素步幅 5 · 20</title></circle><circle cx="257.33333333333337" cy="100.23809523809524" data-j="5" r="4"><title>相邻线程的元素步幅 6 · 16.66667</title></circle><circle cx="285.6" cy="102.38775510204081" data-j="6" r="4"><title>相邻线程的元素步幅 7 · 14.28571</title></circle><circle cx="313.8666666666667" cy="104.0" data-j="7" r="4"><title>相邻线程的元素步幅 8 · 12.5</title></circle><circle cx="342.1333333333333" cy="104.0" data-j="8" r="4"><title>相邻线程的元素步幅 9 · 12.5</title></circle><circle cx="370.4" cy="104.0" data-j="9" r="4"><title>相邻线程的元素步幅 10 · 12.5</title></circle><circle cx="398.6666666666667" cy="104.0" data-j="10" r="4"><title>相邻线程的元素步幅 11 · 12.5</title></circle><circle cx="426.93333333333334" cy="104.0" data-j="11" r="4"><title>相邻线程的元素步幅 12 · 12.5</title></circle><circle cx="455.2" cy="104.0" data-j="12" r="4"><title>相邻线程的元素步幅 13 · 12.5</title></circle><circle cx="483.46666666666664" cy="104.0" data-j="13" r="4"><title>相邻线程的元素步幅 14 · 12.5</title></circle><circle cx="511.73333333333335" cy="104.0" data-j="14" r="4"><title>相邻线程的元素步幅 15 · 12.5</title></circle><circle cx="540.0" cy="104.0" data-j="15" r="4"><title>相邻线程的元素步幅 16 · 12.5</title></circle><text x="116.0" y="132">1</text><text x="313.8666666666667" y="132">8</text><text x="540.0" y="132">16</text></svg></div></div><p class="tip">选择参数或点击曲线查看同一组结果。横轴按实验顺序等距排列，三幅图各用自己的纵轴范围。</p><details class="sheet"><summary>展开全部测量值</summary><div class="wrap"><table><tr><td>相邻线程的元素步幅</td><td>对齐起点触及的扇区</td><td>偏移一元素触及的扇区</td><td>对齐时有效字节占比 %</td></tr><tr><td>1</td><td>4</td><td>5</td><td>100</td></tr><tr><td>2</td><td>8</td><td>8</td><td>50</td></tr><tr><td>3</td><td>12</td><td>12</td><td>33.33333</td></tr><tr><td>4</td><td>16</td><td>16</td><td>25</td></tr><tr><td>5</td><td>20</td><td>20</td><td>20</td></tr><tr><td>6</td><td>24</td><td>24</td><td>16.66667</td></tr><tr><td>7</td><td>28</td><td>28</td><td>14.28571</td></tr><tr><td>8</td><td>32</td><td>32</td><td>12.5</td></tr><tr><td>9</td><td>32</td><td>32</td><td>12.5</td></tr><tr><td>10</td><td>32</td><td>32</td><td>12.5</td></tr><tr><td>11</td><td>32</td><td>32</td><td>12.5</td></tr><tr><td>12</td><td>32</td><td>32</td><td>12.5</td></tr><tr><td>13</td><td>32</td><td>32</td><td>12.5</td></tr><tr><td>14</td><td>32</td><td>32</td><td>12.5</td></tr><tr><td>15</td><td>32</td><td>32</td><td>12.5</td></tr><tr><td>16</td><td>32</td><td>32</td><td>12.5</td></tr></table></div></details></div><div class="program"><button>复制代码</button>PYTHON 3 · 复现实验<pre># 一个 warp 的每个线程只读一个 4 字节、自然对齐的数。
+<strong>def</strong> access(stride,offset):
+    addresses=[4*(offset+lane*stride) <strong>for</strong> lane <strong>in</strong> range(32)]
+    sectors={addr//32 <strong>for</strong> addr <strong>in</strong> addresses}
+    fetched=32*len(sectors)
+    useful=4*len(set(addresses))
+    <strong>assert</strong> useful&lt;=fetched
+    <strong>return</strong> len(sectors),100*useful/fetched
+
+<strong>for</strong> stride <strong>in</strong> range(1,17):
+    n,e=access(stride,0)
+    m,f=access(stride,1)
+    print(stride,n,m,e)
+<strong>assert</strong> access(1,0)==(4,100.)
+<strong>assert</strong> access(1,1)==(5,80.)</pre><details><summary>查看示例运行结果</summary><pre>1 4 5 100.0
+2 8 8 50.0
+3 12 12 33.333333333333336
+4 16 16 25.0
+5 20 20 20.0
+6 24 24 16.666666666666668
+7 28 28 14.285714285714286
+8 32 32 12.5
+9 32 32 12.5
+10 32 32 12.5
+11 32 32 12.5
+12 32 32 12.5
+13 32 32 12.5
+14 32 32 12.5
+15 32 32 12.5
+16 32 32 12.5
+</pre></details></div><p>将步幅拨到 8。相邻线程恰好隔一个扇区，于是 32 个线程触及 32 个扇区，覆盖量 1024 字节，有效比例 12.5%。</p><p>步幅从 8 增到 16，曲线已经不再恶化，因为单个线程在这个实验里最多碰到一个扇区。地址跨度继续增大仍可能让缓存和地址转换出现新的代价。</p><details><summary>同样把地址向右移一个数，为什么有些步幅的扇区总数没变？</summary><p>要看原来每组线程占据扇区内的哪些偏移。步幅 2 时，每组读第 0、2、4、6 个数，右移后变为 1、3、5、7，仍在同一扇区。只有跨过边界才会增加计数。</p></details></details><details class="more" id="L05-s21"><summary>Shared Memory 为什么会在转置时突然变慢？</summary><p>把共享存储简化为 32 个 bank，每个 bank 每次提供一个 4 字节字。线程 i 从一个二维块的第 i 行第 0 列取数。</p><p>若每行有 32 个字，地址按 32 递增，除以 32 取余都变成零。它们访问不同地址，无法用同地址广播解决。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>bank</mo><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>i</mi><mspace width="0.167em"></mspace><mi>p</mi><mo>+</mo><mi>j</mi><mo stretchy="false">)</mo><mo>mod</mo><mn>32</mn></mrow></math></div><p>当 p=33，余数依次为 0、1、2 直到 31。多用一列空间，相当于让下一行起点向后错开一个 bank。</p><p>若 p=34，余数只有 16 种，每个 bank 服务两次。一般情况下，这个一维简化模型的最大争用倍数等于 gcd(p,32)。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> collections <strong>import</strong> Counter
+<strong>from</strong> math <strong>import</strong> gcd
+<strong>for</strong> pitch <strong>in</strong> [16,24,31,32,33,34,36,40,64]:
+    rows = [i*pitch <strong>for</strong> i <strong>in</strong> range(32)]
+    counts = Counter(a%32 <strong>for</strong> a <strong>in</strong> rows)
+    degree = max(counts.values())
+    <strong>assert</strong> degree==gcd(32,pitch)
+    print('pitch',pitch,'active banks',len(counts),'conflict',degree)
+</pre><details><summary>查看示例运行结果</summary><pre>pitch 16 active banks 2 conflict 16
+pitch 24 active banks 4 conflict 8
+pitch 31 active banks 32 conflict 1
+pitch 32 active banks 1 conflict 32
+pitch 33 active banks 32 conflict 1
+pitch 34 active banks 16 conflict 2
+pitch 36 active banks 8 conflict 4
+pitch 40 active banks 4 conflict 8
+pitch 64 active banks 1 conflict 32
+</pre></details></div><p>把 p 设为 31 和 33，你会发现二者都与 32 互质。真正的转置还要留足 32 个有效元素，不能为了改变 bank 分布少存一列。</p><p>考虑代价时可以算出 32×33 相对 32×32 只多 3.125% 存储，但仍可能刚好跨过驻留块的资源阈值。</p><details><summary>同一个 warp 的 32 个线程都读相同的字，共享内存会怎样服务这个请求？</summary><p>在支持同址广播的情形下没有。上面的推导假设访问同一 bank 中的不同字。向量化指令和多次事务还要按实际划分分别分析。</p></details><details><summary>为什么不能把 global memory 合并访问和 bank conflict 直接画等号？</summary><p>前者看全局访问覆盖多少内存事务，后者看片上不同地址是否争用同一 bank。协作转置常先用连续的全局读，再用合适的片上步长转向，两者要分别满足。</p></details></details><details class="more" id="L05-s25"><summary>把这个实验带回矩阵转置</summary><p>行主序矩阵 A 有 1024 列，A[i,j] 的线性下标为 1024i+j。连续线程改变 j，属于刚才的步幅 1。</p><p>若直接写到 B[j,i]，连续线程在目标矩阵里可能跨越整行。读方向已经很理想，写方向却变成高度分散。</p><p>把一块 A 先连续读到片上临时数组，再换一组线程与坐标的对应关系，让连续线程沿 B 的最后一维写。</p><p>这个操作需要一次块内同步，避免消费者在生产者写完前读取。若片上数组布局还导致同一存储体冲突，就会出现本讲前面分析的填充一列技巧。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">连续全局读</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">写入片上块</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">等待块就绪</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">交换行列索引</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">连续全局写</text></svg></figure><p>把「一条请求覆盖的扇区数」与「真正越过显存接口的字节数」分开。连续两个 warp 可能都触碰边界扇区，第二次访问能从缓存命中。</p><p>反之，其他并行任务也会挤走缓存。静态地址分析可以解释访问是否集中，却不直接给出实测 HBM 流量。</p><details><summary>如何用很小的实验排除缓存把结果掩盖的可能？</summary><p>分别扫描可驻留缓存与远大于缓存的数组，固定线程数和有效读取量，轮换起始地址。记录请求扇区、缓存命中、显存字节和执行时间，确保读取结果真的参与可观察输出。</p></details><details><summary>32 个线程读取同一个 4 字节数。你如何定义和统计有效字节数？</summary><p>从程序使用量看有 32 次标量读，从唯一数据量看只有 4 字节。若一次读取能向多个线程分发，重复使用很有价值。报告带宽时明确是逻辑使用量、唯一字节还是物理读量。</p></details></details><details class="more" id="L05-s15"><summary>分块为什么提高算术强度？</summary><p>考虑 C=AB 的一个边长为 t 的输出块。沿缩并轴每推进 t，需要一块 A 和一块 B，共 2t² 个 BF16 元素。</p><p>片上复用后得到 t³ 次乘加。若输出累计在寄存器，先忽略最后一次写回。</p><p>把 t 换成 16。读进来的 A 和 B 各有 256 个元素，每个 BF16 占 2 字节，所以合计读取 1024 字节。</p><p>一共要算 256 个输出，每个输出做 16 次乘加，合计 8192 FLOPs。用后者除以前者得到 8 FLOPs/byte。</p><p>这个 8 可以从复用次数看出来。A 的一个元素留在片上，横着与 B 的 16 个元素分别相乘，它只需被加载一次。</p><p>只要输出仍留在片上，边长翻倍会让乘加数变为 8 倍，读入量变为 4 倍，算术强度便翻倍。</p><div class="eq">块内计算 2t³ FLOPs；输入 4t² 字节；强度 t/2 FLOP/B</div><p>令 t 从 32 变成 64，强度翻倍，输入块占用却扩大四倍。若为了预取下一块做双缓冲，还要再翻倍。</p><p>Tensor Core 擅长小块矩阵乘加，只有数据类型、布局、大小都合适时，才有机会用上相应吞吐。</p></details><h2 id="driving">自动驾驶 · 少算了八成 FLOPs，为什么车端延迟几乎没变？</h2><p class="note">教学扩展　·　GPUs &amp; TPUs　　<a href="Autonomous-Driving.html#av05">进入整篇专题 ↗</a></p><p>刚才我们只访问少量相关区域。假设一个 BEV query 从六路相机的特征图里采样，再按权重相加。这个过程的乘加次数比全局 Attention 小得多。可是从存储器的角度看，它在做什么？</p><p>大量 query 在访问不同相机、不同位置的特征。相邻线程需要的数据可能分布在很远的地址。一个线程只取几个数，也可能触发一整段内存传输。</p><p>假设一帧有 40,000 个 query，每个 query 读取 8 个采样向量，每个向量有 256 个 BF16 元素。暂时把每个采样视作一次向量读取，逻辑读量是 163.84 MB。若有效读带宽为 80 GB/s，且每个向量都从外部内存读取一次，光读取就约 2.05 ms。</p><figure><div class="wrap"><svg role="img" aria-label="采样坐标 · 写回 BEV" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">采样坐标</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:14.6px">分散读取图像特征</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">局部插值与加权</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">写回 BEV</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>采样坐标 · 写回 BEV</figcaption></figure><p>这还不能当成实际耗时。双线性插值可能要访问四个邻居，相邻 query 也可能大量复用同一缓存行。你真正需要知道的是实际传输了多少字节，哪些访问落在缓存里。</p><p>保持采样点集合不变，只按相机和图像块重新排列 query，再把输出恢复原顺序。对照测量访存量、缓存命中和整帧 P99，记得把排序成本算进去。训练卡和车端芯片的缓存、带宽与并发环境不同，两边分别测。</p><p><strong>如果新版本的采样 Kernel 快了一倍，整帧只有 3% 的收益，下一步你会看什么？</strong></p><details><summary>展开一种分析思路</summary><p>先看该算子原来在关键路径上占多少时间，是否与其他计算重叠。再检查排序和恢复顺序引入的读写，以及是否把瓶颈转给了后续模块。按时间线核算节约的绝对毫秒数。</p></details><h2 id="sources">课程资料与编写说明</h2><p class="note">主体按《视频内容总结》中可读取的回答排版，保留讲解顺序。图表和交互演示按文字、参数和可恢复的数据重建，部分图为重新绘制的教学示意。原回答中给出的时间范围可用于粗略定位。</p><p class="end"><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_05.pdf">官方讲义 ↗</a>　<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV">课程播放列表 ↗</a>　<a href="https://cs336.stanford.edu/">Stanford CS336 ↗</a></p><div class="navend"><a href="Lecture-04.html">← 第 4 讲</a><a href="index.html">全书目录</a><a href="Lecture-06.html">第 6 讲 →</a></div></article></main><script>const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement
+q('#tone').onclick=()=>root.classList.toggle('dark');root.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+q('#menu').onclick=()=>q('nav').classList.toggle('show')
+q('nav').onclick=e=>{if(e.target.closest('a'))q('nav').classList.remove('show')}
+q('#find').oninput=e=>{let s=e.target.value.toLowerCase().trim();for(let a of all('nav a'))a.hidden=!a.textContent.toLowerCase().includes(s)}
+let links=all('nav a'),heads=links.map(a=>q(a.hash)),last
+function track(){let j=0;for(let i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top>105)break;j=i}
+if(last!==j){links[last]?.classList.remove('active');last=j;let a=links[j];a.classList.add('active');let r=a.getBoundingClientRect();if(innerWidth>1000&&(r.bottom>innerHeight-20||r.top<70))q('nav').scrollTop+=r.top-innerHeight*.45}
+q('#read').style.width=100*scrollY/Math.max(1,root.scrollHeight-innerHeight)+'%'}
+onscroll=track;track()
+
+all('.snippet pre').forEach(p=>{let btn=document.createElement('button');btn.textContent='复制';p.parentNode.insertBefore(btn,p);btn.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);btn.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='已选中'}setTimeout(()=>btn.textContent='复制',1500)}})
+
+const pref='cs336-reader-theme'
+function setTheme(dark){root.classList.toggle('dark',dark);q('#tone').textContent=dark?'浅色':'深色'}
+let opt;try{opt=localStorage.getItem(pref)}catch{}
+setTheme(opt?opt==='1':matchMedia('(prefers-color-scheme:dark)').matches)
+q('#tone').onclick=()=>{let b=!root.classList.contains('dark');setTheme(b);try{localStorage.setItem(pref,b?'1':'0')}catch{}}
+function focusPart(id){
+ const el=document.getElementById(id);if(!el)return
+ for(let a=el;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true
+ el.scrollIntoView();track()
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(!a)return
+ let link=a.getAttribute('href')||''
+ if(link.startsWith('#')){
+   e.preventDefault()
+   if(window===parent)history.replaceState(null,'',link)
+   else if(parent.mark)parent.mark(link.slice(1))
+   focusPart(link.slice(1))
+ }
+ if(/^(index|Autonomous-Driving|Lecture-\d+)\.html/.test(link)&&window!==parent&&parent.turn){e.preventDefault();parent.turn(link)}
+})
+if(location.hash&&window===parent)focusPart(location.hash.slice(1))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')q('nav').classList.remove('show')})
+for(let a of all('a[href^=http]')){a.target='_blank';a.rel='noopener noreferrer'}
+</script><script>(()=>{
+;(()=>{const loss=(n,d)=>1.69+406.4/n**.34+410.7/d**.28
+const fmt=x=>!Number.isFinite(x)?'超出范围':x&& (Math.abs(x)<.0001||Math.abs(x)>1e9)?x.toExponential(3):(+x.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:8})
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const met=xs=>tb(['观察量','当前值'],xs.map(([k,v])=>[k,typeof v==='number'?fmt(v):v]))
+function plot(fs,x0,x1,keys,caption){
+ let data=fs.map(f=>Array.from({length:81},(_,i)=>f(x0+i*(x1-x0)/80))),lo=Math.min(...data.flat()),hi=Math.max(...data.flat()),colors=['#148272','#c26733','#597cc2']
+ return '<svg viewBox="0 0 560 210" role="img" aria-label="'+caption+'"><path d="M84 14V178H538" fill="none" stroke="var(--quiet)"/>'+data.map((v,k)=>'<polyline fill="none" stroke="'+colors[k]+'" stroke-width="3" points="'+v.map((y,j)=>(84+454*j/80)+','+(175-155*(y-lo)/(hi-lo||1))).join(' ')+'"/>').join('')+'<text x="4" y="24">'+fmt(hi)+'</text><text x="4" y="172">'+fmt(lo)+'</text><text x="85" y="199">'+fmt(x0)+'</text><text x="535" y="199" text-anchor="end">'+fmt(x1)+'</text></svg><div>'+keys.map((x,i)=>'<span style="color:'+colors[i]+'">━ '+x+'</span>').join('　')+'</div><small>'+caption+'</small>'
+}
+function sim(id,fn){
+ let el=document.getElementById(id),out=el.querySelector('.answer'),c=[...el.querySelectorAll('input,textarea')],init=c.map(i=>i.value)
+ function calc(){let v=c.map(i=>{if(i.type==='range')i.previousElementSibling.textContent=i.value;return i.tagName==='TEXTAREA'?i.value:+i.value})
+ out.innerHTML=c.some(i=>!i.validity.valid||!i.value.trim())?'请填入有效数值或文本。':fn(...v)}
+ el.oninput=calc;el.querySelector('button').onclick=()=>{c.forEach((i,j)=>i.value=init[j]);calc()};calc()
+}
+function demo(k,a,b,c,d){
+ let p='',m=[],seq=n=>Array.from({length:n},(_,i)=>i),str=v=>v.map(fmt).join('　'),vec=f=>str([1,2,3,4].map(v=>f(v))),sq=Math.sqrt
+ switch(k){
+ case 'quant':{
+ let dx=a*Math.floor(c/a+.5000001),dy=a*Math.floor(d/a+.5000001),z=245/Math.max(1,b*c,b*dx,b*d,b*dy)
+ let line=(x,y,col,dash)=>'<path d="M35 290L'+(35+x*b*z)+' '+(290-y*b*z)+'" stroke="'+col+'" fill="none" stroke-width="3" stroke-dasharray="'+dash+'"/><circle cx="'+(35+x*b*z)+'" cy="'+(290-y*b*z)+'" r="4" fill="'+col+'"/>'
+ p='<svg role="img" aria-label="真实轨迹与量化重建轨迹" viewBox="0 0 500 320"><path d="M35 23V290H298" stroke="var(--quiet)" fill="none"/>'+line(c,d,'var(--accent)','0')+line(dx,dy,'var(--red)','6 3')+'<text x="309" y="111" fill="var(--accent)">实线　真实位移</text><text x="309" y="147" fill="var(--red)">虚线　量化重建</text><text x="37" y="309">向前 →</text><text x="12" y="17">横移 ↑</text></svg>'
+ m=[['重建的每步位移 · 米','('+fmt(dx)+', '+fmt(dy)+')'],['向前偏差 · 米',b*(dx-c)],['横移偏差 · 米',b*(dy-d)],['终点误差 · 米',b*Math.hypot(dx-c,dy-d)]];break}
+
+ case 'bpe':{let v=[[97,98,97,98,97,98,97,98,97,99],[256,256,256,256,97,99],[257,257,97,99],[258,97,99]][a]
+ p='<p>'+v.join(' · ')+'</p>';m=[['序列长度',v.length],['词表大小',256+a],['压缩倍数',10/v.length]];break}
+ case 'sft':return tb(['输入片段','用户消息','助手角色','回答内容','结束符'],[['目标数',0,0,a,1],['计分','忽略','忽略','计入','计入']])+'这里示范一种包含结束符的训练约定。'
+ case 'stride':return tb(['Shape','Stride','逻辑行'],[a?['[3,2]','[1,3]','[1,4]　[2,5]　[3,6]']:['[2,3]','[3,1]','[1,2,3]　[4,5,6]']])+'底层存储始终是 1, 2, 3, 4, 5, 6。'
+ case 'roof':p=plot([x=>Math.min(x*c,b)],0,800,['TFLOP/s 上限'],'横轴为 FLOPs/byte。折点是峰值算力与带宽之比。');m=[['折点',b/c],['当前上界 · TFLOP/s',Math.min(a*c,b)],['当前瓶颈',a*c<b?'带宽':'算力']];break
+ case 'norm':return tb(['向量','各通道的值'],[['x',vec(v=>b*v+a)],['LayerNorm',vec(v=>(v-2.5)/sq(1.25))],['RMSNorm',vec(v=>(v*b+a)/sq(7.5*b*b+5*b*a+a*a))]])+'取 x = [1,2,3,4] × 缩放倍数 + 偏移，忽略 ε。'
+ case 'act':{let f=[x=>Math.max(0,x),x=>.5*x*(1+Math.tanh(sq(2/Math.PI)*(x+.044715*x**3))),x=>x/(1+Math.exp(-x))],n=['ReLU','GELU','SiLU']
+ return plot(f,-5,5,n,'函数值曲线。下表用中心差分近似导数。')+tb(['函数','值','梯度'],f.map((g,i)=>[n[i],fmt(g(a)),!i&&!a?'不可导':fmt((g(a+.00001)-g(a-.00001))/.00002)]))}
+ case 'systolic':return tb(['行 / 列',0,1,2,3],seq(4).map(i=>[i,...seq(4).map(j=>{let t=a-1-i-j;return t<0||t>=4?'·':'k='+t})]))+'标为 k 的单元正在将 A[i,k] × B[k,j] 加到 C[i,j]。'
+ case 'tile':return '<p>对左上角的输出块 C[0:2,0:2]，本轮加上</p><b>A[0:2,'+(2*a-2)+':'+2*a+'] × B['+(2*a-2)+':'+2*a+',0:2]</b><p>已经完成 '+a+' / 4 轮。每个输出元素累加了 '+a*2+' 项。</p>'
+ case 'bank':{let banks=seq(32).map(i=>i*a%32);return '按线程编号排列的 bank<br>'+banks.join(' · ')+met([['命中 bank 数',new Set(banks).size],['冲突倍数',32/new Set(banks).size]])}
+ case 'overlap':{let t=Math.min(a,b)*c/100;m=[['串行 · ms',a+b],['重叠后 · ms',a+b-t],['加速倍数',(a+b)/(a+b-t)]];p='<div class="track"><b style="width:'+100*a/(a+b)+'%">计算</b><b style="background:#99603c;margin-left:'+100*(a-t)/(a+b)+'%;width:'+100*b/(a+b)+'%">通信</b></div>';break}
+ case 'mask':return tb(['offset','可访问','操作'],seq(4).map(i=>[4*a+i,4*a+i<10?'True':'False',4*a+i<10?'读写':'屏蔽']))
+ case 'sp':{let x=a*b*4096*32/2**30,y=d*5*32*a/4096;m=[['无 TP · GiB',x*(34+y)],['TP · GiB',x*(10+(24+y)/c)],['TP + SP · GiB',x*(34+y)/c]];break}
+ case 'ra':return tb(['设备','常驻查询','本轮到达','需计算的键块'],seq(4).map(i=>['GPU '+i,'Q'+i,'KV'+((i-a+4)%4),(i-a+4)%4>i?'因果遮罩跳过':'参与计算']))+'每轮沿 0 → 1 → 2 → 3 → 0 轮转一块 KV。'
+ case 'causal':return tb(['设备','可见的 Q-K 对数'],seq(4).map(i=>[i,fmt(i*a*a+a*(a+1)/2)]))
+ case 'power':p=plot([x=>b?Math.log10(10)-a*x:10*x**(-a)],b?0:1,b?3:100,['Excess loss'],b?'两轴均取以 10 为底的对数。':'横轴为相对规模，纵轴为 10x⁻ᵅ。');m=[['扩大十倍后的降幅 · %',100*(1-10**(-a))],['减半所需规模倍数',2**(1/a)]];break
+ case 'mean':p=plot([x=>Math.exp(-x*x*a/2)],-2,2,['相对密度'],'正态总体，σ² = 1，曲线峰值统一设为 1。');m=[['MSE',1/a],['RMSE',1/sq(a)]];break
+ case 'cross':return plot([x=>10**(-a*x),x=>1.7*10**(-b*x)],0,4,['A','B'],'横轴为相对规模的 log₁₀，初始误差取 1 与 1.7。')
+ case 'iso':{let C=10**a,N=(.34*406.4/(.28*410.7)*(C/6)**.28)**(1/.62),D=C/(6*N)
+ p=plot([x=>loss(N*2**x,D/2**x)],-4,4,['预测 loss'],'横轴为模型大小相对最优规模的 log₂，固定 C ≈ 6ND。');m=[['最优 N · B',N/1e9],['当前 N · B',N*b/1e9],['当前 D · B',D/b/1e9],['当前 loss',loss(N*b,D/b)],['最优 loss',loss(N,D)]];break}
+ case 'wsd':{let v=seq(a).map(i=>100*b**i),t=v.reduce((x,y)=>x+y),s=v[a-1]*(1-c/100)+t*c/100;m=[['各终点 · 步',str(v)],['独立训练',t],['共享稳定主线',s],['节约比例 · %',100*(1-s/t)]];break}
+ case 'ellipse':return '<svg viewBox="0 0 480 200"><circle cx="100" cy="100" r="51" fill="var(--tint)" stroke="var(--accent)"/><text x="205" y="105">→</text><ellipse cx="350" cy="100" rx="'+a*18+'" ry="'+b*18+'" fill="var(--tint)" stroke="var(--accent)"/></svg>左图为单位圆，右图按轴比单独缩放。'+met([['条件数',Math.max(a,b)/Math.min(a,b)]])
+ case 'orth':return tb(['奇异值','第一项','第二项','第三项'],[['原矩阵',3,1,.1],['当前矩阵',...a?[1,1,1]:[3,1,.1]]])
+ case 'newton':{let x=a;return tb(['迭代','σ'],seq(b+1).map(t=>{if(t)x=(3*x-x**3)/2;return[t,fmt(x)]}))}
+ case 'length':return tb(['候选','目标概率','得分'],[['A','0.4',fmt(Math.log(.4))],['B','0.6 × 0.6',fmt(Math.log(.6)*(a?1:2))]])+'得分最高的候选为 '+(a?'B':'A')+'。'
+ case 'bloom':{let v=seq(10).map(i=>+(!!((a&&[1,3,6].includes(i))||(b&&[2,4,7].includes(i)))));return 'A 置位 1、3、6，B 置位 2、4、7。位图从 0 开始。<p>'+v.join('　')+'</p>查询 C 的位置 1、4、6。'+(v[1]*v[4]*v[6]?'全部为 1，出现假阳性。':'含有 0，确定不存在。')}
+ case 'shingle':case 'jacc':{let f=s=>{let t=s.trim().split(/\s+/);return new Set(seq(Math.max(0,t.length-a+1)).map(i=>t.slice(i,i+a).join(' ')))},A=f(b||'the cat sat on the mat'),B=f(c||''),I=[...A].filter(x=>B.has(x)).length,U=A.size+B.size-I
+ let show=(s,t)=>[...s].map(v=>t.has(v)?'<b>'+esc(v)+'</b>':esc(v)).join(' / ')
+ return k==='shingle'?show(A,B)+'　不同片段数 '+A.size:'A　'+show(A,B)+'<br>B　'+show(B,A)+'<p>交集 '+I+'，并集 '+U+'。'+(U?'Jaccard = '+fmt(I/U):'没有生成片段，请减小 k。')+'</p>'}
+ }
+ return p+met(m)
+}
+
+sim('sim123',(a,b,c,d,e)=>met([['单线程基线 · 任务每秒',1000],['并行设备 · 任务每秒',1000*a/b]]));
+sim('sim381',(a,b,c,d,e)=>met([['Blocks',Math.ceil(a/b)],['Warps',Math.ceil(a/b)*b/32],['空闲线程',Math.ceil(a/b)*b-a]]));
+sim('sim460',(a,b,c,d,e)=>met([['可驻留的 256 线程块数',Math.min(8,Math.floor(65536/(256*a)))],['理论占用率 · %',12.5*Math.min(8,Math.floor(65536/(256*a)))]]));
+sim('sim522',(a,b,c,d,e)=>demo('systolic',a,b,c,d));
+sim('sim653',(a,b,c,d,e)=>demo('roof',a,b,c,d));
+sim('sim799',(a,b,c,d,e)=>met([['实际执行的分支数',(a==0)+(a==32)?1:2],['理想 Lane 利用率 · %',(a==0)+(a==32)?100:50]]));
+sim('sim1065',(a,b,c,d,e)=>met([['重新计算 · ms',a/989],['传输 · ms',b/3.35]]));
+sim('sim1136',(a,b,c,d,e)=>met([['涉及 32 B sector',Math.min(4*a,32)],['估计传输 · B',32*Math.min(4*a,32)],['有效载荷占比 · %',400/Math.min(4*a,32)]]));
+sim('sim1271',(a,b,c,d,e)=>demo('tile',a,b,c,d));
+sim('sim1365',(a,b,c,d,e)=>met([['Tile 边长',2**a],['理论输入读取量缩减倍数',2**a],['两个输入 Tile · KiB',4*4**a/1024]]))
+})();
+})()</script><script>(()=>{const $=x=>document.querySelector(x),all=x=>[...document.querySelectorAll(x)],root=document.documentElement;
+window.addEventListener('beforeprint',()=>{for(const n of all('details:not([open])')){n.dataset.printOpen='1';n.open=true}});window.addEventListener('afterprint',()=>{for(const n of all('details[data-print-open]')){n.open=false;delete n.dataset.printOpen}});
+all('.program>button').forEach(b=>b.onclick=async()=>{let p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(p);b.textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}})
+for(let panel of all('aside:not(.lab)')){
+let fields=[...panel.querySelectorAll('input,select')],init=fields.map(e=>e.value),out=panel.querySelector('output')
+function update(){
+let x=fields.map(e=>+e.value);out.textContent='请检查输入，长度和批量须为正整数，接受率范围为 0–100%。'
+if(fields.some((e,i)=>!e.value||x[i]<0||!Number.isFinite(x[i])||x[i]>1e10))return
+let f=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:3})
+if(panel.id==='calc'){
+let [B,S,K,n,w,c,h,b]=x;if(!B||!S||!w||!c||!Number.isInteger(B)||!Number.isInteger(S))return
+n=n||(2*32000*5120+40*(3*5120*13824+2*5120*128*(40+K)))/1e9
+let A=n*h/8,m=2*40*K*128*S*b/8/1e9,M=A+B*m,t=M/w
+out.innerHTML='参数 '+f(n)+' B（十亿） · 权重 '+f(A)+' GB · KV '+f(B*m)+' GB<br>总占用 <b>'+f(M)+' GB</b>　'+(M>c?'超出容量，以下仅为假设值':'未超容量，尚未预留工作区')+'<br>最多 '+Math.max(0,Math.floor((c-A)/m))+' 条 · 单步 '+f(t)+' ms<br>单人 '+f(1000/t)+' token/s · 全卡 <b>'+f(1000*B/t)+' token/s</b><br>每人至少 50 token/s 时，容量与带宽合计最多允许 <b>'+Math.max(0,Math.floor((Math.min(c,20*w)-A)/m))+' 人</b>'
+}else{
+let [k,a,d,v,t,r]=x;if(!Number.isInteger(k)||!k||a>100||!v||!t)return
+let y=a===100?k+1:(1-(a/100)**(k+1))/(1-a/100),ms=(k*d+v+r)/y
+out.textContent='平均提交 '+f(y)+' 词 / 轮　·　每词 '+f(ms)+' ms　·　相对速度 '+f(t/ms)+' ×（低于 1 表示变慢）'
+}}
+panel.oninput=update;panel.querySelector('button').onclick=()=>{fields.forEach((e,i)=>e.value=init[i]);update()};update()}
+
+function lab(id,fn,valid){
+let panel=document.getElementById(id);if(!panel)return
+let fields=[...panel.querySelectorAll('input')],out=panel.querySelector('output'),bars=panel.querySelector('.bars'),sel=panel.querySelector('select'),labels=fields.map(x=>x.parentElement.textContent)
+let fmt=n=>Math.abs(n)>1e10||(n!==0&&Math.abs(n)<.0001)?n.toExponential(3):n.toLocaleString('zh-CN',{maximumFractionDigits:5})
+function calc(){
+let v=fields.map(x=>+x.value);out.textContent='请检查数值范围，数量取正整数，比例不超过 100%。';bars.replaceChildren()
+if(fields.some(x=>!x.value||!x.checkValidity()))return
+if(!valid(...v)){out.textContent=({lab4:'每次激活的专家数不能超过专家总数。',lab6:'拆分流量至少含读与写两份。',lab11:'退火阶段须短于总预算。',lab103:'每头宽度需为偶数，平面编号不能超过其一半。',lab109:'服务已用尽预算，请增大总计算或降低服务开销。',lab212:'准确率差不能大于不一致比例。',lab113:'没有保留下来的文档，比例无定义。',lab114:'未选出任何文档，精确率无定义。',lab216:'有效位置不能超过槽位数乘以总步数。',lab118:'深度请设置在 1 至 1000 之间。',lab218:'在给定假设下不会出现该失败记录，请更改命中率或成功率。',lab213:'两组都没有合格文档，召回率无定义。',lab219:'依赖链时长不能超过给定三项串行总时长。'})[id]||'请检查输入组合。';return}
+let rows=fn(...v);if(rows.some(x=>!Number.isFinite(x[1]))){out.textContent='结果超出数值范围，请缩小输入。';return}
+out.innerHTML=rows.map(([l,n])=>'<div><span>'+l+'</span><b>'+fmt(n)+'</b></div>').join('')
+let j=+sel.value,axis=+panel.querySelector('.axis').value,sets=[]
+for(let f of [.25,.5,1,1.5,2]){let p=v.slice();p[axis]=fields[axis].step==='1'?Math.max(1,Math.round(v[axis]*f)):v[axis]*f
+if(p[axis]>+fields[axis].max||!valid(...p)||sets.some(i=>i[0]===p[axis]))continue
+let y=fn(...p)[j][1];if(Number.isFinite(y))sets.push([p[axis],y])}
+let max=Math.max(...sets.map(x=>Math.abs(x[1])),1e-20);for(let [k,n] of sets){let row=document.createElement('div');row.innerHTML=labels[axis]+' '+fmt(k)+'　→　<span>'+fmt(n)+'</span><i style="width:'+100*Math.abs(n)/max+'%;opacity:'+(k===v[axis]?1:.4)+'"></i>';bars.append(row)}
+}
+panel.oninput=calc;panel.querySelector('button').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);panel.querySelectorAll('select').forEach(e=>e.selectedIndex=0);calc()};calc()}
+for(let w of all('.bench')){
+let tab=w.querySelector('select'),steps=JSON.parse(w.dataset.points),cards=[...w.querySelectorAll('.trace')],buttons=w.querySelectorAll('button')
+function draw(j){
+ tab.selectedIndex=j;buttons[0].disabled=j===0;buttons[1].disabled=j===steps.length-1;
+ cards.forEach((card,k)=>{card.querySelector('b').textContent=steps[j][k+1];card.querySelectorAll('circle').forEach((c,i)=>{c.classList.toggle('pin',i===j);c.setAttribute('r',i===j?7:4)})})
+}
+tab.onchange=()=>draw(tab.selectedIndex);buttons.forEach((el,k)=>el.onclick=()=>draw(tab.selectedIndex+(k?1:-1)))
+for(let chart of w.querySelectorAll('svg'))chart.onclick=e=>{let bounds=chart.getBoundingClientRect(),v=((e.clientX-bounds.left)*580/bounds.width-116)/424;draw(Math.max(0,Math.min(steps.length-1,Math.round(v*(steps.length-1)))))}
+draw(Math.floor((steps.length-1)/2))
+}
+lab('lab1',(a,b,c,d)=>[['训练位置（百万）',a/b],['嵌入参数（百万）',c*d/1e6],['词表投影（TFLOPs）',2*a*c*d/b/1e6]],(a,b,c,d)=>true);
+lab('lab101',(a,b,c,d)=>[['完整分数表 MiB',2*a*c/1048576],['按位置分块 MiB',2*Math.min(a/d,1)*d*c/1048576],['投影 GFLOPs',2*a*b*c/1e9],['共享词表权重 MiB',2*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab2',(a,b,c,d)=>[['训练状态 GB',16*a/1000],['单层概率 GB',2*b*c*c*d/1e9],['八层与状态 GB',16*a/1000+16*b*c*c*d/1e9]],(a,b,c,d)=>true);
+lab('lab102',(a,b,c,d)=>[['全部激活 GiB',a*c/1024],['分段激活 GiB',(Math.ceil(a/b)+Math.min(a,b))*c/1024],['分段总量 GiB',d+(Math.ceil(a/b)+Math.min(a,b))*c/1024]],(a,b,c,d)=>true);
+lab('lab3',(a,b,c,d)=>[['每层前馈参数',3*a*b],['每层标准注意力参数',4*a*a],['共享词表总参数（百万）',(c*(3*a*b+4*a*a)+a*d)/1e6]],(a,b,c,d)=>true);
+lab('lab103',(a,b,c,d)=>[['角频率',b**(-2*(c-1)/a)],['周期位置数',2*Math.PI*b**(2*(c-1)/a)],['相位差弧度',d*b**(-2*(c-1)/a)],['同向单位向量点积',Math.cos(d*b**(-2*(c-1)/a))]],(a,b,c,d)=>a%2===0 && c<=a/2);
+lab('lab4',(a,b,c,d)=>[['路由专家总量（百万）',a*c],['每词激活（百万）',b*c],['平均分派行数每专家',d*b/a]],(a,b,c,d)=>a>=b);
+lab('lab104',(a,b,c,d)=>[['递推状态 KiB',4*a*(b+1)*d/1024],['窗口缓存 KiB',2*(a+b)*c*d/1024],['容量相等的窗口',2*a*(b+1)/(a+b)]],(a,b,c,d)=>true);
+lab('lab5',(a,b,c,d)=>[['算术强度',c/d],['算力时间 ms',c/a],['带宽时间 ms',d/b],['理想下界 ms',Math.max(c/a,d/b)]],(a,b,c,d)=>true);
+lab('lab105',(a,b,c,d)=>[['拆分流量 MB',7*a*a*b/1e6],['融合流量 MB',2*a*a*b/1e6],['串行拆分微秒',3*d+7*a*a*b/(c*1000)],['串行融合微秒',d+2*a*a*b/(c*1000)]],(a,b,c,d)=>true);
+lab('lab6',(a,b,c,d)=>[['拆分流量 MB',a*b*d],['融合流量 MB',2*a*b],['理想节约 ms',a*b*(d-2)/c]],(a,b,c,d)=>d>=2);
+lab('lab106',(a,b,c,d)=>[['二次幂块宽',2**Math.ceil(Math.log2(a))],['有效槽百分比',100*a/(2**Math.ceil(Math.log2(a)))],['每线程平均槽位',2**Math.ceil(Math.log2(a))/(32*d)],['理想输入输出 MiB',2*a*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab7',(a,b,c,d)=>[['每卡发送 MB',2*(a-1)*b/a],['延迟项 ms',2*(a-1)*d/1000],['总时间 ms',2*(a-1)*(d/1000+b/a/c)]],(a,b,c,d)=>true);
+lab('lab107',(a,b,c,d)=>[['算法 GB每秒',1000*b/c],['环归一化 GB每秒',2000*(a-1)*b/(a*c)],['每卡发送 GB',2*(a-1)*b/a],['固定延迟毫秒',2*(a-1)*d/1000]],(a,b,c,d)=>true);
+lab('lab8',(a,b,c,d)=>[['完整复制 GB',16*a+c+d],['阶段一 GB',(4+12/b)*a+c+d],['阶段二 GB',(2+14/b)*a+c+d],['全分片 GB',16*a/b+c+d]],(a,b,c,d)=>true);
+lab('lab108',(a,b,c,d)=>[['临界本地位置',1000*a/b],['完整块计算 ms',4*c*c*d/(a*1e9)],['单块传输 ms',4*c*d/(b*1e6)],['两者可重叠后 ms',Math.max(4*c*c*d/(a*1e9),4*c*d/(b*1e6))]],(a,b,c,d)=>true);
+lab('lab9',(a,b,c,d)=>[['参数扩大倍数',a**(c/(b+c))],['数据扩大倍数',a**(b/(b+c))],['新参数十亿',d*a**(c/(b+c))]],(a,b,c,d)=>true);
+lab('lab109',(a,b,c,d)=>[['推理支出',2*b*c],['可训练位置十亿',(a-2*b*c)/(6*c)],['剩余训练预算百分数',100*(1-2*b*c/a)]],(a,b,c,d)=>a>2*b*c);
+lab('lab11',(a,b,c,d)=>[['独立训练',a+b+c],['复用后成本',Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100],['节约百分比',100*(1-(Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100)/(a+b+c))]],(a,b,c,d)=>d<100);
+lab('lab111',(a,b,c,d)=>[['总更新步数',Math.ceil(1000*a/b)],['预热占比百分数',100*c/Math.ceil(1000*a/b)],['总训练分钟',Math.ceil(1000*a/b)*d/60000],['每秒位置',1e6*b/d]],(a,b,c,d)=>true);
+lab('lab211',(a,b,c,d)=>[['估算噪声尺度',a*c/b],['批量相对临界倍数',d*b/(a*c)],['二次模型相对进展 %',100*d/(d+a*c/b)]],(a,b,c,d)=>true);
+lab('lab12',(a,b,c,d)=>[['平均损失',a/b],['perplexity',Math.exp(a/b)],['每字节比特',a/c/Math.LN2]],(a,b,c,d)=>true);
+lab('lab112',(a,b,c,d)=>[['甲准确率百分数',40+0.5*a],['乙准确率百分数',65+0.2*a],['甲预期损失',b*(a/100*.10*c+(1-a/100)*.60*d)],['乙预期损失',b*(a/100*.15*c+(1-a/100)*.35*d)]],(a,b,c,d)=>true);
+lab('lab212',(a,b,c,d)=>[['标准误百分点',100*Math.sqrt((b/100-(c/100)**2)/a)],['正态近似半宽百分点',196*Math.sqrt((b/100-(c/100)**2)/a)],['估计所需题数',Math.ceil(1.96**2*(b/100-(c/100)**2)/(d/100)**2)]],(a,b,c,d)=>c<=b);
+lab('lab13',(a,b,c,d)=>[['长文篇数占比 %',100*a/(a+c)],['长文 token 占比 %',100*a*b/(a*b+c*d)],['截到128后占比 %',100*a*Math.min(b,128)/(a*Math.min(b,128)+c*Math.min(d,128))]],(a,b,c,d)=>true);
+lab('lab113',(a,b,c,d)=>[['预计保留技术文档',d*a*b/10000],['预计保留其他文档',d*(100-a)*c/10000],['保留后技术占比百分数',100*a*b/(a*b+(100-a)*c)]],(a,b,c,d)=>a*b+(100-a)*c>0);
+lab('lab213',(a,b,c,d)=>[['合格保留万篇',a*c/100],['漏掉合格万篇',b*d/100],['原始总体合格率 %',100*(a*c+b*d)/(100*(a+b))],['估算召回率 %',100*a*c/(a*c+b*d)]],(a,b,c,d)=>a*c+b*d>0);
+lab('lab14',(a,b,c,d)=>[['候选概率 %',100*(1-(1-(a/100)**c)**b)],['签名长度',b*c],['全部配对数',d*(d-1)/2]],(a,b,c,d)=>true);
+lab('lab114',(a,b,c,d)=>[['合格保留',a*b*c/10000],['误收数量',a*(100-b)*d/10000],['保留中合格百分数',100*b*c/(b*c+(100-b)*d)]],(a,b,c,d)=>b*c+(100-b)*d>0);
+lab('lab214',(a,b,c,d)=>[['大模型遍数',a*b/(100*c)],['直接缩小的遍数',a*b/(100*c*d)],['同步缩小后的库容量 M',1000*c/d],['同步缩小的遍数',(a/d)*b/100/(c/d)]],(a,b,c,d)=>true);
+lab('lab15',(a,b,c,d)=>[['相对偏好分数',c*Math.log(a/b)],['预测胜率 %',100/(1+(b/a)**c)],['DPO 损失',Math.log1p((b/a)**c)]],(a,b,c,d)=>true);
+lab('lab115',(a,b,c,d)=>[['全局逐位置损失',(a*b+c*d)/(a+c)],['等批次权重损失',(b+d)/2],['第一批位置权重百分数',100*a/(a+c)]],(a,b,c,d)=>true);
+lab('lab215',(a,b,c,d)=>[['短答总对数提升',a*Math.log(c)],['长答总对数提升',b*Math.log(d)],['总和差',a*Math.log(c)-b*Math.log(d)],['均值差',Math.log(c)-Math.log(d)]],(a,b,c,d)=>true);
+lab('lab16',(a,b,c,d)=>[['至少答对一次 %',100*(1-(1-a/100)**b)],['混合组比例 %',100*(1-(1-a/100)**b-(a/100)**b)],['生成 token 总数',b*c*d]],(a,b,c,d)=>true);
+lab('lab116',(a,b,c,d)=>[['真梯度',a/100*(1-a/100)],['成功时估计',(1-b/100)*(1-a/100)],['失败时估计',a*b/10000],['梯度方差',a/100*(1-a/100)*(1-b/100-a/100)**2]],(a,b,c,d)=>true);
+lab('lab216',(a,b,c,d)=>[['槽位利用百分数',100*c/(a*b)],['批时间秒',b*d/1000],['有效位置每秒',1000*c/(b*d)],['空置槽位步数',a*b-c]],(a,b,c,d)=>c<=a*b);
+lab('lab17',(a,b,c,d)=>[['补边后图块数',Math.ceil(a/c)*Math.ceil(b/c)],['二乘二合并后',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))],['合并后总位置',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))+d]],(a,b,c,d)=>true);
+lab('lab117',(a,b,c,d)=>[['正样本概率百分数',100/(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))],['近邻概率百分数',100/(1+Math.exp((a-b)/d)+Math.exp((c-b)/d))],['损失',Math.log(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))]],(a,b,c,d)=>true);
+lab('lab217',(a,b,c,d)=>[['长样本逐位置占比 %',100*b/(a+b)],['长样本平方根占比 %',100*Math.sqrt(b)/(Math.sqrt(a)+Math.sqrt(b))],['逐样本占比 %',50]],(a,b,c,d)=>true);
+lab('lab18',(a,b,c,d)=>[['成功率 %',100*(1-(1-a/100)**b)],['平均执行次数',(1-(1-a/100)**b)/(a/100)],['平均串行秒数',c*(1-(1-a/100)**b)/(a/100)]],(a,b,c,d)=>true);
+lab('lab118',(a,b,c,d)=>[['完整树节点',a===1?b+1:(a**(b+1)-1)/(a-1)],['串行秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000],['仅按总工作量的理想秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000/d],['单路径依赖秒数',(b+1)*c/1000]],(a,b,c,d)=>a>=1 && b<=1000);
+lab('lab218',(a,b,c,d)=>[['前提已命中后验 %',100*a*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['继续一次成功率 %',a*b*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['新路线首次成功率 %',a*b/100],['新路线首试每单位成功率 %',a*b/100/(1+d)]],(a,b,c,d)=>100-a+a*(1-b/100)**c>0);
+lab('lab19',(a,b,c,d)=>[['搬回 ms',1000*a/b],['命中时节省 ms',c-1000*a/b],['含一次必付移出后期望节省 ms',d/100*(c-1000*a/b)-1000*a/b]],(a,b,c,d)=>true);
+lab('lab119',(a,b,c,d)=>[['每秒完成任务',a/b],['每秒成功任务',a*c/(100*b)],['每度电成功任务',36*a*c/(b*d)],['每次尝试能耗焦耳',1000*d*b/a]],(a,b,c,d)=>true);
+lab('lab219',(a,b,c,d)=>[['顺序模型毫秒',a+b+c],['资源下界毫秒',Math.max(a,b,c)],['合并下界毫秒',Math.max(a,b,c,d)],['理想加速上限',(a+b+c)/Math.max(a,b,c,d)]],(a,b,c,d)=>d<=a+b+c);
+})()</script><script>
+(()=>{
+const ns='http://www.w3.org/2000/svg',els=[...document.querySelectorAll('figure.schema svg')],initial=els.map(s=>s.innerHTML),views=els.map(s=>s.getAttribute('viewBox')),small=matchMedia('(max-width:700px)')
+function render(){
+ els.forEach((s,i)=>{
+  s.innerHTML=initial[i];s.setAttribute('viewBox',views[i]);if(!small.matches)return;
+  const boxes=[...s.querySelectorAll('rect')],count=boxes.length,branch=views[i].endsWith('302')
+  let nodes=boxes.map(r=>[r,r.nextElementSibling,r.nextElementSibling.nextElementSibling])
+  s.replaceChildren()
+  let pos=branch?[0,1,2,3]:count==6?[0,1,2,5,4,3]:[0,1,2,3]
+  s.setAttribute('viewBox','0 0 340 '+(count*94-20))
+  for(let [row,j] of pos.entries()){
+   let [r,t,u]=nodes[j],y=2+row*94;
+   r.setAttribute('x',25);r.setAttribute('width',290);r.setAttribute('y',y)
+   for(let [a,v] of [[t,27],[u,53]]){a.setAttribute('x',170);a.setAttribute('y',y+v)}
+   s.append(r,t,u)
+   for(let a of [t,u])if(a.getComputedTextLength()>276){a.setAttribute('textLength',274);a.setAttribute('lengthAdjust','spacingAndGlyphs')}
+   if(row==0||branch)continue
+   let arrow=document.createElementNS(ns,'path')
+   arrow.setAttribute('d','M170 '+(y-24)+'v20m-5 -6 5 6 5 -6')
+   arrow.setAttribute('stroke',row>=3&&count==6?'var(--red)':'var(--a)');arrow.setAttribute('stroke-width','2');arrow.setAttribute('fill','none');s.append(arrow)
+  }
+  if(branch){let fork=document.createElementNS(ns,'path')
+  fork.setAttribute('d','M25 37H9V225H22m-5 -5 5 5 -5 5 M9 131H22m-5 -5 5 5 -5 5 M315 131H331V319H318m5 -5 -5 5 5 5 M315 225H331')
+  fork.setAttribute('fill','none');fork.setAttribute('stroke','var(--a)');fork.setAttribute('stroke-width','2.2');s.append(fork)}
+ })
+}
+small.addEventListener('change',render);render()
+})()
+</script>
+</body></html>

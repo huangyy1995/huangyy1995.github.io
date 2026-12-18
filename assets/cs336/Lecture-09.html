@@ -1,0 +1,1174 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 9 · Scaling Laws I　·　CS336</title><style>:root{--bg:#fff;--text:#202122;--quiet:#62666b;--soft:#f6f7f7;--line:#e3e6e6;--accent:#096c62;--tint:#e7f5ef;color-scheme:light}
+:root.dark{--bg:#1d1e20;--text:#ececed;--quiet:#b3b7bc;--soft:#27292b;--line:#404447;--accent:#80dbbb;--tint:#263e39;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:72px}body{font:17px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--bg);margin:0;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:4px}#read{height:2px;position:fixed;top:0;left:0;z-index:5;background:var(--accent)}
+header{height:53px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;display:flex;align-items:center;gap:22px;font-size:14px;letter-spacing:.025em;padding:0 4vw}header span{color:var(--quiet);margin-right:auto}header a{text-decoration:none}
+main{display:grid;grid-template-columns:245px minmax(0,744px);gap:6%;max-width:1180px;padding:0 28px;margin:auto}nav{height:calc(100vh - 53px);position:sticky;top:53px;overflow:auto;scrollbar-width:thin;padding:25px 12px 48px 0;background:var(--bg);z-index:2}nav a{display:block;color:var(--quiet);text-decoration:none;font-size:13px;margin:3px 0;padding:4px 8px 4px 19px;line-height:1.55;border-radius:5px}nav .group{font-size:14px;font-weight:650;color:var(--text);padding-left:8px;margin-top:15px}nav a:hover,nav .active{background:var(--tint);color:var(--accent)}[hidden]{display:none!important}
+#find{width:100%;font:inherit;font-size:14px;padding:8px 10px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px}#menu{display:none}
+article{padding:40px 0 105px;min-width:0}h1,h2,h3,h4{line-height:1.44;text-wrap:pretty;letter-spacing:-.016em}h1{font-size:clamp(26px,3vw,33px);margin:0 0 25px}h2{font-size:25px;margin:50px 0 20px;padding-top:30px;border-top:1px solid var(--line)}h3{font-size:21px;margin:37px 0 17px}h4{font-size:17px;margin:24px 0 10px}p{margin:14px 0}blockquote{margin:22px 0;border-left:4px solid var(--line);padding:0 0 0 19px}ul{padding-left:1.6em}li{margin:5px 0}
+.wrap,.math,pre{overflow-x:auto;max-width:100%}.math{padding:6px 0;margin:16px 0;line-height:1.55}.math math{font-size:1.15em;min-width:max-content;margin:auto}.inline math{font-size:1.05em}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;margin:8px 0 18px;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;min-width:70px;word-break:normal;overflow-wrap:normal}th,.answer tr:first-child{font-weight:600}td:first-child,th:first-child{padding-left:2px}td:last-child{padding-right:2px}#overview+div td:last-child{white-space:nowrap;letter-spacing:1px;color:var(--accent)}#overview+div td:first-child{min-width:43px}#overview+div a{text-decoration:none;color:var(--text)}#overview+div a:hover{text-decoration:underline}
+pre,code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;line-height:1.62}code{background:var(--soft);padding:2px 4px;border-radius:5px}.snippet{margin:20px 0;padding:12px 17px 6px;background:var(--soft);border-radius:12px}.snippet button{float:right}small,.note,figcaption{font-size:14px;color:var(--quiet);line-height:1.7}button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;padding:5px 10px}button:hover{background:var(--tint)}
+.lab,figure{margin:20px 0;padding:19px 20px;border:1px solid var(--line);border-radius:12px}figure svg{display:block;min-width:500px;width:100%;font-size:16px;fill:var(--text);text-anchor:middle}figcaption{margin-top:10px}.lab>button{float:right;font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px 22px;clear:both;margin:14px 0}.fields label{font-size:14px;color:var(--quiet)}.fields select,.fields input{width:100%;display:block;margin:4px 0;accent-color:var(--accent)}output{float:right;color:var(--accent);font-weight:650}.answer{font-size:15px}.answer p:last-child{margin-bottom:0}.answer td{white-space:nowrap;min-width:40px}.answer table{margin:0 0 7px}.chip,.timeline i{display:inline-block;background:var(--soft);color:#fff;text-align:center;font-size:14px;min-width:24px;border-radius:4px;padding:3px 0}.array{text-align:center}.array .chip{width:18%;margin:2px}.timeline{display:grid;gap:3px;font-size:13px;align-items:stretch}.timeline span{align-self:center}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--accent);font-weight:550}.end{font-size:14px;line-height:1.8;background:var(--soft);padding:14px 18px;border-radius:8px;margin:25px 0}#origin{color:var(--quiet);font-size:14px}
+@media(max-width:1000px){#menu{display:block}nav{display:none;position:fixed;left:0;width:min(330px,92vw);padding:22px;box-shadow:6px 8px 26px #0002}nav.show{display:block}main{display:block;max-width:800px;margin:auto}}
+@media(max-width:600px){header{gap:9px;font-size:12px}header a{display:none}main{padding:0 19px}article{padding-top:25px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}td,th{padding:9px 7px}figure,.lab{padding:12px}figure figcaption:after{content:"　可横向滑动查看全图";font-size:12px}.fields{grid-template-columns:1fr 1fr;gap:9px}.fields label:only-child{grid-column:1/-1}.fields label{min-width:0}.math math{font-size:1.07em}.lab>button{padding:4px 7px}.answer table{font-size:14px}.answer td{min-width:34px}}
+@media print{header,nav,button,#read{display:none!important}main{display:block}figure,table,.lab,.math{break-inside:avoid}pre{white-space:pre-wrap}.wrap{overflow:visible}figure svg{min-width:0}}
+
+h1{text-wrap:balance}nav .group:first-of-type{margin-top:20px}nav #find{position:sticky;top:0;z-index:1} #overview+div td:nth-child(2){min-width:172px} .fields label{overflow-wrap:anywhere}
+:root{--a:var(--accent);--mut:var(--quiet);--ink:var(--text);--red:#ad502e}html.dark{--red:#ffac83}
+nav a{overflow-wrap:anywhere}nav #find{position:static}#home{display:inline}header span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{gap:14px}
+.pagebody{min-width:0}h1{font-size:clamp(24px,2.6vw,32px)}h2{line-height:1.48}h3{font-weight:670}h4{font-size:18px}strong{font-weight:650}
+.pagebody>section{padding:0;margin:0}.pagebody>section>small,.pagebody>section>.bridge,.pagebody>section>.check{display:none}
+.pagebody section>p{margin:15px 0}.pagebody section table tr:first-child{font-weight:600}.pagebody section p:first-of-type{margin-top:0}
+.pagebody .more{font-size:16px}.more>summary{font-size:17px;line-height:1.65}.more[open]>summary{margin-bottom:22px}.more .check{display:none}
+.lab .answer svg,figure svg{display:block;max-width:100%;width:100%;fill:var(--text)}
+.lab .answer svg{font-size:15px;overflow:visible;max-height:275px}.lab .answer svg text{text-anchor:start}.lab label{display:block}.lab input,.lab textarea,aside input,aside select,.bench select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;width:100%;color:inherit;font-size:15px;min-width:0}input[type=range]{padding:3px 0}.lab input[type=number]{margin-top:3px}.fields label{min-width:0}.lab textarea{min-height:72px;resize:vertical}.lab output{font-size:14px;margin-left:6px}.lab .answer td{white-space:normal;overflow-wrap:anywhere}.lab .answer td:last-child{min-width:100px}.track{margin:16px 0}.track b{display:block;padding:6px;background:#23796e;color:white;border-radius:5px;text-align:center;white-space:nowrap;min-width:44px}
+figure,.eq,.schema,.picture,.bench{overflow:auto}figure svg{font-size:15px}figure.recover{padding:8px}figure.recover svg{min-width:0;text-anchor:start;max-height:650px}figure.recover>div{margin:auto}figure.recover svg text{fill:currentColor}.schema svg{min-width:570px}.legend{font-weight:600;padding:0 0 10px}.schema .picture{overflow-x:auto}.eq{font:19px/1.95 "STIX Two Math",Cambria,Georgia,serif;text-align:center;white-space:pre-wrap;margin:1em auto}.bench,.program,aside{border-radius:12px;padding:16px;margin:24px 0;border:1px solid var(--line);min-width:0;max-width:100%}.program{background:var(--soft);font-size:13px;color:var(--quiet)}.program pre{color:var(--text);font-size:14px}.program button{float:right}.program pre strong{color:var(--accent)}.program details{padding:0;border:0}.program summary{font-size:14px}.program details pre{white-space:pre-wrap}
+aside .fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}aside h3,.bench h3{margin:4px 0 12px}aside output,.bars,aside label{display:block;float:none;white-space:pre-line}aside output{line-height:1.7;padding:14px 0;font-size:16px}aside output div{display:flex;justify-content:space-between;gap:10px}.bars div{display:flex;gap:10px;align-items:center}.bars i{display:block;background:var(--accent);height:9px;border-radius:3px}.bars small{min-width:52px}.bars{margin:18px 0}.bars span{font-size:14px}.bar,.bars div{min-width:0}.bench .trace svg{min-width:0;max-width:100%;cursor:crosshair;width:100%;fill:var(--text)}.bench .trace{max-width:100%;min-width:0}.bench .traces,.bench .curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}.bench .trace b{margin:5px}.bench label{display:block}
+.lab input[type=range]{accent-color:var(--accent)}.navend{display:flex;align-items:center;justify-content:space-between;margin:38px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px}#find{max-width:100%}.end a{word-break:break-word}.hub{display:grid;gap:0}.hub a{display:flex;gap:18px;color:var(--text);text-decoration:none;padding:15px 6px;border-bottom:1px solid var(--line)}.hub a b{color:var(--accent);font-variant-numeric:tabular-nums}.hub a:hover{background:var(--tint)}.hub a span{display:block}.hub small{display:block}
+@media(max-width:600px){.lab .fields,aside .fields{grid-template-columns:1fr 1fr}.lab .answer td{padding:6px 4px}.bench,.program,aside{padding:12px}.fields input{font-size:16px}.schema figcaption:after{content:''}header{gap:9px}header span{font-size:12px}#home{font-size:13px}h3{font-size:19px}figure.recover{border:0;padding:0}.program pre{font-size:13px}table{font-size:14px}}
+@media print{.more:not([open]){display:none}details:not(.more){break-inside:avoid}}
+.boundary{font-size:14px;color:var(--quiet);padding:12px 0;border-top:1px dashed var(--line);margin:36px 0 20px}.pagebody>hr{display:none}.pagebody section>h3,.pagebody section>h4{font-size:18px;line-height:1.6}section figure:not(.schema) svg{font-family:inherit}.pagebody .source{font-size:14px;color:var(--quiet)}.pagebody section svg{max-width:100%}aside .graph{overflow:auto}.graph select{max-width:100%}.graph i{height:7px;background:var(--a);border-radius:6px;display:block}.graph div{font-size:14px;margin:9px 0}.graph svg{width:100%;fill:var(--ink);min-width:305px}.trace>div{display:flex;justify-content:space-between;align-items:baseline}.trace b{color:var(--red);font-family:monospace}.trace circle{fill:var(--a)}.trace circle.pin{fill:var(--red);stroke:var(--bg);stroke-width:2}.trace text{font:16px monospace;fill:var(--mut)}.bench .tip{font-size:14px}.bench select{max-width:100%}.sheet{overflow:auto}.l9curve label{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.l9curve input{width:45%}.l9curve svg{min-width:0;max-width:550px;margin:10px auto;text-anchor:start}.l9curve #pred{text-anchor:middle;fill:var(--red)}#find{position:sticky;top:0}.schema .picture svg{margin:auto}.recover svg{height:auto}.hub a small{font-weight:400}.hub a span{line-height:1.6}.hub a b{font-size:15px;min-width:24px}.hub a strong{font-size:18px}.hub a em{display:block;font-style:normal;font-size:15px;color:var(--quiet);margin:5px 0 0}article a{overflow-wrap:anywhere}nav a[hidden],.hub a[hidden]{display:none!important}.homesearch{padding:12px 15px;border:1px solid var(--line);border-radius:10px;width:100%;font-size:16px;color:var(--text);background:var(--soft)}.bench .trace svg{height:auto}#results{font-size:14px;color:var(--quiet)}#results a{display:block;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}#results a small{display:block}figure.recover svg text{font-size:revert-layer}
+@media(max-width:700px){.schema .picture svg{min-width:0;width:100%;max-width:385px}.schema .legend{margin-bottom:10px}.pagebody .more{font-size:16px}body #start{font-size:24px}.lab .fields label:only-child{grid-column:1/-1}.hub a strong{font-size:16px}.pagebody>.navend{gap:10px}}
+.lab .answer svg text[text-anchor="end"],.trace text[x="540.0"]{text-anchor:end}.trace text[y="132"]{text-anchor:middle}.bench .rail{display:flex;gap:9px;align-items:end}.rail label{flex:1;min-width:0}.rail select{margin-top:5px}.rail button{height:36px}.trace{margin:14px 0}.trace text{font-size:15px}.trace>div{font-size:15px}.sheet table{margin-bottom:12px}.sheet th,.sheet td{min-width:85px}.lab output div{display:flex;justify-content:space-between}.lab output{font-variant-numeric:tabular-nums}.lab .answer svg text[text-anchor="middle"]{text-anchor:middle}.pagebody section figure:not(.schema,.l9curve) svg text[text-anchor="start"]{text-anchor:start}
+header button,header #home{white-space:nowrap;flex:none}header span{min-width:0}header #home{letter-spacing:0}.paper{font-size:14px}.paper+.paper{margin-top:-8px}#driving{font-size:24px}#avquant .answer svg{margin:5px auto 12px}.program pre,.snippet pre{clear:both;padding-top:8px}.pagebody .lab .answer{overflow-x:auto}nav{scroll-padding-top:54px}html.dark .recover svg text{fill:currentColor}.lab .graph .bars div{display:flex;flex-wrap:nowrap}.lab .graph .bars span{min-width:56px}.lab .graph .bars small{min-width:70px}
+@media(max-width:480px){header{padding:0 10px;gap:8px}header button{padding:4px 7px}header span{font-size:11px}header #home{font-size:12px}#driving{font-size:21px}.lab .graph .bars div{gap:5px}.pagebody .lab .answer svg{min-width:300px}}
+</style></head><body><div id="read"></div><header><button id="menu">目录</button><a id="home" href="index.html">CS336　/　09 / 19</a><span>固定预算下的模型与数据量</span><a href="#extra">课后实验</a><button id="tone">深浅色</button></header><main><nav aria-label="章节目录"><input id="find" placeholder="查找章节" type="search" aria-label="查找章节"><a href="#topic1" class="group">课程内容总览</a><a href="#topic2" class="group">一　Scaling Law 的基本概念</a><a href="#topic3" class="minor">1. 为什么需要 Scaling Law？</a><a href="#topic4" class="minor">2. Scaling Law 为什么通常是 Power Law？</a><a href="#topic5" class="minor">3. 为什么 Scaling Law 经常使用 Log-Log 坐标？</a><a href="#topic6" class="group">二　Scaling Law 的统计学基础</a><a href="#topic7" class="minor">4. 从一个简单的均值估计问题开始</a><a href="#topic8" class="minor">5. Non-parametric Estimation 与维度灾难</a><a href="#topic9" class="minor">6. Irreducible Loss 是什么？</a><a href="#topic10" class="group">三　Data Scaling Laws</a><a href="#topic11" class="minor">7. 数据量与模型性能的关系</a><a href="#topic12" class="minor">8. 数据质量能否改变 Scaling Law？</a><a href="#topic13" class="minor">9. 重复训练数据是否等价于增加数据量？</a><a href="#topic14" class="minor">10. Data Mixture 为什么也是 Scaling 问题？</a><a href="#topic15" class="group">四　Model Engineering Scaling Laws</a><a href="#topic16" class="minor">11. 如何使用 Scaling Law 比较模型架构？</a><a href="#topic17" class="minor">12. 为什么比较架构应该使用 Compute，而不只是参数量？</a><a href="#topic18" class="minor">13. Depth 与 Width 的 Scaling</a><a href="#topic19" class="minor">14. Optimizer 也可以使用 Scaling Law 比较</a><a href="#topic20" class="group">五　Batch Size 与 Learning Rate 的 Scaling</a><a href="#topic21" class="minor">15. Batch Size 为什么不是越大越好？</a><a href="#topic22" class="minor">16. Critical Batch Size</a><a href="#topic23" class="minor">17. Gradient Noise Scale</a><a href="#topic24" class="minor">18. Learning Rate 为什么需要随模型规模变化？</a><a href="#topic25" class="group">六　Joint Model–Data Scaling</a><a href="#topic26" class="minor">19. 模型太小和数据太少是两种不同的瓶颈</a><a href="#topic27" class="minor">20. 引入计算预算约束</a><a href="#topic28" class="minor">21. 推导 Compute-optimal Model Size</a><a href="#topic29" class="minor">22. 为什么最优点不是简单让两项 Loss 相等？</a><a href="#topic30" class="minor">23. 固定计算预算下的 Loss 曲线</a><a href="#topic31" class="group">七　Kaplan 与 Chinchilla 的区别</a><a href="#topic32" class="minor">24. Kaplan Scaling Law（2020）</a><a href="#topic33" class="minor">25. Chinchilla Scaling Law（2022）</a><a href="#topic34" class="minor">26. Gopher 与 Chinchilla 的实验结果</a><a href="#topic35" class="minor">27. 为什么两篇论文会得到不同的 Scaling Law？</a><a href="#topic36" class="group">八　如何通过实验拟合 Scaling Law？</a><a href="#topic37" class="minor">28. IsoFLOP 实验方法</a><a href="#topic38" class="minor">29. 在多个 Compute Budget 下重复实验</a><a href="#topic39" class="minor">30. Chinchilla 的三种实验拟合思路</a><a href="#topic40" class="minor">31. 使用 Python 拟合 Scaling Law</a><a href="#topic41" class="minor">32. 如何判断 Scaling Law 拟合得好不好？</a><a href="#topic42" class="group">九　为什么现代模型经常远超 20 Tokens/Parameter？</a><a href="#topic43" class="minor">33. Chinchilla Ratio 是不是一个固定定律？</a><a href="#L09-s20" class="minor">34. 把训练和上线服务放在同一张账单里</a><a href="#L09-s21" class="minor">35. 一条结论怎样从「看起来有规律」变成可以使用的预测？</a><a href="#L09-s22" class="minor">36. 把不可约损失猜错 0.1，为什么小实验里看不出来？</a><a href="#L09-s23" class="minor">37. 把一个留出点买在最有价值的地方</a><a href="#check" class="group">留一个问题</a><a href="#extra" class="group">课后实验与补充推导</a><a href="#L09-s11" class="minor">训练数据再翻四倍，loss 还会降 0.5 吗？</a><a href="#L09-s10" class="minor">为什么很多误差曲线像幂律？</a><a href="#L09-s12" class="minor">同样一百亿 Token，重复读十遍有用吗？</a><a href="#L09-s15" class="minor">为什么小模型上的赢家到大规模可能输掉？</a><a href="#L09-s13" class="minor">模型大一点，还是数据多一点？</a><a href="#L09-s14" class="minor">怎样从实验里找出最优点？</a><a href="#L09-s17" class="minor">怎样从三个实验点插值出最优模型？</a><a href="#L09-s18" class="minor">实际拟合时，为什么一个很准的模型也可能没有预测能力？</a><a href="#L09-s19" class="minor">从零拟合一次模型和数据的联合损失</a><a href="#L09-s16" class="minor">给自己的小模型设计一次外推</a><a href="#driving" class="group">自动驾驶 · 增加一亿帧，和多跑一百个不同的路口，哪个更值得？</a><a href="#sources" class="group">课程资料与编写说明</a></nav><article class="pagebody"><h1 id="start">Stanford CS336 Lecture 9：Scaling Laws I</h1><p>前面 Lecture 5–8 主要解决的是 <strong>如何高效地使用计算资源训练模型</strong>，从 GPU 硬件、Kernel 优化一直讲到分布式训练。</p>
+<p>从 Lecture 9 开始，我们进入另一个层面的优化问题：</p>
+<p><strong>即使能够充分利用 GPU，应该如何分配有限的计算资源，才能训练出能力最强的模型？</strong></p>
+<p>假设你有固定的 GPU 训练预算，现在有三种选择：</p>
+<ul>
+<li>训练一个 1B 模型，让它学习 100B Tokens。</li>
+<li>训练一个 5B 模型，让它学习 20B Tokens。</li>
+<li>训练一个 10B 模型，让它学习 10B Tokens。</li>
+</ul>
+<p>三种方案的主要训练 FLOPs 近似相同，但是最终模型的能力可能存在很大差异。</p>
+<p>Scaling Laws（缩放定律）就是希望通过小规模实验和数学建模，预测模型规模、训练数据量、计算资源与最终模型性能之间的关系。</p>
+<p>这节课对于你之前计划的从零训练小型 LLM 的个人项目也非常重要，因为它能够帮助你确定模型参数量、训练 Token 数量和实验预算，而不是凭经验随意选择。</p>
+<p>本节为 Stanford CS336 Spring 2026 Lecture 9，由 Tatsunori Hashimoto 主讲，时长 1 小时 18 分钟。</p>
+<p>课程资源：<a href="https://www.youtube.com/watch?v=Q15rhEWZPQ4">原始视频</a> · <a href="https://cs336.stanford.edu/">Stanford 官方课程网站</a> · <a href="https://yulong-ge.github.io/open-course-notes/courses/stanford-cs336-2026/lecture09-scaling-laws/">配套学习讲义</a>。本次依据公开课程资料整理，没有逐帧核验完整视频，下面的数学推导、交互图表及实验设计包含额外的教学扩展。</p><h2 id="topic1">课程内容总览</h2><div class="wrap"><table>
+<thead>
+<tr>
+<th>视频时间</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00–12 min</td>
+<td>Scaling Law 的背景与统计学基础</td>
+</tr>
+<tr>
+<td>13–30 min</td>
+<td>Data Scaling、数据质量、重复数据</td>
+</tr>
+<tr>
+<td>30–51 min</td>
+<td>模型架构、优化器、Depth/Width、Batch Size、Learning Rate</td>
+</tr>
+<tr>
+<td>51–57 min</td>
+<td>下游任务指标与 Scaling 实验流程</td>
+</tr>
+<tr>
+<td>57–76 min</td>
+<td>Compute-optimal Scaling、Kaplan、Chinchilla</td>
+</tr>
+<tr>
+<td>76–78 min</td>
+<td>总结</td>
+</tr>
+</tbody>
+</table></div><h2 id="topic2">第一部分：Scaling Law 的基本概念</h2><h3 id="topic3">1. 为什么需要 Scaling Law？</h3><p>假设你是一个大模型公司的研究员，公司给了你 10,000 张 B200，允许你训练一个月。</p>
+<p>你需要决定：</p>
+<ul>
+<li>模型应该有多少参数？</li>
+<li>应该训练多少 Tokens？</li>
+<li>Transformer 应该有多深、多宽？</li>
+<li>应该使用 Dense 还是 MoE？</li>
+<li>Learning Rate 和 Batch Size 应该是多少？</li>
+<li>应该使用什么 Optimizer？</li>
+</ul>
+<p>如果是一个 40M 的小模型，你可以尝试几十组超参数。</p>
+<p>但是如果目标是一个 400B 的模型，每次完整训练的成本都非常高，不可能直接在目标规模上反复试错。</p>
+<p>Scaling Law 提供了另一种研究范式。</p>
+<p>概念示意：在低成本的小模型上进行实验，拟合规律，然后外推到昂贵的大模型。</p>
+<p>这里的核心思想是：</p>
+<p><strong>模型的性能虽然难以从第一性原理直接预测，但模型性能随规模变化的规律，可能比模型本身简单得多。</strong></p><h3 id="topic4">2. Scaling Law 为什么通常是 Power Law？</h3><p>在机器学习中，经常观察到如下形式：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>L</mi><mo>&#x0221E;</mo></msub><mo>&#x0002B;</mo><mi>A</mi><msup><mi>x</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi></mrow></msup></mrow></math></div>
+<p>其中：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></span></td>
+<td>数据量、参数量或计算量</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span></td>
+<td>Validation Loss</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mo>&#x0221E;</mo></msub></mrow></math></span></td>
+<td>拟合得到的渐近 Loss</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi></mrow></math></span></td>
+<td>与模型、数据和训练方法有关的系数</td>
+</tr>
+<tr>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></span></td>
+<td>Scaling Exponent，缩放指数</td>
+</tr>
+</tbody>
+</table></div>
+<p>这种函数被称为 <strong>Power Law（幂律）</strong>。</p>
+<p>例如：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1.5</mn><mo>&#x0002B;</mo><mn>10</mn><msup><mi>N</mi><mrow><mo>&#x02212;</mo><mn>0.3</mn></mrow></msup></mrow></math></div>
+<p>随着模型参数量 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 增大，Loss 会不断下降，但是下降速度越来越慢。</p><div class="lab" id="sim95"><button>复原</button><strong>Power Law 曲线</strong><div class="fields"><label>Scaling exponent α<output></output><input value="0.3" type="range" min="0.05" max="1" step="0.05"></label><label>log-log 坐标<output></output><input value="0" type="range" min="0" max="1" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>注意，这里的幂律不是指数衰减：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Power&#x000A0;Law</mtext><mi>:</mi><msup><mi>x</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi></mrow></msup></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Exponential&#x000A0;Decay</mtext><mi>:</mi><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi><mi>x</mi></mrow></msup></mrow></math></div>
+<p>指数衰减通常比幂律衰减快得多。</p>
+<p>LLM Scaling Law 的一个重要现实含义是：<strong>模型能力越强，继续获得同等幅度的 Loss 改善，通常需要越来越多的资源。</strong></p><h3 id="topic5">3. 为什么 Scaling Law 经常使用 Log-Log 坐标？</h3><p>假设：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>L</mi><mo>&#x0221E;</mo></msub><mo>&#x0003D;</mo><mi>A</mi><msup><mi>x</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi></mrow></msup></mrow></math></div>
+<p>两边取对数：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>log</mi><mo stretchy="false">&#x00028;</mo><mi>L</mi><mo>&#x02212;</mo><msub><mi>L</mi><mo>&#x0221E;</mo></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>log</mi><mi>A</mi><mo>&#x02212;</mo><mi>&#x003B1;</mi><mi>log</mi><mi>x</mi></mrow></math></div>
+<p>现在令：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>log</mi><mo stretchy="false">&#x00028;</mo><mi>L</mi><mo>&#x02212;</mo><msub><mi>L</mi><mo>&#x0221E;</mo></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>z</mi><mo>&#x0003D;</mo><mi>log</mi><mi>x</mi></mrow></math></div>
+<p>就得到了：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>&#x003B1;</mi><mi>z</mi><mo>&#x0002B;</mo><mi>log</mi><mi>A</mi></mrow></math></div>
+<p>这是一个标准的线性方程。</p>
+<p>其中：</p>
+<ul>
+<li>Slope 为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi></mrow></math></span>。</li>
+<li>Intercept 为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>log</mi><mi>A</mi></mrow></math></span>。</li>
+</ul>
+<p>因此，如果一个实验在 Log-Log 坐标下接近一条直线，就意味着它可能符合 Power Law。</p>
+<p>这也让 Scaling Law 可以通过回归进行拟合。</p>
+<p>需要注意，如果 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mo>&#x0221E;</mo></msub></mrow></math></span> 不为零，直接对原始 Loss 取对数不一定能得到直线。</p><h2 id="topic6">第二部分：Scaling Law 的统计学基础</h2><h3 id="topic7">4. 从一个简单的均值估计问题开始</h3><p>Scaling Law 并不是 LLM 时代才出现的概念。</p>
+<p>假设我们想估计一个随机变量的真实均值：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>X</mi><mi>&#x0007E;</mi><mi mathvariant="script">N</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003BC;</mi><mo>&#x0002C;</mo><msup><mi>&#x003C3;</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>但不知道 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math></span>，只能采样 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> 次。</p>
+<p>使用 Sample Mean：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>&#x003BC;</mi><mo stretchy="false">&#x0005E;</mo></mover><mo>&#x0003D;</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>X</mi><mi>i</mi></msub></mrow></math></div>
+<p>对于独立同分布的样本：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mover><mi>&#x003BC;</mi><mo stretchy="false">&#x0005E;</mo></mover><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mi>&#x003BC;</mi></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>Var</mo><mo stretchy="false">&#x00028;</mo><mover><mi>&#x003BC;</mi><mo stretchy="false">&#x0005E;</mo></mover><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>&#x003C3;</mi><mn>2</mn></msup></mrow><mrow><mi>n</mi></mrow></mfrac></mrow></math></div>
+<p>因此，估计的 Mean Squared Error 为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mo stretchy="false">&#x00028;</mo><mover><mi>&#x003BC;</mi><mo stretchy="false">&#x0005E;</mo></mover><mo>&#x02212;</mo><mi>&#x003BC;</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>&#x003C3;</mi><mn>2</mn></msup></mrow><mrow><mi>n</mi></mrow></mfrac></mrow></math></div>
+<p>这已经是一个 Power Law：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mo>MSE</mo><mo>&#x0221D;</mo><msup><mi>n</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></menclose></mrow></math></div>
+<p>如果衡量的是 Root Mean Squared Error：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>RMSE</mo><mo>&#x0221D;</mo><msup><mi>n</mi><mrow><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup></mrow></math></div><div class="lab" id="sim233"><button>复原</button><strong>均值估计误差</strong><div class="fields"><label>样本数 n<output></output><input value="25" type="range" min="1" max="200" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>增加样本数量，估计就会越来越准确。</p>
+<p>但如果希望 RMSE 降低 10 倍，则需要将数据量增加 100 倍。</p>
+<p>这就是 Diminishing Returns（边际收益递减）的统计学来源之一。</p><h3 id="topic8">5. Non-parametric Estimation 与维度灾难</h3><p>前面的例子非常简单，因为我们只需要估计一个参数 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math></span>。</p>
+<p>但神经网络学习的是一个复杂函数：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>f</mi><mi>:</mi><msup><mi mathvariant="double-struck">R</mi><mi>d</mi></msup><mo>&#x02192;</mo><mi mathvariant="double-struck">R</mi></mrow></math></div>
+<p>假设我们使用一种简单的局部估计方法，需要在输入空间中采样，才能了解不同位置上的函数值。</p>
+<p>如果输入空间是一维的，100 个样本可以覆盖得比较密集。</p>
+<p>如果输入空间是二维的，100 个样本只能形成大约 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>10</mn><mi>&#x000D7;</mi><mn>10</mn></mrow></math></span> 的网格。</p>
+<p>如果是三维，则需要更多样本才能达到相同的空间分辨率。</p>
+<p><strong>一维空间</strong></p>
+<p>少量样本即可形成较密集的覆盖。</p>
+<p><strong>二维空间</strong></p>
+<p>相同样本数量在高维空间中更加稀疏。</p>
+<p>假设每个维度需要 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 个采样点，那么总样本数为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>n</mi><mo>&#x0003D;</mo><msup><mi>k</mi><mi>d</mi></msup></mrow></math></div>
+<p>所以：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>k</mi><mo>&#x0003D;</mo><msup><mi>n</mi><mrow><mn>1</mn><mo>&#x0002F;</mo><mi>d</mi></mrow></msup></mrow></math></div>
+<p>典型采样间距为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>r</mi><mo>&#x0221D;</mo><mfrac><mn>1</mn><mi>k</mi></mfrac><mo>&#x0003D;</mo><msup><mi>n</mi><mrow><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mi>d</mi></mrow></msup></mrow></math></div>
+<p>如果目标函数满足 Lipschitz 连续等条件，某些局部估计误差可以具有类似的缩放关系：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Error</mtext><mo>&#x0221D;</mo><msup><mi>n</mi><mrow><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mi>d</mi></mrow></msup></mrow></math></div><div class="lab" id="sim307"><button>复原</button><strong>Curse of Dimensionality</strong><div class="fields"><label>空间维度 d<output></output><input value="5" type="range" min="1" max="30" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>这里并不是说 LLM 的 Scaling Exponent 可以直接通过输入维度计算。</p>
+<p>真实神经网络还涉及数据分布、有效维度、函数平滑性、模型归纳偏置等因素。</p>
+<p>这个例子只是帮助理解：为什么复杂学习问题中的误差经常呈现较慢的幂律下降。</p><h3 id="topic9">6. Irreducible Loss 是什么？</h3><p>假设真实语言分布为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，模型预测的分布为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>q</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>。</p>
+<p>模型的期望 Cross Entropy：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi mathvariant="double-struck">E</mi><mrow><mi>x</mi><mi>&#x0007E;</mi><mi>p</mi></mrow></msub><mi>log</mi><msub><mi>q</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>可以拆解为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>H</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo>&#x0002C;</mo><msub><mi>q</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>H</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>p</mi><mi>&#x02016;</mi><msub><mi>q</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></menclose></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>H</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 是真实数据分布的 Entropy。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></mrow></msub></mrow></math></span> 衡量模型分布与真实分布之间的差异。</li>
+</ul>
+<p>即使模型能够完美学习真实语言分布：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>q</mi><mi>&#x003B8;</mi></msub><mo>&#x0003D;</mo><mi>p</mi></mrow></math></div>
+<p>仍然有：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>&#x0003D;</mo><mi>H</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>而不是零。</p>
+<p>例如：</p>
+<blockquote>
+<p>我今天晚上想吃……</p>
+</blockquote>
+<p>后面可能是火锅、米饭、面条、汉堡。</p>
+<p>即使模型完全理解上下文，也不一定能够确定作者实际上会写哪一个词。</p>
+<p>因此，语言建模存在天然的不确定性。</p>
+<p>Scaling Law 中的 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mo>&#x0221E;</mo></msub></mrow></math></span> 可以理解为拟合得到的渐近 Loss。在理想条件下可能与数据的不可约熵有关，但不能直接断言两者完全相等。</p><h2 id="topic10">第三部分：Data Scaling Laws</h2><h3 id="topic11">7. 数据量与模型性能的关系</h3><p>最基本的 Data Scaling Law：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>E</mi><mo>&#x0002B;</mo><mfrac><mrow><mi>B</mi></mrow><mrow><msup><mi>D</mi><mi>&#x003B2;</mi></msup></mrow></mfrac></mrow></math></div>
+<p>这里的 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span> 表示训练数据量，通常以 Token 数量衡量。</p>
+<p>假设：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mn>0.28</mn></mrow></math></div>
+<p>那么数据量增加不同倍数时，数据不足所产生的 Excess Loss 将变为：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>数据量增长</th>
+<th>剩余 Excess Loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2×</td>
+<td>82.4%</td>
+</tr>
+<tr>
+<td>4×</td>
+<td>67.8%</td>
+</tr>
+<tr>
+<td>10×</td>
+<td>52.5%</td>
+</tr>
+<tr>
+<td>100×</td>
+<td>27.5%</td>
+</tr>
+<tr>
+<td>1000×</td>
+<td>14.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意，这不是说增加 10 倍数据，模型的总 Loss 就下降约一半。</p>
+<p>下降的是公式中的数据相关误差项：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>B</mi><msup><mi>D</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi></mrow></msup></mrow></math></div>
+<p>模型容量不足产生的误差和不可约 Loss 仍然存在。</p><h3 id="topic12">8. 数据质量能否改变 Scaling Law？</h3><p>假设有两种数据集：</p>
+<p>Dataset A：普通网页数据。</p>
+<p>Dataset B：经过高质量过滤、去重和筛选的数据。</p>
+<p>可能观察到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mi>A</mi></msub><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>E</mi><mo>&#x0002B;</mo><mi>A</mi><msup><mi>D</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi></mrow></msup></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mi>B</mi></msub><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>E</mi><mo>&#x0002B;</mo><mi>B</mi><msup><mi>D</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi></mrow></msup></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>B</mi><mo>&#x0003C;</mo><mi>A</mi></mrow></math></div>
+<p>示意：数据质量改善可能主要改变截距，使相同数据量获得更低 Loss。</p>
+<p>假设：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0003D;</mo><mn>2</mn><mi>B</mi></mrow></math></div>
+<p>那么 Dataset A 需要多少数据才能达到 Dataset B 的性能？</p>
+<p>令：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><msubsup><mi>D</mi><mi>A</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi></mrow></msubsup><mo>&#x0003D;</mo><mi>B</mi><msubsup><mi>D</mi><mi>B</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi></mrow></msubsup></mrow></math></div>
+<p>得到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mfrac><mrow><msub><mi>D</mi><mi>A</mi></msub></mrow><mrow><msub><mi>D</mi><mi>B</mi></msub></mrow></mfrac><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mi>A</mi><mi>B</mi></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mn>1</mn><mo>&#x0002F;</mo><mi>&#x003B2;</mi></mrow></msup></mrow></menclose></mrow></math></div>
+<p>如果：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mn>0.28</mn></mrow></math></div>
+<p>则：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><msub><mi>D</mi><mi>A</mi></msub></mrow><mrow><msub><mi>D</mi><mi>B</mi></msub></mrow></mfrac><mo>&#x0003D;</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>0.28</mn></mrow></msup><mo>&#x02248;</mo><mn>11.9</mn></mrow></math></div>
+<p>在这个假设下，系数降低一半，相当于获得约 12 倍的数据效率。</p><div class="lab" id="sim489"><button>复原</button><strong>数据质量与等效数据量</strong><div class="fields"><label>A/B<output></output><input value="1.2" type="range" min="1" max="2" step="0.01"></label><label>β<output></output><input value="0.3" type="range" min="0.05" max="1" step="0.05"></label></div><div class="answer" aria-live="polite"></div><small>两个数据源共享相同损失下限和指数。</small></div><p>这就是为什么大模型公司愿意投入大量资源进行 Data Curation。</p>
+<p>优化数据质量，不只是为了减少一些噪声，而是可能改变整个训练过程的计算效率。</p><h3 id="topic13">9. 重复训练数据是否等价于增加数据量？</h3><p>假设你只有 1B Unique Tokens。</p>
+<p>有两种训练方式：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>Unique Tokens</th>
+<th>Epochs</th>
+<th>Processed Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>10B</td>
+<td>1</td>
+<td>10B</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1B</td>
+<td>10</td>
+<td>10B</td>
+</tr>
+</tbody>
+</table></div>
+<p>两种方案的训练计算量相同。</p>
+<p>但它们提供的信息量不同。</p>
+<p>第一次看到某段文本时，模型可以学习新的语言模式。</p>
+<p>重复看到同一段文本时，模型仍然可能继续学习之前没有充分掌握的模式，但是新增信息的边际收益通常下降。</p>
+<p>可以引入一个 Effective Data Size 的概念：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mrow><mtext>effective</mtext></mrow></msub><mo>&#x0003D;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>U</mi><mo>&#x0002C;</mo><mi>R</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>U</mi></mrow></math></span>：Unique Tokens。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></span>：重复训练次数。</li>
+</ul>
+<p>一种用于说明饱和现象的简化模型是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mrow><mtext>eff</mtext></mrow></msub><mo>&#x0003D;</mo><mi>U</mi><mo>&#x0002B;</mo><mi>U</mi><mi>&#x003C4;</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mi>R</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>&#x003C4;</mi></mrow></msup><mo stretchy="false">&#x00029;</mo></mrow></math></div><div class="lab" id="sim561"><button>复原</button><strong>重复训练的边际收益</strong><div class="fields"><label>Epochs<output></output><input value="4" type="range" min="1" max="20" step="1"></label><label>衰减参数 τ<output></output><input value="2" type="range" min="0.1" max="10" step="0.1"></label></div><div class="answer" aria-live="polite"></div><small>假设有 1B 独特 token，采用上面的饱和模型。</small></div><p>因此，数据量至少有两个不同的统计口径：</p>
+<ul>
+<li>Unique Tokens：数据集本身包含多少 Token。</li>
+<li>Processed Tokens：训练过程中模型总共处理了多少 Token。</li>
+</ul>
+<p>在计算 FLOPs 时，我们关心 Processed Tokens。</p>
+<p>在分析数据多样性和信息量时，Unique Tokens 同样重要。</p>
+<p>相关论文：<a href="https://arxiv.org/abs/2305.16264">Scaling Data-Constrained Language Models</a>。</p><h3 id="topic14">10. Data Mixture 为什么也是 Scaling 问题？</h3><p>假设预训练数据由以下内容组成：</p>
+<ul>
+<li>Web Text</li>
+<li>Code</li>
+<li>Mathematics</li>
+<li>Books</li>
+<li>Scientific Papers</li>
+</ul>
+<p>每种数据都有自己的 Scaling Behavior，而且不同数据域之间可能发生知识迁移。</p>
+<p>例如增加 Code 数据，可能同时改善代码生成能力和部分逻辑推理能力。</p>
+<p>但也可能因为挤占普通文本的训练预算，导致其他任务性能下降。</p>
+<p>可以将数据混合表示为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>p</mi><mrow><mtext>train</mtext></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>K</mi></msubsup><msub><mi>w</mi><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>&#x02211;</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math></div>
+<p>目标不只是让总体 Loss 最低，而是寻找最适合目标任务分布的混合权重。</p>
+<p>这与你之前在自动驾驶中做的 SFT 实验有相似之处：增加 Cut-in 和 Safety 数据改善了某些驾驶场景，但数据配比变化也可能影响其他行为的表现。</p>
+<p>本质上都是在有限训练预算下，优化不同数据分布对模型能力的贡献。</p><h2 id="topic15">第四部分：Model Engineering Scaling Laws</h2><h3 id="topic16">11. 如何使用 Scaling Law 比较模型架构？</h3><p>回顾 Lecture 3 和 Lecture 4，我们学习了：</p>
+<p>RMSNorm、SwiGLU、RoPE、GQA、Linear Attention、MoE 等模型设计。</p>
+<p>但有一个问题一直没有解决：</p>
+<p>如何判断一种新架构是否真的比旧架构更好？</p>
+<p>假设架构 A 和 B 的 Scaling Law 分别为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mi>A</mi></msub><mo stretchy="false">&#x00028;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>E</mi><mo>&#x0002B;</mo><mi>A</mi><msup><mi>C</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi></mrow></msup></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>L</mi><mi>B</mi></msub><mo stretchy="false">&#x00028;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>E</mi><mo>&#x0002B;</mo><mi>B</mi><msup><mi>C</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi></mrow></msup></mrow></math></div>
+<p>如果：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003B2;</mi><mo>&#x0003E;</mo><mi>&#x003B1;</mi></mrow></math></div>
+<p>那么架构 B 在更大规模下可能表现更好，即使它在小规模实验中表现较差。</p><div class="lab" id="sim673"><button>复原</button><strong>架构 Scaling 曲线交叉</strong><div class="fields"><label>指数 A<output></output><input value="0.17" type="range" min="0.05" max="0.6" step="0.01"></label><label>指数 B<output></output><input value="0.32" type="range" min="0.05" max="0.6" step="0.01"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>因此，在一个 100M 模型上效果更好的架构，不一定在 100B 模型上效果更好。</p>
+<p>真正可靠的架构研究，应该在多个规模下进行对比，而不是只做单点实验。</p><h3 id="topic17">12. 为什么比较架构应该使用 Compute，而不只是参数量？</h3><p>假设两个模型：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>总参数</th>
+<th>激活参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dense</td>
+<td>8B</td>
+<td>8B</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>50B</td>
+<td>8B</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果只比较参数量，MoE 看起来大得多。</p>
+<p>但它们每个 Token 的主要计算量可能接近。</p>
+<p>因此，如果目标是比较训练计算效率，横轴应该使用：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo>&#x0003D;</mo><mtext>Training&#x000A0;FLOPs</mtext></mrow></math></div>
+<p>而不是单纯使用 Total Parameters。</p>
+<p>如果目标是比较实际部署效率，还应该进一步考虑：</p>
+<ul>
+<li>GPU Hours。</li>
+<li>Tokens/s。</li>
+<li>Peak Memory。</li>
+<li>Inference Latency。</li>
+<li>Communication Overhead。</li>
+</ul>
+<p>这也是 Lecture 5–8 所学系统知识与 Scaling Law 的结合点。</p>
+<p>理论 FLOPs 相同，不代表真实训练成本相同。</p><h3 id="topic18">13. Depth 与 Width 的 Scaling</h3><p>假设标准 Transformer 的参数量近似为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>N</mi><mo>&#x02248;</mo><mn>12</mn><mi>L</mi><msup><mi>h</mi><mn>2</mn></msup></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi></mrow></math></span>：Layer 数量。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi></mrow></math></span>：Hidden Dimension。</li>
+</ul>
+<p>在固定参数量下：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><msup><mi>h</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mtext>constant</mtext></mrow></math></div>
+<p>因此可以构建很多参数量相同、形状不同的模型。</p><div class="lab" id="sim759"><button>复原</button><strong>Depth–Width Trade-off</strong><div class="fields"><label>层数<output></output><input value="24" type="range" min="1" max="96" step="1"></label></div><div class="answer" aria-live="polite"></div><small>只计 1B 个 Transformer Block 参数，近似用 12LD²。</small></div><p>更深的模型拥有更多连续的非线性变换。</p>
+<p>更宽的模型则拥有更大的特征表示空间和矩阵乘法规模。</p>
+<p>从 Infra 角度：</p>
+<p>深而窄的模型通常有更多串行依赖、Kernel Launch 和 Pipeline Stage 划分机会。</p>
+<p>宽而浅的模型可能更容易利用大型 GEMM，但单层显存和 TP 需求也可能更大。</p>
+<p>最优 Depth/Width 比例不能只从参数量推导出来，需要同时考虑模型能力与硬件效率。</p><h3 id="topic19">14. Optimizer 也可以使用 Scaling Law 比较</h3><p>例如 AdamW 和 Muon。</p>
+<p>传统的比较方式是训练一个固定规模的模型，观察 Loss 曲线。</p>
+<p>更可靠的方式是：</p><figure><div class="wrap"><svg role="img" aria-label="比较 AdamW 与 Muon" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">固定预算</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">各自调学习率</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">测量验证损失</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">拟合两条曲线</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>比较 AdamW 与 Muon</figcaption></figure><p>如果 Optimizer A 需要更少的训练 Steps 才能达到相同 Loss，但每个 Step 更昂贵，那么它不一定更加 Compute-efficient。</p>
+<p>因此比较 Optimizer 时，不能只看 Step 数量或 Loss vs Tokens。</p><h2 id="topic20">第五部分：Batch Size 与 Learning Rate 的 Scaling</h2><h3 id="topic21">15. Batch Size 为什么不是越大越好？</h3><p>假设单个样本的梯度为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>g</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msub><mo>&#x02207;</mo><mi>&#x003B8;</mi></msub><msub><mi>L</mi><mi>i</mi></msub></mrow></math></div>
+<p>Mini-batch Gradient 为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mover><mi>g</mi><mo stretchy="false">&#x0005E;</mo></mover><mi>B</mi></msub><mo>&#x0003D;</mo><mfrac><mn>1</mn><mi>B</mi></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>B</mi></msubsup><msub><mi>g</mi><mi>i</mi></msub></mrow></math></div>
+<p>假设样本独立同分布：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><msub><mover><mi>g</mi><mo stretchy="false">&#x0005E;</mo></mover><mi>B</mi></msub><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mi>g</mi></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>Cov</mo><mo stretchy="false">&#x00028;</mo><msub><mover><mi>g</mi><mo stretchy="false">&#x0005E;</mo></mover><mi>B</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x003A3;</mi></mrow><mrow><mi>B</mi></mrow></mfrac></mrow></math></div>
+<p>因此，增加 Batch Size 可以降低 Gradient Noise。</p>
+<p>但是，当 Batch Size 已经足够大，梯度估计已经比较准确时，继续增加 Batch Size 所带来的收益会变小。</p>
+<p>例如：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Batch Size</th>
+<th>Gradient Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x003C3;</mi><mn>2</mn></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>16</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x003C3;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>16</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>256</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x003C3;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>256</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>4096</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x003C3;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>4096</mn></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Gradient Variance 不断下降，但 Optimizer Step 的有效进展并不会无限增加。</p><h3 id="topic22">16. Critical Batch Size</h3><p>Critical Batch Size 可以理解为一个分界点。</p>
+<p>当 Batch Size 较小时，增加 Batch Size 可以显著减少达到目标 Loss 所需的 Optimizer Steps。</p>
+<p>当 Batch Size 超过这个分界点后，继续增加 Batch Size，对减少 Steps 的帮助越来越小。</p>
+<p>一个常见的简化模型是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>S</mi><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>S</mi><mo>&#x0221E;</mo></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mfrac><mrow><msub><mi>B</mi><mrow><mtext>crit</mtext></mrow></msub></mrow><mrow><mi>B</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>：达到目标 Loss 所需的 Steps。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mo>&#x0221E;</mo></msub></mrow></math></span>：无限大 Batch 下的理论 Step 下限。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mrow><mtext>crit</mtext></mrow></msub></mrow></math></span>：Critical Batch Size。</li>
+</ul>
+<p>总样本消耗量为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>D</mi><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>B</mi><mi>S</mi><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>代入：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>D</mi><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>S</mi><mo>&#x0221E;</mo></msub><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo>&#x0002B;</mo><msub><mi>B</mi><mrow><mtext>crit</mtext></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div><div class="lab" id="sim890"><button>复原</button><strong>Critical Batch Size</strong><div class="fields"><label>Batch Size 的 log₂<output></output><input value="10" type="range" min="5" max="16" step="1"></label></div><div class="answer" aria-live="polite"></div><small>使用 S = 1000(1+1024/B) 的教学模型。</small></div><p><strong>Sample Efficiency</strong>：尽量少消耗训练数据和计算。</p>
+<p><strong>Step Efficiency</strong>：尽量少执行 Optimizer Steps，从而充分利用并行硬件。</p>
+<p>Critical Batch Size 附近通常是一个重要的折中区域。</p><h3 id="topic23">17. Gradient Noise Scale</h3><p>Critical Batch Size 与 Gradient Noise Scale 存在密切关系。</p>
+<p>一个简化定义是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>B</mi><mrow><mtext>noise</mtext></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mo>Tr</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003A3;</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mi>g</mi><msup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn></msup></mrow></mfrac></mrow></math></div>
+<p>分子衡量梯度噪声大小，分母衡量真实梯度信号大小。</p>
+<p>如果梯度噪声很大，就需要更多样本才能获得稳定的梯度方向。</p>
+<p>如果梯度噪声很小，较小的 Batch Size 就已经能够提供可靠的梯度估计。</p>
+<p>随着训练进展，梯度信号和噪声都可能发生变化，所以 Critical Batch Size 也不是一个固定不变的常数。</p>
+<p>相关论文：<a href="https://arxiv.org/abs/1812.06162">An Empirical Model of Large-Batch Training</a>。</p><h3 id="topic24">18. Learning Rate 为什么需要随模型规模变化？</h3><p>假设我们训练两个模型：</p>
+<p>Model A：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>512</mn></mrow></math></div>
+<p>Model B：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>4096</mn></mrow></math></div>
+<p>如果两个模型使用相同的 Learning Rate，它们的参数更新对最终网络输出产生的影响不一定相同。</p>
+<p>因为：</p>
+<ul>
+<li>Weight Matrix 的 Fan-in 和 Fan-out 发生变化。</li>
+<li>初始化尺度发生变化。</li>
+<li>Gradient 的统计分布发生变化。</li>
+<li>参数更新在网络内部的累积方式发生变化。</li>
+</ul>
+<p>因此，模型 Width 增加时，最优 Learning Rate 可能随之变化。</p>
+<p>这就引出了 μP（Maximal Update Parameterization）。</p>
+<p>μP 的目标之一，是让不同 Width 的模型拥有更加一致的特征学习与更新尺度，使得在小模型上找到的超参数能够更可靠地迁移到大模型。</p>
+<p>纵轴示意模型表现，越高越好。μP 希望减少不同 Width 下最优超参数位置的漂移。</p>
+<p>μP 的完整数学原理将在 Scaling Laws II 中进一步介绍，这里先理解它解决的问题即可。</p><h2 id="topic25">第六部分：Joint Model–Data Scaling</h2><p>这是整节课最重要的部分。</p><h3 id="topic26">19. 模型太小和数据太少是两种不同的瓶颈</h3><p>假设一个模型拥有无限多的训练数据，但是只有 1M 参数。</p>
+<p>它可能无法表达真实语言分布中的复杂关系。</p>
+<p>反过来，一个 100B 模型如果只训练 1M Tokens，虽然拥有巨大的表达能力，但没有足够的数据学习这些知识。</p>
+<p>因此，模型最终 Loss 可以近似拆分为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>E</mi><mo>&#x0002B;</mo><mfrac><mrow><mi>A</mi></mrow><mrow><msup><mi>N</mi><mi>&#x003B1;</mi></msup></mrow></mfrac><mo>&#x0002B;</mo><mfrac><mrow><mi>B</mi></mrow><mrow><msup><mi>D</mi><mi>&#x003B2;</mi></msup></mrow></mfrac></mrow></menclose></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><munder><munder><mrow><mi>E</mi></mrow><mo>&#x23DF;</mo></munder><mrow><mtext>渐近&#x000A0;Loss</mtext></mrow></munder><mo>&#x0002B;</mo><munder><munder><mrow><mfrac><mrow><mi>A</mi></mrow><mrow><msup><mi>N</mi><mi>&#x003B1;</mi></msup></mrow></mfrac></mrow><mo>&#x23DF;</mo></munder><mrow><mtext>模型容量不足</mtext></mrow></munder><mo>&#x0002B;</mo><munder><munder><mrow><mfrac><mrow><mi>B</mi></mrow><mrow><msup><mi>D</mi><mi>&#x003B2;</mi></msup></mrow></mfrac></mrow><mo>&#x23DF;</mo></munder><mrow><mtext>数据不足</mtext></mrow></munder></mrow></math></div>
+<p>这是一种经验拟合模型，而不是严格的误差分解定理。</p>
+<p>但它非常有用，因为它将模型规模和数据规模放在同一个数学框架下。</p><div class="lab" id="sim1016"><button>复原</button><strong>Chinchilla Loss Model</strong><div class="fields"><label>参数 N · B<input value="7" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>训练 D · B<input value="140" type="number" min="0.00000001" max="1000000000000" required step="any"></label></div><div class="answer" aria-live="polite"></div><small>示例系数 E=1.69，A=406.4，B=410.7，α=0.34，β=0.28，N 与 D 按个计。</small></div><h3 id="topic27">20. 引入计算预算约束</h3><p>回顾 Lecture 2 的训练 FLOPs 估算公式：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo>&#x02248;</mo><mn>6</mn><mi>N</mi><mi>D</mi></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span>：模型参数量。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span>：训练 Tokens。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math></span>：总训练 FLOPs。</li>
+</ul>
+<p>现在的问题是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>min</mo><mrow><mi>N</mi><mo>&#x0002C;</mo><mi>D</mi></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>E</mi><mo>&#x0002B;</mo><mi>A</mi><msup><mi>N</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi></mrow></msup><mo>&#x0002B;</mo><mi>B</mi><msup><mi>D</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi></mrow></msup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p>约束条件：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>6</mn><mi>N</mi><mi>D</mi><mo>&#x0003D;</mo><mi>C</mi></mrow></math></div>
+<p>也就是说，不能同时无限增大模型和数据量。</p>
+<p>增加模型参数量，就必须减少训练 Tokens。</p>
+<p>这就是一个标准的 Constrained Optimization Problem。</p><h3 id="topic28">21. 推导 Compute-optimal Model Size</h3><p>从计算预算约束得到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>D</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>C</mi></mrow><mrow><mn>6</mn><mi>N</mi></mrow></mfrac></mrow></math></div>
+<p>代入 Loss：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>E</mi><mo>&#x0002B;</mo><mi>A</mi><msup><mi>N</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi></mrow></msup><mo>&#x0002B;</mo><mi>B</mi><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mn>6</mn><mi>N</mi></mrow><mrow><mi>C</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mi>&#x003B2;</mi></msup></mrow></math></div>
+<p>对 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 求导：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><mi>d</mi><mi>L</mi></mrow><mrow><mi>d</mi><mi>N</mi></mrow></mfrac><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>&#x003B1;</mi><mi>A</mi><msup><mi>N</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo>&#x0002B;</mo><mi>&#x003B2;</mi><mi>B</mi><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mn>6</mn><mi>C</mi></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mi>&#x003B2;</mi></msup><msup><mi>N</mi><mrow><mi>&#x003B2;</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></math></div>
+<p>令导数为零：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003B1;</mi><mi>A</mi><msup><mi>N</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo>&#x0003D;</mo><mi>&#x003B2;</mi><mi>B</mi><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mn>6</mn><mi>C</mi></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mi>&#x003B2;</mi></msup><msup><mi>N</mi><mrow><mi>&#x003B2;</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></math></div>
+<p>整理：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>N</mi><mrow><mi>&#x003B1;</mi><mo>&#x0002B;</mo><mi>&#x003B2;</mi></mrow></msup><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x003B1;</mi><mi>A</mi></mrow><mrow><mi>&#x003B2;</mi><mi>B</mi></mrow></mfrac><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mi>C</mi><mn>6</mn></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mi>&#x003B2;</mi></msup></mrow></math></div>
+<p>最终得到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>N</mi><mrow><mtext>opt</mtext></mrow></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>&#x003B1;</mi><mi>A</mi></mrow><mrow><mi>&#x003B2;</mi><mi>B</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mfrac><mn>1</mn><mrow><mi>&#x003B1;</mi><mo>&#x0002B;</mo><mi>&#x003B2;</mi></mrow></mfrac></mrow></msup><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mi>C</mi><mn>6</mn></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mfrac><mrow><mi>&#x003B2;</mi></mrow><mrow><mi>&#x003B1;</mi><mo>&#x0002B;</mo><mi>&#x003B2;</mi></mrow></mfrac></mrow></msup></mrow></menclose></mrow></math></div>
+<p>相应地：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>D</mi><mrow><mtext>opt</mtext></mrow></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mi>&#x003B2;</mi><mi>B</mi></mrow><mrow><mi>&#x003B1;</mi><mi>A</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mfrac><mn>1</mn><mrow><mi>&#x003B1;</mi><mo>&#x0002B;</mo><mi>&#x003B2;</mi></mrow></mfrac></mrow></msup><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mi>C</mi><mn>6</mn></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mfrac><mrow><mi>&#x003B1;</mi></mrow><mrow><mi>&#x003B1;</mi><mo>&#x0002B;</mo><mi>&#x003B2;</mi></mrow></mfrac></mrow></msup></mrow></menclose></mrow></math></div>
+<p>忽略前面的常数项，最重要的结论是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>N</mi><mrow><mtext>opt</mtext></mrow></msub><mo>&#x0221D;</mo><msup><mi>C</mi><mrow><mfrac><mrow><mi>&#x003B2;</mi></mrow><mrow><mi>&#x003B1;</mi><mo>&#x0002B;</mo><mi>&#x003B2;</mi></mrow></mfrac></mrow></msup></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mrow><mtext>opt</mtext></mrow></msub><mo>&#x0221D;</mo><msup><mi>C</mi><mrow><mfrac><mrow><mi>&#x003B1;</mi></mrow><mrow><mi>&#x003B1;</mi><mo>&#x0002B;</mo><mi>&#x003B2;</mi></mrow></mfrac></mrow></msup></mrow></math></div>
+<p>这两个公式决定了增加计算预算时，应该将新增资源分配给模型参数还是训练数据。</p><h3 id="topic29">22. 为什么最优点不是简单让两项 Loss 相等？</h3><p>在最优点处，前面的导数条件可以写为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>&#x003B1;</mi><mi>A</mi><msup><mi>N</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi></mrow></msup><mo>&#x0003D;</mo><mi>&#x003B2;</mi><mi>B</mi><msup><mi>D</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi></mrow></msup></mrow></menclose></mrow></math></div>
+<p>注意这里存在 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></span> 和 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi></mrow></math></span>。</p>
+<p>也就是说，最优点要求的是两个误差项的<strong>边际改善效率达到平衡</strong>，而不是两个误差项的数值一定相同。</p>
+<p>只有当：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003B1;</mi><mo>&#x0003D;</mo><mi>&#x003B2;</mi></mrow></math></div>
+<p>两个误差项才恰好相等。</p>
+<p>这是资源优化中非常普遍的思想：最优资源分配取决于边际收益，而不是绝对收益。</p><h3 id="topic30">23. 固定计算预算下的 Loss 曲线</h3><div class="lab" id="sim1196"><button>复原</button><strong>IsoFLOP 曲线</strong><div class="fields"><label>log₁₀ 训练 FLOPs<output></output><input value="21" type="range" min="18" max="26" step="0.25"></label><label>相对最优规模<output></output><input value="1" type="range" min="0.1" max="4" step="0.1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>这条 U 型曲线非常重要。</p>
+<p>左侧：</p>
+<p>模型参数太少，虽然可以训练大量数据，但模型容量成为瓶颈。</p>
+<p>右侧：</p>
+<p>模型参数太多，虽然表达能力很强，但没有足够的训练数据。</p>
+<p>中间：</p>
+<p>在固定计算预算下达到最优平衡。</p>
+<p>这就是 <strong>Compute-optimal Training</strong>。</p><h2 id="topic31">第七部分：Kaplan 与 Chinchilla 的区别</h2><h3 id="topic32">24. Kaplan Scaling Law（2020）</h3><p>OpenAI 在 2020 年发表了：</p>
+<p><a href="https://arxiv.org/abs/2001.08361">Scaling Laws for Neural Language Models</a>。</p>
+<p>其中一个著名的 Compute-optimal Scaling 结论是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>N</mi><mrow><mtext>opt</mtext></mrow></msub><mo>&#x0221D;</mo><msup><mi>C</mi><mrow><mn>0.73</mn></mrow></msup></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mrow><mtext>opt</mtext></mrow></msub><mo>&#x0221D;</mo><msup><mi>C</mi><mrow><mn>0.27</mn></mrow></msup></mrow></math></div>
+<p>这意味着计算预算增加时，应该优先扩大模型参数量，而不是同比例增加训练数据。</p>
+<p>例如计算预算增加 100 倍：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>N</mi><mrow><mtext>new</mtext></mrow></msub><mo>&#x0002F;</mo><msub><mi>N</mi><mrow><mtext>old</mtext></mrow></msub><mo>&#x0003D;</mo><msup><mn>100</mn><mrow><mn>0.73</mn></mrow></msup><mo>&#x02248;</mo><mn>28.8</mn></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mrow><mtext>new</mtext></mrow></msub><mo>&#x0002F;</mo><msub><mi>D</mi><mrow><mtext>old</mtext></mrow></msub><mo>&#x0003D;</mo><msup><mn>100</mn><mrow><mn>0.27</mn></mrow></msup><mo>&#x02248;</mo><mn>3.47</mn></mrow></math></div>
+<p>模型增长速度远高于数据量增长速度。</p><h3 id="topic33">25. Chinchilla Scaling Law（2022）</h3><p>DeepMind 在 2022 年发表：</p>
+<p><a href="https://arxiv.org/abs/2203.15556">Training Compute-Optimal Large Language Models</a>。</p>
+<p>它得到了不同的结论：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>N</mi><mrow><mtext>opt</mtext></mrow></msub><mo>&#x0221D;</mo><msup><mi>C</mi><mrow><mn>0.5</mn></mrow></msup></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mrow><mtext>opt</mtext></mrow></msub><mo>&#x0221D;</mo><msup><mi>C</mi><mrow><mn>0.5</mn></mrow></msup></mrow></math></div>
+<p>也就是说，模型参数和训练数据应该近似同步增长。</p>
+<p>如果计算预算增加 100 倍：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>N</mi><mo>&#x02192;</mo><mn>10</mn><mi>N</mi></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>D</mi><mo>&#x02192;</mo><mn>10</mn><mi>D</mi></mrow></math></div>
+<p>两种结论差异很大。</p><div class="lab" id="sim1324"><button>复原</button><strong>Kaplan 与 Chinchilla</strong><div class="fields"><label>计算预算增长倍数<output></output><input value="16" type="range" min="1" max="100" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><h3 id="topic34">26. Gopher 与 Chinchilla 的实验结果</h3><p>DeepMind 使用近似相同的训练计算预算，对比了两个模型。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>参数量</th>
+<th>训练 Tokens</th>
+<th>Tokens/Parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gopher</td>
+<td>280B</td>
+<td>300B</td>
+<td>1.07</td>
+</tr>
+<tr>
+<td>Chinchilla</td>
+<td>70B</td>
+<td>1.4T</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>模型参数量</strong></p>
+<p><strong>训练数据量</strong></p>
+<p>Chinchilla 的模型参数只有 Gopher 的四分之一，但使用了约 4.7 倍的训练数据，并在许多评测任务上取得了更好的表现。</p>
+<p>更小的模型还意味着更低的推理成本。</p>
+<p>这项研究改变了业界对于大模型预训练预算分配的认识。</p><h3 id="topic35">27. 为什么两篇论文会得到不同的 Scaling Law？</h3><p>它们研究的都是语言模型，但实验设计并不完全相同。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>影响因素</th>
+<th>可能产生的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning Rate Schedule</td>
+<td>不同训练长度下的收敛程度不同</td>
+</tr>
+<tr>
+<td>参数量统计口径</td>
+<td>是否包含 Embedding 等参数</td>
+</tr>
+<tr>
+<td>模型规模范围</td>
+<td>小模型和大模型可能存在不同规律</td>
+</tr>
+<tr>
+<td>数据集与数据分布</td>
+<td>改变数据效率和 Loss 曲线</td>
+</tr>
+<tr>
+<td>拟合方法</td>
+<td>不同方法可能得到不同指数</td>
+</tr>
+<tr>
+<td>训练 Recipe</td>
+<td>Optimizer、Batch Size 等影响最终 Loss</td>
+</tr>
+</tbody>
+</table></div>
+<p>尤其值得关注的是 Learning Rate Schedule。</p>
+<p>假设一个模型原本计划训练 100B Tokens，并使用 Cosine Decay。</p>
+<p>当训练到 10B Tokens 时，Learning Rate 可能仍然很高。</p>
+<p>如果直接使用此时的 Checkpoint，代表一个只训练 10B Tokens 的模型，它可能不如一个专门针对 10B Tokens 设计完整学习率衰减的模型。</p>
+<p>相同的训练 Token 数，不代表相同的优化完成程度。</p>
+<p>因此，Scaling Law 的结论并不是独立于训练方法的物理常数。</p>
+<p>它是某个 Training Recipe 下观察到的经验规律。</p><h2 id="topic36">第八部分：如何通过实验拟合 Scaling Law？</h2><h3 id="topic37">28. IsoFLOP 实验方法</h3><p>IsoFLOP 中的 Iso 表示相同。</p>
+<p>核心思想是固定计算预算：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo>&#x0003D;</mo><mn>6</mn><mi>N</mi><mi>D</mi></mrow></math></div>
+<p>然后训练不同参数量的模型，并调整训练 Token 数，使每组实验消耗近似相同的 FLOPs。</p>
+<p>例如：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo>&#x0003D;</mo><mn>6</mn><mi>&#x000D7;</mi><msup><mn>10</mn><mrow><mn>18</mn></mrow></msup></mrow></math></div>
+<p>则：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>N</mi><mi>D</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mrow><mn>18</mn></mrow></msup></mrow></math></div>
+<p>可以设计如下实验：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>模型参数量</th>
+<th>训练 Tokens</th>
+<th>训练 FLOPs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10M</td>
+<td>100B</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mi>&#x000D7;</mi><msup><mn>10</mn><mrow><mn>18</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>25M</td>
+<td>40B</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mi>&#x000D7;</mi><msup><mn>10</mn><mrow><mn>18</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>50M</td>
+<td>20B</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mi>&#x000D7;</mi><msup><mn>10</mn><mrow><mn>18</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>100M</td>
+<td>10B</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mi>&#x000D7;</mi><msup><mn>10</mn><mrow><mn>18</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>250M</td>
+<td>4B</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mi>&#x000D7;</mi><msup><mn>10</mn><mrow><mn>18</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>500M</td>
+<td>2B</td>
+<td><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mi>&#x000D7;</mi><msup><mn>10</mn><mrow><mn>18</mn></mrow></msup></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>每个实验结束后，记录 Validation Loss。</p>
+<p>然后在这个计算预算下找到 Loss 最低的模型参数量。</p><h3 id="topic38">29. 在多个 Compute Budget 下重复实验</h3><div class="lab" id="sim1431"><button>复原</button><strong>不同训练预算下的最优规模</strong><div class="fields"><label>log₁₀ 训练 FLOPs<output></output><input value="22" type="range" min="18" max="26" step="0.25"></label><label>相对最优规模<output></output><input value="1" type="range" min="0.1" max="4" step="0.1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>对于每个计算预算 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mi>i</mi></msub></mrow></math></span>，找到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>N</mi><mi>i</mi><mo>&#x0002A;</mo></msubsup><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi></mrow><mspace width="0.167em" /><msub><mo>min</mo><mi>N</mi></msub><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo>&#x0002C;</mo><msub><mi>C</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>然后拟合：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>N</mi><mo>&#x0002A;</mo></msup><mo stretchy="false">&#x00028;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>k</mi><msup><mi>C</mi><mi>a</mi></msup></mrow></math></div>
+<p>取对数：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>log</mi><msup><mi>N</mi><mo>&#x0002A;</mo></msup><mo>&#x0003D;</mo><mi>log</mi><mi>k</mi><mo>&#x0002B;</mo><mi>a</mi><mi>log</mi><mi>C</mi></mrow></math></div>
+<p>就可以得到 Compute-optimal Model Scaling Exponent。</p>
+<p>同理也可以拟合：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>D</mi><mo>&#x0002A;</mo></msup><mo stretchy="false">&#x00028;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>k</mi><mi>&#x02032;</mi></msup><msup><mi>D</mi><mn>0</mn></msup><msup><mi>C</mi><mi>b</mi></msup></mrow></math></div>
+<p>这里将常数合并后，通常直接写为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>D</mi><mo>&#x0002A;</mo></msup><mo stretchy="false">&#x00028;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>k</mi><mi>&#x02032;</mi></msup><msup><mi>C</mi><mi>b</mi></msup></mrow></math></div><h3 id="topic39">30. Chinchilla 的三种实验拟合思路</h3><p>Chinchilla 论文采用了多种方法进行交叉验证。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>核心思路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training Curve Envelope</td>
+<td>比较不同模型训练曲线形成的最优包络</td>
+</tr>
+<tr>
+<td>IsoFLOP Profiles</td>
+<td>固定计算量，寻找最优参数量</td>
+</tr>
+<tr>
+<td>Parametric Loss Fit</td>
+<td>直接拟合 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 的数学形式</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么需要三种方法？</p>
+<p>因为 Scaling Law 对实验设计和拟合假设比较敏感。</p>
+<p>如果不同方法得到了相近的结果，说明规律可能更加可靠。</p>
+<p>但如果结果存在明显差异，就需要检查数据覆盖范围、训练方法和数学假设。</p>
+<p>实际上，Chinchilla 不同方法得到的指数也并非完全相同。前面使用的约 0.5/0.5 是对其核心结论的概括。</p><h3 id="topic40">31. 使用 Python 拟合 Scaling Law</h3><p>假设你已经完成了多组实验，并记录：</p><div class="snippet"><small>python</small><pre>results = [
+    # params, tokens, validation_loss
+    (10e6, 200e6, 4.21),
+    (20e6, 200e6, 3.95),
+    (40e6, 200e6, 3.76),
+    # ...
+]</pre></div><p>可以使用 SciPy 拟合：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>E</mi><mo>&#x0002B;</mo><mi>A</mi><msup><mi>N</mi><mrow><mo>&#x02212;</mo><mi>&#x003B1;</mi></mrow></msup><mo>&#x0002B;</mo><mi>B</mi><msup><mi>D</mi><mrow><mo>&#x02212;</mo><mi>&#x003B2;</mi></mrow></msup></mrow></math></div><div class="snippet"><small>python</small><pre>import numpy as np
+from scipy.optimize import least_squares
+
+def scaling_loss(params, N, D):
+    E, log_A, log_B, alpha, beta = params
+
+    return (
+        E
+        + np.exp(log_A) * N ** (-alpha)
+        + np.exp(log_B) * D ** (-beta)
+    )
+
+def residuals(params, N, D, losses):
+    predicted = scaling_loss(params, N, D)
+
+    return np.log(predicted) - np.log(losses)
+
+N = np.array([r[0] for r in results])
+D = np.array([r[1] for r in results])
+losses = np.array([r[2] for r in results])
+
+initial_params = [
+    1.5,             # E
+    np.log(100),     # log_A
+    np.log(100),     # log_B
+    0.3,             # alpha
+    0.3,             # beta
+]
+
+fit = least_squares(
+    residuals,
+    initial_params,
+    args=(N, D, losses),
+    bounds=(
+        [0, -np.inf, -np.inf, 0.001, 0.001],
+        [losses.min(), np.inf, np.inf, 2, 2],
+    ),
+    loss=&quot;huber&quot;,
+)
+
+E, log_A, log_B, alpha, beta = fit.x</pre></div><p>为什么使用 <code>log_A</code> 和 <code>log_B</code> 作为优化变量？</p>
+<p>因为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><mi>log</mi><mi>A</mi></mrow></msup><mo>&#x0003E;</mo><mn>0</mn></mrow></math></div>
+<p>可以保证拟合系数始终为正。</p>
+<p>为什么使用 Huber Loss？</p>
+<p>因为真实训练实验可能存在异常值，例如训练不稳定、Learning Rate 不合理或随机种子造成的波动。Huber Loss 可以降低部分异常点对拟合结果的影响。</p>
+<p>上面的代码是教学版拟合器，不是 Chinchilla 官方实现。真实拟合还需要足够多的实验点、多组初始化和外推验证。</p><h3 id="topic41">32. 如何判断 Scaling Law 拟合得好不好？</h3><p>不能只看训练数据上的拟合误差。</p>
+<p>假设你有五种模型规模：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>10</mn><mi>M</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mn>20</mn><mi>M</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mn>40</mn><mi>M</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mn>80</mn><mi>M</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mn>160</mn><mi>M</mi></mrow></math></div>
+<p>可以使用前四种模型拟合 Scaling Law，再预测 160M 模型的 Loss。</p><figure><div class="wrap"><svg role="img" aria-label="留出 160M 模型检验外推" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:16.0px">小规模实验</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:13.4px">拟合 Scaling Law</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">预测 160M</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">对照留出结果</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>留出 160M 模型检验外推</figcaption></figure><p>这才是真正的 Extrapolation Test。</p>
+<p>因为 Scaling Law 的主要价值不是解释已经完成的实验，而是预测还没有执行的大规模实验。</p><h2 id="topic42">第九部分：为什么现代模型经常远超 20 Tokens/Parameter？</h2><h3 id="topic43">33. Chinchilla Ratio 是不是一个固定定律？</h3><p>不是。</p>
+<p>经常有人将 Chinchilla 简化为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>D</mi><mo>&#x0003D;</mo><mn>20</mn><mi>N</mi></mrow></math></div>
+<p>例如：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>模型参数量</th>
+<th>20 Tokens/Parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100M</td>
+<td>2B Tokens</td>
+</tr>
+<tr>
+<td>1B</td>
+<td>20B Tokens</td>
+</tr>
+<tr>
+<td>7B</td>
+<td>140B Tokens</td>
+</tr>
+</tbody>
+</table></div><p class="boundary">原对话可读取的内容到这里。下面接着上面的例子推导，并补充课程材料中的其余主题。</p><p>但如果一个模型训练完以后，要为几亿个用户生成文本呢？</p><p>假设两个模型在你的任务上表现基本一致。第一个模型更大，训练时少读一些数据。第二个模型更小，为了追上前者，它在训练阶段多读了很多数据。</p><p>站在训练结束的那一刻，第一个模型可能更便宜。但每生成一个 Token，第二个模型都可能少做一些计算。</p><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>&#x02248;</mo><mn>6</mn><mi>N</mi><msub><mi>D</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>&#x0002B;</mo><mn>2</mn><mi>N</mi><msub><mi>D</mi><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub></mrow></math></div><p>这里仍然采用 Dense 模型的主矩阵近似。暂时忽略长上下文 Attention、KV Cache 和带宽约束。</p><p>过去只优化第一项。现在生成量越大，第二项越不能忽略。这就解释了为什么论文里的训练最优比例不能直接作为所有部署任务的设计规则。</p><h3 id="L09-s20">34. 把训练和上线服务放在同一张账单里</h3><section><p>设 N 和 D 仍分别以十亿参数和十亿训练位置计。每台候选模型在服役期预计为用户生成 U 十亿个位置。</p><p>为了只考察主导矩阵乘，训练每词近似 6N，推理前向近似 2N，暂不计注意力、输入 prefill 和带宽。</p><p>用 10¹⁸ FLOPs 为一个计算单位。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><mn>6</mn><mi>N</mi><mi>D</mi><mo>+</mo><mn>2</mn><mi>N</mi><mi>U</mi><mo>,</mo><mspace width="2em"></mspace><mi>D</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow><mrow><mn>6</mn><mi>N</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mi>U</mi></mrow><mrow><mn>3</mn></mrow></mfrac></mrow></math></div><p>如果总预算 600，U=30，1B 模型还能学习 90B 位置，5B 模型只能学 10B，10B 连一次预训练的额度都没剩下。</p><p>之前的三种训练方案消耗相同，一旦纳入推理，已经不在同一条等预算线上。</p><aside class="lab" id="lab109"><h3>动手算一算</h3><div class="fields"><label>总计算单位<input max="1000000000000.0" min="1e-10" step="any" type="number" value="600"/></label><label>服务输出十亿<input max="1000000000000.0" min="1e-10" step="any" type="number" value="30"/></label><label>模型参数十亿<input max="1000000000000.0" min="1e-10" step="any" type="number" value="5"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">推理支出</option><option value="1">可训练位置十亿</option><option value="2">剩余训练预算百分数</option></select></label><label>改变哪个输入<select class="axis"><option value="0">总计算单位</option><option value="1">服务输出十亿</option><option value="2">模型参数十亿</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>读数若小于零，表示该配置连服务预算都满足不了。把服务需求设为 1、30、50，记录哪种尺寸首先失去可行性。</p><p>再回到第 10 讲算每词的真实时间。低并发下两个模型的 FLOPs 比例可能和延迟比例完全不同。</p><p>现在换一个问题。小模型为达到同样验收水平需要多训练 180 个计算单位，大模型每产出十亿个位置多消耗 6 个单位。</p><p>两者的交点是 U=30。若模型需要反复更新，训练前期投入的摊销周期缩短。若小模型每道题需要更多轮重试，U 也不能设为相同。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">预训练支出</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">部署规模</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">每次边际成本</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">成功任务数量</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">比较总开销</text></svg></figure><details><summary>怎样把这个简单例子改成可以交给产品团队的预算？</summary><p>按输入长度、输出长度、并发和延迟要求对请求分桶。每桶用实测设备秒数乘请求量与设备单价，再加训练、评估和周期性更新成本。最后除以实际完成且合格的任务数，同时给出需求高低两种情景。</p></details><details><summary>服务需求很大时，怎样决定值得保留多大的模型？</summary><p>不必然。若过小模型的质量低于准入条件、需要长得多的回答或需要重复调用，单次便宜未必降低最终成本。还要比较缓存容量、真实批量和任务成功率。</p></details></section><h3 id="L09-s21">35. 一条结论怎样从「看起来有规律」变成可以使用的预测？</h3><section><p>设预测损失的下限为 1.5，验证集上实测 1.60，预测 1.63。按总损失计算只差 1.875%，按剩余误差 0.10 却差了 30%。</p><p>若训练两倍预算预计只改善 0.02，那么 0.03 的预测误差已经大到无法指导投资。</p><p>因此可以在实验前写下决策标准。先定候选 A、B 的预期差，再反推允许的预测误差。把相同数据顺序、相同训练种子的模型配成对，减少比较方差。</p><p>另留一个语料来源验证排序是否迁移，避免把一次预训练验证集的优化当成所有下游任务的结论。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> random <strong>import</strong> Random
+<strong>from</strong> statistics <strong>import</strong> mean
+a = [1.61,1.63,1.58,1.64,1.62,1.59]
+b = [1.60,1.59,1.59,1.63,1.61,1.57]
+d = [x-y <strong>for</strong> x,y <strong>in</strong> zip(a,b)]
+rng = Random(9)
+boot = sorted(mean(rng.choices(d,k=len(d))) <strong>for</strong> _ <strong>in</strong> range(5000))
+print('A minus B',round(mean(d),5))
+print('paired interval',round(boot[125],5),round(boot[4874],5))
+print('leave one out')
+<strong>for</strong> i <strong>in</strong> range(len(d)):
+    print(i,round(mean(d[:i]+d[i+1:]),5))
+</pre><details><summary>查看示例运行结果</summary><pre>A minus B 0.01333
+paired interval 0.00167 0.025
+leave one out
+0 0.014
+1 0.008
+2 0.018
+3 0.014
+4 0.014
+5 0.012
+</pre></details></div><p>这段实验使用训练种子对作为重采样单位。把某个异常种子从相同方向的变化改为只有一个模型恶化，观察区间怎样改变。</p><p>训练种子的不确定性和测试文本的不确定性是不同层次。若想同时估计二者，外层抽模型训练运行，内层再抽验证文档。</p><details><summary>两组预测区间重叠时，你会如何安排后续研究？</summary><p>看结论是否会改变决策。若两种方案差异小且都合格，可按显存、维护成本或速度选择。若值很多钱且方向可能反转，优先增加能缩小关键差值不确定性的实验。</p></details></section><h3 id="L09-s22">36. 把不可约损失猜错 0.1，为什么小实验里看不出来？</h3><section><p>设你只做了三个完整实验，预算分别是 1、4、16，验证损失约为 2.9、2.5485、2.3。</p><p>团队准备拿它们推到 1024 倍预算。先别碰拟合器。把相邻两段的下降幅度算出来，第一次约降 0.3515，第二次约降 0.2485，后者约为前者的 0.707 倍。</p><p>如果这三个点严格来自 E+A C 的负 α 次幂，横轴每次乘 4，相邻下降量之比正好是 4 的负 α 次方。</p><p>因为做差时 E 被消掉，两个差再相除时 A 被消掉。取对数后算出 α=0.25，随后代回第一与第三个点得到 A=1.2、E=1.7。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>L</mi><mo stretchy="false">(</mo><mn>4</mn><mi>C</mi><mo stretchy="false">)</mo><mo>−</mo><mi>L</mi><mo stretchy="false">(</mo><mn>16</mn><mi>C</mi><mo stretchy="false">)</mo></mrow><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>C</mi><mo stretchy="false">)</mo><mo>−</mo><mi>L</mi><mo stretchy="false">(</mo><mn>4</mn><mi>C</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><msup><mn>4</mn><mrow><mo>−</mo><mi>α</mi></mrow></msup></mrow></math></div><p>这个推法漂亮，却很怕噪声。若最后一个点高了 0.03，第二次下降只剩约 0.2185，比例变成约 0.622，反推 α 接近 0.34。</p><p>一次很小的终点扰动足以改变我们对未来增益的判断。尤其是进入平缓区后，两个相近数相减再相除会放大观测误差。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">三次完整训练</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">假设损失下界</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">扣除后取对数</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">回归斜率</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">留出大预算检验</text></svg></figure><p>实验先把真实函数写进程序，让我们拥有现实项目里拿不到的答案。然后故意把 E 从 1.2 扫到 2.1。</p><p>每一次只用三个已知点拟合对数斜率与截距。最后在从未拿来拟合的 1024 上评估。第三幅图保留符号，负值表示过分乐观地预测出更低损失。</p><div class="bench" data-points='[["1.2", "0.15701", "0.0126", "-0.14225"], ["1.3", "0.16952", "0.0109", "-0.12017"], ["1.4", "0.18424", "0.00889", "-0.09546"], ["1.5", "0.20184", "0.0065", "-0.06763"], ["1.6", "0.22327", "0.0036", "-0.03607"], ["1.7", "0.25", "0", "0"], ["1.8", "0.28438", "0.00461", "0.04157"], ["1.9", "0.33048", "0.01076", "0.08991"], ["2", "0.39624", "0.01945", "0.14665"], ["2.1", "0.5", "0.03297", "0.21384"]]'><small>参数实验　/　10 组结果</small><div class="rail"><button aria-label="上一组">−</button><label>假设的不可约损失 E<select><option>1.2</option><option>1.3</option><option>1.4</option><option>1.5</option><option>1.6</option><option>1.7</option><option>1.8</option><option>1.9</option><option>2</option><option>2.1</option></select></label><button aria-label="下一组">＋</button></div><div class="plots"><div class="trace"><div><span>拟合得到的指数 α</span><b></b></div><svg aria-label="拟合得到的指数 α" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="33" x="106" y="30">0.5</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="109">0.15701</text><polyline fill="none" points="116.00,104.00 163.11,101.12 210.22,97.73 257.33,93.67 304.44,88.74 351.56,82.58 398.67,74.66 445.78,64.04 492.89,48.90 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="104.0" data-j="0" r="4"><title>假设的不可约损失 E 1.2 · 0.15701</title></circle><circle cx="163.11111111111111" cy="101.11858317577948" data-j="1" r="4"><title>假设的不可约损失 E 1.3 · 0.16952</title></circle><circle cx="210.22222222222223" cy="97.72739708472774" data-j="2" r="4"><title>假设的不可约损失 E 1.4 · 0.18424</title></circle><circle cx="257.33333333333337" cy="93.67427503481389" data-j="3" r="4"><title>假设的不可约损失 E 1.5 · 0.20184</title></circle><circle cx="304.44444444444446" cy="88.73782155301966" data-j="4" r="4"><title>假设的不可约损失 E 1.6 · 0.22327</title></circle><circle cx="351.55555555555554" cy="82.58148530935439" data-j="5" r="4"><title>假设的不可约损失 E 1.7 · 0.25</title></circle><circle cx="398.6666666666667" cy="74.66382817656306" data-j="6" r="4"><title>假设的不可约损失 E 1.8 · 0.28438</title></circle><circle cx="445.77777777777777" cy="64.04438744292929" data-j="7" r="4"><title>假设的不可约损失 E 1.9 · 0.33048</title></circle><circle cx="492.8888888888889" cy="48.898475667555964" data-j="8" r="4"><title>假设的不可约损失 E 2 · 0.39624</title></circle><circle cx="540.0" cy="25.0" data-j="9" r="4"><title>假设的不可约损失 E 2.1 · 0.5</title></circle><text x="116.0" y="132">1.2</text><text x="304.44444444444446" y="132">1.6</text><text x="540.0" y="132">2.1</text></svg></div><div class="trace"><div><span>三个已知点的最大绝对误差</span><b></b></div><svg aria-label="三个已知点的最大绝对误差" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="30">0.03297</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="11" x="106" y="109">0</text><polyline fill="none" points="116.00,73.79 163.11,77.88 210.22,82.69 257.33,88.41 304.44,95.36 351.56,104.00 398.67,92.95 445.78,78.21 492.89,57.39 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="73.79326420907572" data-j="0" r="4"><title>假设的不可约损失 E 1.2 · 0.0126</title></circle><circle cx="163.11111111111111" cy="77.88300852030486" data-j="1" r="4"><title>假设的不可约损失 E 1.3 · 0.0109</title></circle><circle cx="210.22222222222223" cy="82.68586557292973" data-j="2" r="4"><title>假设的不可约损失 E 1.4 · 0.00889</title></circle><circle cx="257.33333333333337" cy="88.41146566261764" data-j="3" r="4"><title>假设的不可约损失 E 1.5 · 0.0065</title></circle><circle cx="304.44444444444446" cy="95.36330511487431" data-j="4" r="4"><title>假设的不可约损失 E 1.6 · 0.0036</title></circle><circle cx="351.55555555555554" cy="104.0" data-j="5" r="4"><title>假设的不可约损失 E 1.7 · 0</title></circle><circle cx="398.6666666666667" cy="92.94604416937477" data-j="6" r="4"><title>假设的不可约损失 E 1.8 · 0.00461</title></circle><circle cx="445.77777777777777" cy="78.214628017558" data-j="7" r="4"><title>假设的不可约损失 E 1.9 · 0.01076</title></circle><circle cx="492.8888888888889" cy="57.39220169578055" data-j="8" r="4"><title>假设的不可约损失 E 2 · 0.01945</title></circle><circle cx="540.0" cy="25.0" data-j="9" r="4"><title>假设的不可约损失 E 2.1 · 0.03297</title></circle><text x="116.0" y="132">1.2</text><text x="304.44444444444446" y="132">1.6</text><text x="540.0" y="132">2.1</text></svg></div><div class="trace"><div><span>预算 1024 的预测减真值</span><b></b></div><svg aria-label="预算 1024 的预测减真值" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="30">0.21384</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="88" x="106" y="109">-0.14225</text><path d="M116 72.44186325053252H545" opacity=".7" stroke="var(--red)" stroke-dasharray="5 4"></path><polyline fill="none" points="116.00,104.00 163.11,99.10 210.22,93.62 257.33,87.45 304.44,80.44 351.56,72.44 398.67,63.22 445.78,52.49 492.89,39.91 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="104.0" data-j="0" r="4"><title>假设的不可约损失 E 1.2 · -0.14225</title></circle><circle cx="163.11111111111111" cy="99.1020125388377" data-j="1" r="4"><title>假设的不可约损失 E 1.3 · -0.12017</title></circle><circle cx="210.22222222222223" cy="93.62026341928082" data-j="2" r="4"><title>假设的不可约损失 E 1.4 · -0.09546</title></circle><circle cx="257.33333333333337" cy="87.44632148190726" data-j="3" r="4"><title>假设的不可约损失 E 1.5 · -0.06763</title></circle><circle cx="304.44444444444446" cy="80.44422997005356" data-j="4" r="4"><title>假设的不可约损失 E 1.6 · -0.03607</title></circle><circle cx="351.55555555555554" cy="72.44186325053258" data-j="5" r="4"><title>假设的不可约损失 E 1.7 · 0</title></circle><circle cx="398.6666666666667" cy="63.21941006502151" data-j="6" r="4"><title>假设的不可约损失 E 1.8 · 0.04157</title></circle><circle cx="445.77777777777777" cy="52.49457663303297" data-j="7" r="4"><title>假设的不可约损失 E 1.9 · 0.08991</title></circle><circle cx="492.8888888888889" cy="39.905642430661786" data-j="8" r="4"><title>假设的不可约损失 E 2 · 0.14665</title></circle><circle cx="540.0" cy="25.0" data-j="9" r="4"><title>假设的不可约损失 E 2.1 · 0.21384</title></circle><text x="116.0" y="132">1.2</text><text x="304.44444444444446" y="132">1.6</text><text x="540.0" y="132">2.1</text></svg></div></div><p class="tip">选择参数或点击曲线查看同一组结果。横轴按实验顺序等距排列，三幅图各用自己的纵轴范围。</p><details class="sheet"><summary>展开全部测量值</summary><div class="wrap"><table><tr><td>假设的不可约损失 E</td><td>拟合得到的指数 α</td><td>三个已知点的最大绝对误差</td><td>预算 1024 的预测减真值</td></tr><tr><td>1.2</td><td>0.15701</td><td>0.0126</td><td>-0.14225</td></tr><tr><td>1.3</td><td>0.16952</td><td>0.0109</td><td>-0.12017</td></tr><tr><td>1.4</td><td>0.18424</td><td>0.00889</td><td>-0.09546</td></tr><tr><td>1.5</td><td>0.20184</td><td>0.0065</td><td>-0.06763</td></tr><tr><td>1.6</td><td>0.22327</td><td>0.0036</td><td>-0.03607</td></tr><tr><td>1.7</td><td>0.25</td><td>0</td><td>0</td></tr><tr><td>1.8</td><td>0.28438</td><td>0.00461</td><td>0.04157</td></tr><tr><td>1.9</td><td>0.33048</td><td>0.01076</td><td>0.08991</td></tr><tr><td>2</td><td>0.39624</td><td>0.01945</td><td>0.14665</td></tr><tr><td>2.1</td><td>0.5</td><td>0.03297</td><td>0.21384</td></tr></table></div></details></div><div class="program"><button>复制代码</button>PYTHON 3 · 复现实验<pre><strong>from</strong> math <strong>import</strong> log,exp
+<strong>from</strong> statistics <strong>import</strong> mean
+
+# 三项完整训练，另留一项较大的训练只用于验收。
+<strong>def</strong> actual(c):
+    <strong>return</strong> 1.7+1.2*c**(-.25)
+<strong>def</strong> estimate(floor):
+    x=[log(c) <strong>for</strong> c <strong>in</strong> (1,4,16)]
+    y=[log(actual(c)-floor) <strong>for</strong> c <strong>in</strong> (1,4,16)]
+    slope=sum((u-mean(x))*(v-mean(y)) <strong>for</strong> u,v <strong>in</strong> zip(x,y))
+    slope/=sum((u-mean(x))**2 <strong>for</strong> u <strong>in</strong> x)
+    <strong>def</strong> forecast(c):
+        <strong>return</strong> floor+exp(mean(y)+slope*(log(c)-mean(x)))
+    train_err=max(abs(forecast(c)-actual(c)) <strong>for</strong> c <strong>in</strong> (1,4,16))
+    <strong>return</strong> -slope,train_err,forecast(1024)-actual(1024)
+<strong>for</strong> i <strong>in</strong> range(12,22):
+    e,fit,gap=estimate(i/10)
+    print(i/10,e,fit,gap)
+<strong>assert</strong> abs(estimate(1.7)[2])&lt;1e-10</pre><details><summary>查看示例运行结果</summary><pre>1.2 0.15700780565326058 0.01260478839130963 -0.14224593046795353
+1.3 0.16951797627815945 0.010898203410581786 -0.1201686199675116
+1.4 0.18424139854155158 0.008894047872523458 -0.09546004764926752
+1.5 0.2018387305144011 0.006504846402914044 -0.06763146820844734
+1.6 0.22327119902087209 0.0036039548324855453 -0.03607006677868152
+1.7 0.2500000000000001 0.0 -2.220446049250313e-16
+1.8 0.28437588093748384 0.004612639217170145 0.041569514860293255
+1.9 0.33048202372184077 0.010759823890919673 0.08991089580930534
+2.0 0.3962406251802892 0.01944868982454029 0.14665457093284862
+2.1 0.5000000000000004 0.03296543823224507 0.21384063434351153
+</pre></details></div><p>把 E 从 1.6 调到 1.8。两种情况下，已知点最大误差分别约为 0.0036 和 0.0046。</p><p>若随机种子的波动约为 0.01，它们都显得很合理。但大预算预测一个偏低约 0.0361，另一个偏高约 0.0416。</p><p>两条路线之间相差接近 0.078，已经可能改变是否扩大训练的决策。</p><details><summary>为何把 E 推到 2.3 时程序会失败？</summary><p>第三个观测值正好是 2.3，扣除下界以后为零，无法取有限对数。所有用于对数拟合的残差必须严格为正。真实研究还应考虑观测噪声，不能把最小测量值直接当作无误差下界。</p></details></section><h3 id="L09-s23">37. 把一个留出点买在最有价值的地方</h3><section><p>如果仍能增加一次训练，你会放在 8、32、64，还是把 16 重跑一次？</p><p>答案依赖你最怀疑什么。如果怀疑当前数据的噪声太大，复跑有助于估计方差。如果怀疑幂律下界不可辨识，就要找不同解释在可负担区域里分得最开的点。</p><p>如果担心 16 倍配置已经进入新的系统瓶颈，先做短程诊断可能比再添一个终点更划算。</p><p>设两个候选函数的预测分别为 f、g，新实验标准差估为 σ，成本为 C。一个简化的选择分数是预测差平方除以方差，再除以成本。</p><p>平方差来自等方差高斯观测下两种预测的区分程度，除以成本则鼓励优先做便宜且能改变结论的试验。</p><p>实际决策还应看该点能否排除会改变最终选择的那部分假设。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>C</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">(</mo><mi>C</mi><mo stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo stretchy="false">(</mo><mi>C</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>C</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi>C</mi></mrow></mfrac></mrow></math></div><p>不要用这张分数表假装获得了一个新的物理定律。若大规模运行会暴露数值不稳定、数据重复或新的通信约束，区分两条纯统计曲线就不是唯一目标。</p><p>可以把一项中型实验拆成先验证优化器稳定的短分支，再决定是否续跑到完整预算。</p><div class="wrap"><table><tr><td>症状</td><td>最有信息的补测</td><td>能排除的解释</td></tr><tr><td>相同配置复跑差异很大</td><td>重复种子并固定评测文档</td><td>把随机波动误当收益</td></tr><tr><td>不同下界在小预算重合</td><td>增加跨度较大的完整终点</td><td>错误的渐近水平</td></tr><tr><td>同一总预算不同配比差异很大</td><td>补等算力左右两侧</td><td>只沿一条比例线不可辨识</td></tr><tr><td>大模型最初几步就异常</td><td>记录激活、更新量和学习率</td><td>训练失败被误拟合成规模饱和</td></tr></table></div><details><summary>预算 1024 的一次实测恰好落在预测中央。它支持哪些结论？</summary><p>单个标量吻合可能来自两项偏差相抵。还需在相同算力下改变模型和数据比例，检查最优点附近的斜率、相邻配置排序和区间覆盖。预测损失与推荐训练配方是两种验收任务。</p></details><details><summary>两条曲线推荐相同的参数规模。什么情况下你仍会投入资源区分它们？</summary><p>先估计决策价值。若两种方案在整个可行区间都推荐相同规模且最终质量均达标，可将预算留给稳定性与数据。若后续还要据此决定是否购买更大规模算力，则长期预测差异仍有价值。</p></details></section><h2 id="check">留一个问题</h2><p>只有最后一笔试验经费，两个拟合结果却推荐了不同的模型大小。你会把钱花在哪一次训练上？</p><details><summary>展开一种分析思路</summary><p>先把两套拟合都换算成对可负担候选点的 loss 预测和不确定区间。优先考虑预测差异超过噪声、又会令最终选型发生变化的点。训练前写下两套预测与决策阈值。如果推荐配置的实际收益差很小，直接选择部署成本较低的方案也有理由。</p></details><h2 id="extra">课后实验与补充推导</h2><p class="note">下面是独立编写的教学扩展。可以直接展开感兴趣的实验，查看推导、实现或参考结果。</p><details class="more" id="L09-s11"><summary>训练数据再翻四倍，loss 还会降 0.5 吗？</summary>
+<p>假设你在训练一个小语言模型。模型大小不变，训练设置也一样，你做了两次实验。</p>
+<div class="wrap"><table><thead><tr><th>实验</th><th>训练 token 数</th><th>Validation loss</th></tr></thead><tbody><tr><td>第一次</td><td>1 亿</td><td>3.0</td></tr><tr><td>第二次</td><td>4 亿</td><td>2.5</td></tr></tbody></table></div>
+<p>现在你有钱再跑一次，能用到 16 亿个 token。先猜一下，这一次的 loss 会是多少？</p>
+<p>一个很自然的猜法是 2.0。上一次数据变成 4 倍，loss 降了 0.5。这一次也是 4 倍，再降 0.5，听起来挺合理。</p>
+<p>沿着这个思路再猜一次呢？64 亿个 token，就该降到 1.5 了。</p>
+<p>这里有个问题。假设在当前模型和数据分布下，即使继续增加数据，loss 也只能越来越接近 2。那 1.5 就不可能出现了。<strong>于是我们要先弄清楚，眼下还有多少 loss 可以降。</strong></p>
+<h3>把 3 拆成 2 + 1 看看</h3>
+<p>还记得上一节里的 L<sub>∞</sub> 吗？它表示曲线最后趋近的值。这里先假设它等于 2。为了突出数据量的影响，我们把横轴 x 具体写成 D，用 1 亿个 token 作单位。</p>
+<div class="wrap"><table><thead><tr><th>D</th><th>实际测到的 L</th><th>距离下限还有多远？</th></tr></thead><tbody><tr><td>1</td><td>3.0</td><td>3.0 − 2 = <strong>1.0</strong></td></tr><tr><td>4</td><td>2.5</td><td>2.5 − 2 = <strong>0.5</strong></td></tr></tbody></table></div>
+<p>现在看最右边一列。原来还有 1 分可以降，现在只剩 0.5 分。<strong>减半的是 loss 到下限的距离。</strong>这段距离在论文里常叫 excess loss。</p>
+<p>如果数据每变成 4 倍，这段距离都减半，下一次就只剩 0.25。把刚才减掉的 2 加回来，预测值就是 <strong>2.25</strong>。</p>
+<p>到这里，你其实已经用了一次 power law。我们把刚才心算的过程写下来，看看指数是怎么冒出来的。</p>
+<h3>为什么指数偏偏是 0.5？</h3>
+<p>沿用上一节的写法，把和数据量有关的指数记作 β。模型大小固定，A 也保持不变。</p>
+<div class="eq">L(D) − L<sub>∞</sub> = A D<sup>−β</sup></div>
+<p>第一次实验 D = 1，左边是 1。所以 A = 1。第二次实验 D = 4，左边是 0.5。代进去得到</p>
+<div class="eq">0.5 = 4<sup>−β</sup> = 1 / 4<sup>β</sup></div>
+<p>换句话说，4 的多少次方等于 2？开平方就行，所以 β = 1/2。以后看到 β = 0.5，你也可以倒过来读，<strong>想把剩余差距缩小到一半，训练数据需要变成原来的 4 倍。</strong></p>
+<details><summary>如果 β 只有 0.25，数据要增加到多少倍？</summary><p>设数据量变成原来的 k 倍。要让差距减半，就要满足 k<sup>−0.25</sup> = 1/2。于是 k<sup>1/4</sup> = 2，得到 k = 16。指数从 0.5 降到 0.25，同样的目标需要把数据扩到 16 倍。</p></details>
+<h3>那为什么论文喜欢画 log-log 图？</h3>
+<p>刚才这个例子很好算，因为 4 和 2 恰好是平方关系。真实实验一般没这么巧。假如你跑了十次，想知道十个点是否都遵循同一条规律，能不能一眼看出来？</p>
+<p>先对等式两边取对数。乘积变成加法，指数 β 也从右上角落到了前面。</p>
+<div class="eq">log(L − L<sub>∞</sub>) = log A − β log D</div>
+<p>这个式子看起来有点长。把你要在图上画的两个量圈出来。</p>
+<div class="eq"><span class="step">y = log(L − L<sub>∞</sub>)</span>　　x = log D</div>
+<p>现在再看一次。</p><div class="eq"><span class="step">y</span> = −β x + log A</div>
+<p>这就是熟悉的直线。数据量变成 4 倍，横坐标增加 log 4。剩余差距缩成一半，纵坐标变化了 log(1/2)。</p><p>用“纵向变化除以横向变化”算斜率，得到</p>
+<div class="eq">log(1/2) / log 4 = −0.5</div>
+<p>斜率是负的，因为数据越多，差距越小。我们写 power law 时已经把负号放在指数前面了，所以 β 本身是正的 0.5。</p>
+<h3>最后还有一个问题。那个 2 是谁告诉我们的？</h3>
+<p>是我们先假设的。假如另一位同学说下限是 0，他也能把两次实验完全解释通。按他的算法，差距从 3 变成 2.5，剩下原来的 5/6。</p><p>再扩大 4 倍，他会预测 2.5 × 5/6 ≈ 2.083。</p>
+<figure class="l9curve">
+<label for="floor">假设的 L<sub>∞</sub><input id="floor" max="2.4" min="0" step=".1" type="range" value="2"/><output id="e">2.0</output></label>
+<svg aria-label="两个观测点固定。改变假设的下限，观察第三个点的预测如何移动。横轴为对数刻度，纵轴为原始 loss。" role="img" viewBox="0 0 460 256">
+<g stroke="var(--line)" stroke-width="1"><path d="M56 29H414M56 111H414M56 193H414M56 25V213H414" fill="none"></path></g>
+<g text-anchor="end"><text x="46" y="35">3.0</text><text x="46" y="117">2.5</text><text x="46" y="199">2.0</text></g>
+<g text-anchor="middle"><text x="73" y="238">1 亿</text><text x="232" y="238">4 亿</text><text x="391" y="238">16 亿</text></g>
+<path fill="none" id="ref" stroke="var(--mut)" stroke-dasharray="5 5" stroke-width="2"></path><path fill="none" id="curve" stroke="var(--a)" stroke-width="3"></path>
+<g fill="var(--a)"><circle cx="73" cy="29" r="5"></circle><circle cx="232" cy="111" r="5"></circle></g>
+<circle cx="391" fill="var(--red)" id="pt" r="6"></circle><text fill="var(--red)" id="pred" text-anchor="middle" x="392"></text>
+</svg>
+<div aria-live="polite" class="answer">β ≈ <output id="ex"></output>　预测 loss ≈ <output id="value"></output>　<button id="reset">复原</button></div>
+<figcaption>虚线固定为下限取 0 的预测，实线跟随滑块。横轴按倍数等距排列，纵轴保留原始 loss，便于读数。前两个点是设定的实验值，第三个点是外推值。</figcaption>
+</figure>
+<p>试着把滑块从 2 拖到 0。前两个点纹丝不动，第三个点却变了。这也解释了为什么画出两个完美落在直线上的点，还不足以说你找到了 scaling law。</p>
+<details><summary>如果第三次真的测出 2.25，能宣布下限一定是 2 吗？</summary><p>在给定的三参数幂律模型里，把三次测量都视为精确值，确实可以反推出 2。两次下降量分别是 0.5 和 0.25，比例为 1/2。下一步起还会下降 0.125、0.0625……从 2.25 再减去总共 0.25，极限就是 2。</p><p>真实训练有波动，曲线也可能在更大规模改变形状。第三个点支持这次外推，仍要靠其他规模、重复训练和留出检验来评估结论有多可靠。</p></details>
+<p>回到开头。如果你手里只有两次实验，下一次跑到 16 亿个 token 的价值就很具体了。</p><p>你既能得到一个新模型，也能拿实际的 loss 去检验两种预测，看看哪一条更接近真实训练。</p><p>把这里的 L<sub>∞</sub> 写成后面联合拟合用的 E，把数据项的系数 A 改记作 B，就得到 L(D) = E + BD<sup>−β</sup>。用两个不同的训练量 D₁、D₂ 相除，B 会约掉。先取比值再取对数，便能从任意两个测量值算出刚才的指数。</p><div class="eq">β = log[(L₁ − E)/(L₂ − E)] / log(D₂/D₁)</div><p>这里假设下限已给定，两个 loss 都高于下限。如果下限也要估计，就需要更多观测。后面让模型大小随预算一起变化时，固定模型带来的误差也会单列出来。</p><details><summary>两个不同规模的观测能对 E、B 和 β 提供哪些约束？</summary><p>两个观测通常无法唯一确定三个未知量。增加跨度和样本点，留出最大规模检验，同时报告不同下限假设下的预测范围。</p></details></details><details class="more" id="L09-s10"><summary>为什么很多误差曲线像幂律？</summary><p>先估计一枚硬币正面概率 p。抛 n 次，用正面比例估计。单次结果方差为 p(1−p)，独立求和把方差乘 n，最后除以 n 的平方。</p><div class="eq">均方误差 = p(1−p)/n；均方根误差 = √(p(1−p)) n⁻¹ᐟ²</div><p>同一个问题，换一种误差指标，指数已经不同。语言模型学习的是高维条件分布，又受到模型容量、数据相关性和优化的影响。</p><p>均值估计能说明幂律怎样出现，不能直接给语言模型指定 1/2 的指数。</p><p>用非参数估计的直觉看，若样本散在 d 维空间，把每条边的分辨率提高一倍，格子数会变成 2ᵈ 倍。</p><p>局部平滑性和有效维数可能影响学习速度。这有助于解释为何许多任务收益递减，但还不足以从一条斜率反推出真实的数据维数。</p></details><details class="more" id="L09-s12"><summary>同样一百亿 Token，重复读十遍有用吗？</summary><p>第一遍可以学习高频结构，后续遍历仍可能改善优化，尤其模型尚未拟合时。但重复并没有增加同样多独立信息。</p><p>把 10 亿独特位置读十遍和读一百亿独特位置写成同一个 D，会掩盖这种区别。</p><p>一个教学模型把每遍的新增有效量按 γ 衰减。若每遍有 U 个位置，三遍有效量是 U(1+γ+γ²)。</p><p>当 γ=0.5，三遍实际算了 3U，却只相当于 1.75U。这是情景假设，必须用自己的重复实验拟合。</p><p>混合语料还要考虑迁移。增加代码可能改善程序题，也可能挤掉目标语言。固定总 token 数比较配比，并在每个领域单独画曲线。</p><p>若先用大模型筛选数据，筛选耗费的计算也应计入总预算。</p></details><details class="more" id="L09-s15"><summary>为什么小模型上的赢家到大规模可能输掉？</summary><p>假设两种架构的剩余损失分别为 0.8C⁻⁰·¹ 和 1.2C⁻⁰·²。第一种起点更低，第二种下降更快。</p><p>令两者相等可得 C=1.5¹⁰≈57.7。在规模 1 上挑赢家，会错过规模 100 上更好的结构。</p><p>同理，深宽比、优化器、batch size 和学习率都影响你观察到的曲线。小批量时，加倍样本可以显著降低梯度噪声。</p><p>过了临界批量，更新次数减少的收益变小。按墙钟最快与按样本最省可能给出不同选择。</p><p>下游准确率还可能在损失平滑下降时突然变化。选择题只看正确选项能否超过其他项，概率从 0.49 变到 0.51 就可能跨过判定阈值。</p><p>记录连续得分能帮助区分阈值效应与真正的行为变化。</p></details><details class="more" id="L09-s13"><summary>模型大一点，还是数据多一点？</summary><p>写下一个同时描述模型和数据不足的简化式。N 为参与计算的稠密参数，D 为训练位置，A、B、α、β 均为正，模型结构和数据配比固定。</p><p>这里 E 表示模型与数据都继续增大时拟合得到的共同下限。前面只增加数据时，模型大小固定，所以当时的 L∞ 还包含 A/Nᵅ。</p><p>把两个下限分开，才能看出换一个更大的模型为什么有机会穿过旧曲线的底部。</p><p>用 log N 做自变量，是因为我们比较的是模型扩大相同比例的代价。令 u = ln N，那么 N = exp(u)，dN/du = N。</p><p>链式法则于是给出 dL/du = N · dL/dN。乘上正数 N 不会改变极小点的位置。</p><div class="eq">L(N,D) = E + A/Nᵅ + B/Dᵝ　　C ≈ 6ND</div><p>把 D=C/(6N) 代入。扩大 N 会让第一项下降，却迫使模型少读数据，使第二项上升。</p><p>对 log N 求导，相当于对 N 求导再乘 N。</p><div class="eq">dL/d log N = −αA/Nᵅ + βB(6N/C)ᵝ</div><p>令导数为零，整理 N 的幂次。在对数坐标中两个指数项的二阶导数都为正，所以这个驻点是唯一极小值。</p><div class="eq">N★ = [αA/(βB)]¹ᐟ⁽ᵅ⁺ᵝ⁾ × (C/6)ᵝᐟ⁽ᵅ⁺ᵝ⁾</div><div class="eq">D★ ∝ Cᵅᐟ⁽ᵅ⁺ᵝ⁾</div><p>最优点平衡的是两边的边际收益。只有指数相等时两项剩余误差才相等。即使两种规模都按平方根增长，比例常数仍由实验决定。</p><aside class="lab" id="lab9"><h3>动手算一算</h3><div class="fields"><label>预算相对倍数<input max="1000000000000.0" min="1e-10" step="any" type="number" value="4"/></label><label>模型指数 α<input max="1000000000000.0" min="1e-10" step="any" type="number" value="0.34"/></label><label>数据指数 β<input max="1000000000000.0" min="1e-10" step="any" type="number" value="0.28"/></label><label>基准参数十亿<input max="1000000000000.0" min="1e-10" step="any" type="number" value="1"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">参数扩大倍数</option><option value="1">数据扩大倍数</option><option value="2">新参数十亿</option></select></label><label>改变哪个输入<select class="axis"><option value="0">预算相对倍数</option><option value="1">模型指数 α</option><option value="2">数据指数 β</option><option value="3">基准参数十亿</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>试试把两个指数都设为 0.3，再把预算从 1 调到 100。模型和数据都应增长十倍。这个计算器从一个已知最优基准起步，不会凭空算出最适合你的绝对参数量。</p></details><details class="more" id="L09-s14"><summary>怎样从实验里找出最优点？</summary><div class="wrap"><table><tr><td>方法</td><td>实际做法</td><td>容易出错之处</td></tr><tr><td>训练曲线下包络</td><td>同一花费取各轨迹最低点</td><td>早期检查点可能还没退火</td></tr><tr><td>IsoFLOPs</td><td>每个预算扫一圈模型大小</td><td>最低点若在边界就要扩范围</td></tr><tr><td>联合拟合</td><td>用所有 N、D、L 估计参数</td><td>拟合形式与异常点影响外推</td></tr></table></div><p>Kaplan 与 Chinchilla 对预算增长时模型该扩多快给出了不同的经验趋势。</p><p>阅读时要核对是否计词嵌入、学习率何时衰减、小模型是否被充分调优、拟合覆盖了哪些规模。常见的每参数约 20 个训练 token 来自特定条件，不能当作所有数据和模型的常数。</p><p>下面用一个人为构造的损失面比较开头三种选择。N 与 D 都以十亿为单位。给定这个公式才有明确答案。</p><p>把 B 的系数从 2 改到 5，观察最优方案向哪边移动。</p><div class="program"><button>复制代码</button>PYTHON 3 · 标准库<pre><strong>def</strong> loss(n,d):
+    <strong>return</strong> 1.8 + n**(-.3) + 2*d**(-.3)
+<strong>def</strong> trial(n,product):
+    d = product/n
+    <strong>return</strong> loss(n,d), n, d
+<strong>for</strong> n <strong>in</strong> [1,5,10]:
+    print('loss, N, D',trial(n,100))
+<strong>for</strong> budget <strong>in</strong> [25,100,400]:
+    best = min(trial(2**(j/20),budget) <strong>for</strong> j <strong>in</strong> range(-80,121))
+    print('best',best)
+    <strong>assert</strong> abs(best[1]*best[2]-budget)&lt;1e-6
+</pre><details><summary>查看示例运行结果</summary><pre>loss, N, D (3.302377286301916, 1, 100.0)
+loss, N, D (3.2312149257938185, 5, 20.0)
+loss, N, D (3.3035617008818168, 10, 10.0)
+best (3.54523635874346, 1.5691681957935015, 15.932007841490776)
+best (3.217572414597406, 3.1383363915870026, 31.864015682981556)
+best (2.951426590765238, 6.276672783174005, 63.72803136596311)
+</pre></details></div></details><details class="more" id="L09-s17"><summary>怎样从三个实验点插值出最优模型？</summary><p>在同一个计算预算下，选 1B、2B、4B 三个模型，分别训练到 100B、50B、25B 个位置。</p><p>假设退火后的验证损失是 2.90、2.70、2.74。直接挑，2B 最好。可最优值也许在 2B 和 4B 之间。</p><p>以 x=log₂(N/2B) 为横轴，三个位置是 −1、0、1。在局部拟合 y=ax²+bx+c。</p><p>中心点给出 c=2.70，左右相减得到 2b=−0.16，左右之和减两倍中心得到 2a=0.24。</p><div class="eq">x★=−b/(2a)=1/3；N★=2B×2¹ᐟ³≈2.52B</div><p>保持 ND=100，D★≈39.69B。拟合损失约为 2.687，只比 2B 的实测低 0.013。</p><p>若训练种子的标准差就有 0.02，花大量预算追逐这个精确尺寸未必划算。优先复测谷底和两侧，确认实际收益是否超过噪声。</p><div class="wrap"><table><tr><td>预算档位</td><td>模型规模的作用</td><td>能支持的判断</td></tr><tr><td>一个预算</td><td>寻找该花费下的谷底</td><td>局部参数与数据配比</td></tr><tr><td>多个预算</td><td>把谷底连成曲线</td><td>最优规模随花费怎样增长</td></tr><tr><td>独立大预算</td><td>冻结预测后实测</td><td>外推误差与失效范围</td></tr></table></div><details><summary>拟合二次项系数为负时，应如何解释顶点和这组实验？</summary><p>不能。开口向下的顶点是极大值。先看候选是否没有覆盖真正的谷底、优化是否失败、测量噪声是否大于曲率，再决定增加哪些规模。</p></details><details><summary>若要比较两个 tokenizer 的缩放曲线，横纵轴应该怎样重新定义？</summary><p>横轴可以使用实际训练 FLOPs 和原文覆盖量两套记录，纵轴用同一验证文本的每字节负对数概率。固定 token 数可能使两组看到不同数量的原文。</p></details></details><details class="more" id="L09-s18"><summary>实际拟合时，为什么一个很准的模型也可能没有预测能力？</summary><p>把自己放到训练开始前一天。团队提交了一张表，声称五个参数拟合了六个实验点，最大相对误差只有千分之三。</p><p>你手里的最后一笔经费只够再跑一次。先要的应该是这六个点的坐标。</p><p>假设六个模型都采用 D=20N。把这个条件代回联合损失，数据项与模型项现在只由 N 这一个自变量控制。</p><p>若恰好 α=β，情况尤其清楚。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>N</mi><mo>,</mo><mn>20</mn><mi>N</mi><mo stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo>+</mo><mo stretchy="false">(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mspace width="0.167em"></mspace><msup><mn>20</mn><mrow><mo>−</mo><mi>α</mi></mrow></msup><mo stretchy="false">)</mo><msup><mi>N</mi><mrow><mo>−</mo><mi>α</mi></mrow></msup></mrow></math></div><p>量得到的是括号里的一个系数。给 A 增加 δ，同时给 B 减少 δ×20ᵅ，只要两项仍为正，表格上的每一个预测都原封不动。</p><p>可一旦把配比改成 D=5N，这两套参数马上会给出不同答案。即使沿原路线再多跑六十个点，也解不开这两个贡献。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">选定小预算</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">改变参数量</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">反向改训练量</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">检查两侧斜率</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">跨预算复验</text></svg></figure><p>用 α=β=0.5、E=1 做一个刻意简单的反例。方案甲取 A=1，B=√20，方案乙取 A=1.5，B=√20/2。</p><p>以下 N、D 的单位均为十亿。先只看前两行，两条曲线完全一致。第三行让参数量和数据量落在不同方向上。</p><div class="wrap"><table><tr><td>N 与 D</td><td>甲的预测</td><td>乙的预测</td></tr><tr><td>1 与 20</td><td>3.000</td><td>3.000</td></tr><tr><td>4 与 80</td><td>2.000</td><td>2.000</td></tr><tr><td>4 与 20</td><td>2.500</td><td>2.250</td></tr><tr><td>1 与 80</td><td>2.500</td><td>2.750</td></tr></table></div><p>这就是可辨识性。数据必须包含能区分两个解释的变化。固定计算量的实验会让模型增大时数据减少，固定数据量的实验能单独看模型项。</p><p>两种切片一起用，比一条不断变大的漂亮直线更能回答分配问题。</p><details><summary>预算只够在已有 D=20N 曲线外再选一点，如何选择？</summary><p>先画出几组都能解释原数据的候选模型。在可支付区域找预测差异大、又不至于使某个模型严重欠训练的点。例如把原来 N=4 的位置数降为 20。若噪声接近模型间差异，再考虑复测。</p></details><details><summary>当 α 与 β 略有差异时，拟合的可辨识性会怎样改变？</summary><p>理论上不同斜率可能提供额外信息，实践中若规模跨度很窄，两列特征仍高度相关。微小噪声就能让两个系数大幅交换。可对同一组点做重采样，看拟合参数和推荐规模是否稳定。</p></details></details><details class="more" id="L09-s19"><summary>从零拟合一次模型和数据的联合损失</summary><p>先把最难的三个非线性参数放在一边。假设暂时知道 E、α、β，定义 u=N 的负 α 次方，v=D 的负 β 次方，y=L−E。</p><p>此时待估计的 A、B 只出现在直线组合 Au+Bv 中。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mi>A</mi><msub><mi>u</mi><mi>i</mi></msub><mo>−</mo><mi>B</mi><msub><mi>v</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math></div><p>分别对 A 和 B 求偏导，并让导数为零。两式分别表达残差与两列特征正交。写成矩阵后便能理解上一节为何会出现无穷多组答案。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>[</mo><mtable><mtr><mtd><mo>∑</mo><msup><mi>u</mi><mn>2</mn></msup></mtd><mtd><mo>∑</mo><mi>u</mi><mi>v</mi></mtd></mtr><mtr><mtd><mo>∑</mo><mi>u</mi><mi>v</mi></mtd><mtd><mo>∑</mo><msup><mi>v</mi><mn>2</mn></msup></mtd></mtr></mtable><mo>]</mo><mo>[</mo><mtable><mtr><mtd><mi>A</mi></mtd></mtr><mtr><mtd><mi>B</mi></mtd></mtr></mtable><mo>]</mo><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mo>∑</mo><mi>u</mi><mi>y</mi></mtd></mtr><mtr><mtd><mo>∑</mo><mi>v</mi><mi>y</mi></mtd></mtr></mtable><mo>]</mo></mrow></math></div><p>若 v 是 u 的常数倍，左侧矩阵的行列式为零。真实研究中优先用 QR 或 SVD，避免正规方程把条件数平方。</p><p>下面选正规方程，是为了让你能逐项核算这两个未知数。外层只枚举少量指数，固定下限，目标是演示留出验证的流程。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> itertools <strong>import</strong> product
+<strong>from</strong> math <strong>import</strong> sqrt
+E = 1.4
+<strong>def</strong> observe(n,d):
+    <strong>return</strong> 1.4 + 2*n**(-.3) + 3*d**(-.4) + .002*((n+d)%3-1)
+train = [(n,d,observe(n,d)) <strong>for</strong> n,d <strong>in</strong> product((1,2,4),(10,20,40))]
+<strong>def</strong> solve(a,b):
+    rows = [(n**(-a),d**(-b),l-E) <strong>for</strong> n,d,l <strong>in</strong> train]
+    uu = sum(u*u <strong>for</strong> u,v,y <strong>in</strong> rows)
+    vv = sum(v*v <strong>for</strong> u,v,y <strong>in</strong> rows)
+    uv = sum(u*v <strong>for</strong> u,v,y <strong>in</strong> rows)
+    uy = sum(u*y <strong>for</strong> u,v,y <strong>in</strong> rows)
+    vy = sum(v*y <strong>for</strong> u,v,y <strong>in</strong> rows)
+    det = uu*vv-uv**2
+    <strong>if</strong> det &lt;= 1e-12*uu*vv:
+        <strong>return</strong> <strong>None</strong>
+    A,B = (uy*vv-vy*uv)/det,(vy*uu-uy*uv)/det
+    <strong>if</strong> min(A,B)&lt;=0:
+        <strong>return</strong> <strong>None</strong>
+    err = sum((A*u+B*v-y)**2 <strong>for</strong> u,v,y <strong>in</strong> rows)/len(rows)
+    <strong>return</strong> err,a,b,A,B
+grid = [.15,.2,.25,.3,.35,.4,.45,.5,.55]
+fits = [solve(a,b) <strong>for</strong> a,b <strong>in</strong> product(grid,repeat=2)]
+err,a,b,A,B = min(t <strong>for</strong> t <strong>in</strong> fits <strong>if</strong> t)
+print('exponents',a,b,'coefficients',round(A,4),round(B,4))
+print('training RMSE',round(sqrt(err),6))
+<strong>for</strong> n,d <strong>in</strong> [(8,80),(8,20),(16,160)]:
+    pred = E+A*n**(-a)+B*d**(-b)
+    print('holdout',n,d,'signed error',round(pred-observe(n,d),6))
+<strong>for</strong> nd <strong>in</strong> [100,400,1600]:
+    n = (a*A/(b*B)*nd**b)**(1/(a+b))
+    print('ND',nd,'N',round(n,3),'D',round(nd/n,3))
+</pre><details><summary>查看示例运行结果</summary><pre>exponents 0.3 0.4 coefficients 1.9999 3.0003
+training RMSE 0.001885
+holdout 8 80 signed error -1e-06
+holdout 8 20 signed error 3.9e-05
+holdout 16 160 signed error -0.002004
+ND 100 N 5.161 D 19.377
+ND 400 N 11.396 D 35.1
+ND 1600 N 25.164 D 63.582
+</pre></details></div><p>先读输出里的两个误差。训练误差来自 9 个点的平均平方误差，而留出点没有参与参数选择。</p><p>把代码里的周期扰动从 0.002 改到 0.04，观察指数和最优规模谁更敏感。再把真实下限从 1.4 改为 1.6，拟合仍固定 1.4，观察大规模预测是否持续偏向一边。</p><p>注意这个教学实验的非线性网格刚好包含真值。现实不会如此幸运。把真实指数改到两格之间，可以区分「模型族错了」和「求解精度不够」。</p><p>即使换连续优化器，也要从多个初始点出发，记录是否得到同样的预测。</p><details><summary>把 N 的单位从十亿参数改成单个参数，拟合系数应怎样变换？</summary><p>不能。若新变量 N′=10⁹N，为保持 A/Nᵅ 不变，需要 A′=A×10⁹ᵅ。幂指数不变，系数随计量单位改变。混用两篇报告的系数前必须统一单位。</p></details><details><summary>为什么很多拟合要对损失取对数？</summary><p>小相对误差下，log 预测减 log 观测近似相对误差，使同一百分比的偏差权重更接近。它不等价于对 L−E 取对数，后者对下限误差非常敏感。选择哪种残差要看最终决策关心的误差。</p></details></details><details class="more" id="L09-s16"><summary>给自己的小模型设计一次外推</summary><p>先挑三个递增预算，每档测试至少三个模型规模，按 C/(6N) 确定位置数。在固定验证集上记录最终损失、实际运行时间和不同种子波动。</p><p>用前两档预测第三档，先写下容许误差再训练。若高预算最优点一直落在边界，增加候选后再拟合。</p><details><summary>模型上线后每天要生成大量文本，你会怎样选择训练配置？</summary><p>把生命周期内的推理成本也写进约束。小模型多训练一些可能用更多预训练 token 换来长期更低的每词成本。第 10 讲会进一步说明推理也受缓存和带宽影响。</p></details></details><h2 id="driving">自动驾驶 · 增加一亿帧，和多跑一百个不同的路口，哪个更值得？</h2><p class="note">教学扩展　·　Scaling Laws I　　<a href="Autonomous-Driving.html#av09">进入整篇专题 ↗</a></p><p>一段 10 秒、10 Hz 的视频包含 100 帧。把采样率提高到 20 Hz，数据表上立刻多了 100 帧。可是你并没有因此多遇到一次货车遮挡骑车人的事件。</p><p>这里要分开两个问题。更密的时间采样可能真的帮助速度估计。更多独立事件则可能帮助模型适应新的道路结构、遮挡持续时间和交通参与者行为。把两者都写成 D，就很难解释一条 Scaling Curve 的含义。</p><p>我会在同一批原始行程上构造三个训练集。A 用 1000 段事件、每段 10 帧。B 仍用这 1000 段，每段 20 帧。C 用 2000 段，每段 10 帧。B 和 C 的帧数相同。让它们共享训练配方，并记录每步输入大小和实际 FLOPs。</p><figure><div class="wrap"><svg role="img" aria-label="原始行程 · 比较误差随预算的变化" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">原始行程</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">按事件与路线分组</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">改变帧密度或事件数</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H143.5v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="143.5" y="99" style="font-size:16.0px">固定独立测试路口</text><rect x="313.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="456.5" y="99" style="font-size:16.0px">比较误差随预算的变化</text><path d="M289.0 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>原始行程 · 比较误差随预算的变化</figcaption></figure><p>如果 B 在速度估计上更好，C 在新路口的遮挡恢复上更好，就不能再简单说「多收一倍数据的收益是多少」。先选你真正需要改善的能力，再决定下一笔采集预算。</p><p>这也是我不会把 Chinchilla 的经验比例直接换算成「每个参数要多少视频帧」的原因。视频切片之间的相关性、视觉编码器成本、预测头和训练目标都变了。</p><p><strong>B 和 C 的帧数相同，为什么仍可能不是等计算量比较？</strong></p><details><summary>展开一种分析思路</summary><p>同一段里的帧数翻倍，时序模块的注意力开销可能非线性增长。解码、缓存复用和有效目标数也会改变。除了固定帧数，还应补做固定 FLOPs 和固定墙钟预算的对照。</p></details><h2 id="sources">课程资料与编写说明</h2><p class="note">主体按《视频内容总结》中可读取的回答排版，保留讲解顺序。图表和交互演示按文字、参数和可恢复的数据重建，部分图为重新绘制的教学示意。原回答中给出的时间范围可用于粗略定位。</p><p class="end"><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_09.pdf">官方讲义 ↗</a>　<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV">课程播放列表 ↗</a>　<a href="https://cs336.stanford.edu/">Stanford CS336 ↗</a></p><div class="navend"><a href="Lecture-08.html">← 第 8 讲</a><a href="index.html">全书目录</a><a href="Lecture-10.html">第 10 讲 →</a></div></article></main><script>const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement
+q('#tone').onclick=()=>root.classList.toggle('dark');root.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+q('#menu').onclick=()=>q('nav').classList.toggle('show')
+q('nav').onclick=e=>{if(e.target.closest('a'))q('nav').classList.remove('show')}
+q('#find').oninput=e=>{let s=e.target.value.toLowerCase().trim();for(let a of all('nav a'))a.hidden=!a.textContent.toLowerCase().includes(s)}
+let links=all('nav a'),heads=links.map(a=>q(a.hash)),last
+function track(){let j=0;for(let i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top>105)break;j=i}
+if(last!==j){links[last]?.classList.remove('active');last=j;let a=links[j];a.classList.add('active');let r=a.getBoundingClientRect();if(innerWidth>1000&&(r.bottom>innerHeight-20||r.top<70))q('nav').scrollTop+=r.top-innerHeight*.45}
+q('#read').style.width=100*scrollY/Math.max(1,root.scrollHeight-innerHeight)+'%'}
+onscroll=track;track()
+
+all('.snippet pre').forEach(p=>{let btn=document.createElement('button');btn.textContent='复制';p.parentNode.insertBefore(btn,p);btn.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);btn.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='已选中'}setTimeout(()=>btn.textContent='复制',1500)}})
+
+const pref='cs336-reader-theme'
+function setTheme(dark){root.classList.toggle('dark',dark);q('#tone').textContent=dark?'浅色':'深色'}
+let opt;try{opt=localStorage.getItem(pref)}catch{}
+setTheme(opt?opt==='1':matchMedia('(prefers-color-scheme:dark)').matches)
+q('#tone').onclick=()=>{let b=!root.classList.contains('dark');setTheme(b);try{localStorage.setItem(pref,b?'1':'0')}catch{}}
+function focusPart(id){
+ const el=document.getElementById(id);if(!el)return
+ for(let a=el;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true
+ el.scrollIntoView();track()
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(!a)return
+ let link=a.getAttribute('href')||''
+ if(link.startsWith('#')){
+   e.preventDefault()
+   if(window===parent)history.replaceState(null,'',link)
+   else if(parent.mark)parent.mark(link.slice(1))
+   focusPart(link.slice(1))
+ }
+ if(/^(index|Autonomous-Driving|Lecture-\d+)\.html/.test(link)&&window!==parent&&parent.turn){e.preventDefault();parent.turn(link)}
+})
+if(location.hash&&window===parent)focusPart(location.hash.slice(1))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')q('nav').classList.remove('show')})
+for(let a of all('a[href^=http]')){a.target='_blank';a.rel='noopener noreferrer'}
+</script><script>(()=>{
+;(()=>{const loss=(n,d)=>1.69+406.4/n**.34+410.7/d**.28
+const fmt=x=>!Number.isFinite(x)?'超出范围':x&& (Math.abs(x)<.0001||Math.abs(x)>1e9)?x.toExponential(3):(+x.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:8})
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const met=xs=>tb(['观察量','当前值'],xs.map(([k,v])=>[k,typeof v==='number'?fmt(v):v]))
+function plot(fs,x0,x1,keys,caption){
+ let data=fs.map(f=>Array.from({length:81},(_,i)=>f(x0+i*(x1-x0)/80))),lo=Math.min(...data.flat()),hi=Math.max(...data.flat()),colors=['#148272','#c26733','#597cc2']
+ return '<svg viewBox="0 0 560 210" role="img" aria-label="'+caption+'"><path d="M84 14V178H538" fill="none" stroke="var(--quiet)"/>'+data.map((v,k)=>'<polyline fill="none" stroke="'+colors[k]+'" stroke-width="3" points="'+v.map((y,j)=>(84+454*j/80)+','+(175-155*(y-lo)/(hi-lo||1))).join(' ')+'"/>').join('')+'<text x="4" y="24">'+fmt(hi)+'</text><text x="4" y="172">'+fmt(lo)+'</text><text x="85" y="199">'+fmt(x0)+'</text><text x="535" y="199" text-anchor="end">'+fmt(x1)+'</text></svg><div>'+keys.map((x,i)=>'<span style="color:'+colors[i]+'">━ '+x+'</span>').join('　')+'</div><small>'+caption+'</small>'
+}
+function sim(id,fn){
+ let el=document.getElementById(id),out=el.querySelector('.answer'),c=[...el.querySelectorAll('input,textarea')],init=c.map(i=>i.value)
+ function calc(){let v=c.map(i=>{if(i.type==='range')i.previousElementSibling.textContent=i.value;return i.tagName==='TEXTAREA'?i.value:+i.value})
+ out.innerHTML=c.some(i=>!i.validity.valid||!i.value.trim())?'请填入有效数值或文本。':fn(...v)}
+ el.oninput=calc;el.querySelector('button').onclick=()=>{c.forEach((i,j)=>i.value=init[j]);calc()};calc()
+}
+function demo(k,a,b,c,d){
+ let p='',m=[],seq=n=>Array.from({length:n},(_,i)=>i),str=v=>v.map(fmt).join('　'),vec=f=>str([1,2,3,4].map(v=>f(v))),sq=Math.sqrt
+ switch(k){
+ case 'quant':{
+ let dx=a*Math.floor(c/a+.5000001),dy=a*Math.floor(d/a+.5000001),z=245/Math.max(1,b*c,b*dx,b*d,b*dy)
+ let line=(x,y,col,dash)=>'<path d="M35 290L'+(35+x*b*z)+' '+(290-y*b*z)+'" stroke="'+col+'" fill="none" stroke-width="3" stroke-dasharray="'+dash+'"/><circle cx="'+(35+x*b*z)+'" cy="'+(290-y*b*z)+'" r="4" fill="'+col+'"/>'
+ p='<svg role="img" aria-label="真实轨迹与量化重建轨迹" viewBox="0 0 500 320"><path d="M35 23V290H298" stroke="var(--quiet)" fill="none"/>'+line(c,d,'var(--accent)','0')+line(dx,dy,'var(--red)','6 3')+'<text x="309" y="111" fill="var(--accent)">实线　真实位移</text><text x="309" y="147" fill="var(--red)">虚线　量化重建</text><text x="37" y="309">向前 →</text><text x="12" y="17">横移 ↑</text></svg>'
+ m=[['重建的每步位移 · 米','('+fmt(dx)+', '+fmt(dy)+')'],['向前偏差 · 米',b*(dx-c)],['横移偏差 · 米',b*(dy-d)],['终点误差 · 米',b*Math.hypot(dx-c,dy-d)]];break}
+
+ case 'bpe':{let v=[[97,98,97,98,97,98,97,98,97,99],[256,256,256,256,97,99],[257,257,97,99],[258,97,99]][a]
+ p='<p>'+v.join(' · ')+'</p>';m=[['序列长度',v.length],['词表大小',256+a],['压缩倍数',10/v.length]];break}
+ case 'sft':return tb(['输入片段','用户消息','助手角色','回答内容','结束符'],[['目标数',0,0,a,1],['计分','忽略','忽略','计入','计入']])+'这里示范一种包含结束符的训练约定。'
+ case 'stride':return tb(['Shape','Stride','逻辑行'],[a?['[3,2]','[1,3]','[1,4]　[2,5]　[3,6]']:['[2,3]','[3,1]','[1,2,3]　[4,5,6]']])+'底层存储始终是 1, 2, 3, 4, 5, 6。'
+ case 'roof':p=plot([x=>Math.min(x*c,b)],0,800,['TFLOP/s 上限'],'横轴为 FLOPs/byte。折点是峰值算力与带宽之比。');m=[['折点',b/c],['当前上界 · TFLOP/s',Math.min(a*c,b)],['当前瓶颈',a*c<b?'带宽':'算力']];break
+ case 'norm':return tb(['向量','各通道的值'],[['x',vec(v=>b*v+a)],['LayerNorm',vec(v=>(v-2.5)/sq(1.25))],['RMSNorm',vec(v=>(v*b+a)/sq(7.5*b*b+5*b*a+a*a))]])+'取 x = [1,2,3,4] × 缩放倍数 + 偏移，忽略 ε。'
+ case 'act':{let f=[x=>Math.max(0,x),x=>.5*x*(1+Math.tanh(sq(2/Math.PI)*(x+.044715*x**3))),x=>x/(1+Math.exp(-x))],n=['ReLU','GELU','SiLU']
+ return plot(f,-5,5,n,'函数值曲线。下表用中心差分近似导数。')+tb(['函数','值','梯度'],f.map((g,i)=>[n[i],fmt(g(a)),!i&&!a?'不可导':fmt((g(a+.00001)-g(a-.00001))/.00002)]))}
+ case 'systolic':return tb(['行 / 列',0,1,2,3],seq(4).map(i=>[i,...seq(4).map(j=>{let t=a-1-i-j;return t<0||t>=4?'·':'k='+t})]))+'标为 k 的单元正在将 A[i,k] × B[k,j] 加到 C[i,j]。'
+ case 'tile':return '<p>对左上角的输出块 C[0:2,0:2]，本轮加上</p><b>A[0:2,'+(2*a-2)+':'+2*a+'] × B['+(2*a-2)+':'+2*a+',0:2]</b><p>已经完成 '+a+' / 4 轮。每个输出元素累加了 '+a*2+' 项。</p>'
+ case 'bank':{let banks=seq(32).map(i=>i*a%32);return '按线程编号排列的 bank<br>'+banks.join(' · ')+met([['命中 bank 数',new Set(banks).size],['冲突倍数',32/new Set(banks).size]])}
+ case 'overlap':{let t=Math.min(a,b)*c/100;m=[['串行 · ms',a+b],['重叠后 · ms',a+b-t],['加速倍数',(a+b)/(a+b-t)]];p='<div class="track"><b style="width:'+100*a/(a+b)+'%">计算</b><b style="background:#99603c;margin-left:'+100*(a-t)/(a+b)+'%;width:'+100*b/(a+b)+'%">通信</b></div>';break}
+ case 'mask':return tb(['offset','可访问','操作'],seq(4).map(i=>[4*a+i,4*a+i<10?'True':'False',4*a+i<10?'读写':'屏蔽']))
+ case 'sp':{let x=a*b*4096*32/2**30,y=d*5*32*a/4096;m=[['无 TP · GiB',x*(34+y)],['TP · GiB',x*(10+(24+y)/c)],['TP + SP · GiB',x*(34+y)/c]];break}
+ case 'ra':return tb(['设备','常驻查询','本轮到达','需计算的键块'],seq(4).map(i=>['GPU '+i,'Q'+i,'KV'+((i-a+4)%4),(i-a+4)%4>i?'因果遮罩跳过':'参与计算']))+'每轮沿 0 → 1 → 2 → 3 → 0 轮转一块 KV。'
+ case 'causal':return tb(['设备','可见的 Q-K 对数'],seq(4).map(i=>[i,fmt(i*a*a+a*(a+1)/2)]))
+ case 'power':p=plot([x=>b?Math.log10(10)-a*x:10*x**(-a)],b?0:1,b?3:100,['Excess loss'],b?'两轴均取以 10 为底的对数。':'横轴为相对规模，纵轴为 10x⁻ᵅ。');m=[['扩大十倍后的降幅 · %',100*(1-10**(-a))],['减半所需规模倍数',2**(1/a)]];break
+ case 'mean':p=plot([x=>Math.exp(-x*x*a/2)],-2,2,['相对密度'],'正态总体，σ² = 1，曲线峰值统一设为 1。');m=[['MSE',1/a],['RMSE',1/sq(a)]];break
+ case 'cross':return plot([x=>10**(-a*x),x=>1.7*10**(-b*x)],0,4,['A','B'],'横轴为相对规模的 log₁₀，初始误差取 1 与 1.7。')
+ case 'iso':{let C=10**a,N=(.34*406.4/(.28*410.7)*(C/6)**.28)**(1/.62),D=C/(6*N)
+ p=plot([x=>loss(N*2**x,D/2**x)],-4,4,['预测 loss'],'横轴为模型大小相对最优规模的 log₂，固定 C ≈ 6ND。');m=[['最优 N · B',N/1e9],['当前 N · B',N*b/1e9],['当前 D · B',D/b/1e9],['当前 loss',loss(N*b,D/b)],['最优 loss',loss(N,D)]];break}
+ case 'wsd':{let v=seq(a).map(i=>100*b**i),t=v.reduce((x,y)=>x+y),s=v[a-1]*(1-c/100)+t*c/100;m=[['各终点 · 步',str(v)],['独立训练',t],['共享稳定主线',s],['节约比例 · %',100*(1-s/t)]];break}
+ case 'ellipse':return '<svg viewBox="0 0 480 200"><circle cx="100" cy="100" r="51" fill="var(--tint)" stroke="var(--accent)"/><text x="205" y="105">→</text><ellipse cx="350" cy="100" rx="'+a*18+'" ry="'+b*18+'" fill="var(--tint)" stroke="var(--accent)"/></svg>左图为单位圆，右图按轴比单独缩放。'+met([['条件数',Math.max(a,b)/Math.min(a,b)]])
+ case 'orth':return tb(['奇异值','第一项','第二项','第三项'],[['原矩阵',3,1,.1],['当前矩阵',...a?[1,1,1]:[3,1,.1]]])
+ case 'newton':{let x=a;return tb(['迭代','σ'],seq(b+1).map(t=>{if(t)x=(3*x-x**3)/2;return[t,fmt(x)]}))}
+ case 'length':return tb(['候选','目标概率','得分'],[['A','0.4',fmt(Math.log(.4))],['B','0.6 × 0.6',fmt(Math.log(.6)*(a?1:2))]])+'得分最高的候选为 '+(a?'B':'A')+'。'
+ case 'bloom':{let v=seq(10).map(i=>+(!!((a&&[1,3,6].includes(i))||(b&&[2,4,7].includes(i)))));return 'A 置位 1、3、6，B 置位 2、4、7。位图从 0 开始。<p>'+v.join('　')+'</p>查询 C 的位置 1、4、6。'+(v[1]*v[4]*v[6]?'全部为 1，出现假阳性。':'含有 0，确定不存在。')}
+ case 'shingle':case 'jacc':{let f=s=>{let t=s.trim().split(/\s+/);return new Set(seq(Math.max(0,t.length-a+1)).map(i=>t.slice(i,i+a).join(' ')))},A=f(b||'the cat sat on the mat'),B=f(c||''),I=[...A].filter(x=>B.has(x)).length,U=A.size+B.size-I
+ let show=(s,t)=>[...s].map(v=>t.has(v)?'<b>'+esc(v)+'</b>':esc(v)).join(' / ')
+ return k==='shingle'?show(A,B)+'　不同片段数 '+A.size:'A　'+show(A,B)+'<br>B　'+show(B,A)+'<p>交集 '+I+'，并集 '+U+'。'+(U?'Jaccard = '+fmt(I/U):'没有生成片段，请减小 k。')+'</p>'}
+ }
+ return p+met(m)
+}
+
+sim('sim95',(a,b,c,d,e)=>demo('power',a,b,c,d));
+sim('sim233',(a,b,c,d,e)=>demo('mean',a,b,c,d));
+sim('sim307',(a,b,c,d,e)=>met([['样本增加十倍后间距降幅 · %',100*(1-10**(-1/a))],['间距减半所需样本倍数',2**a]]));
+sim('sim489',(a,b,c,d,e)=>met([['等效数据量倍数',a**(1/b)]]));
+sim('sim561',(a,b,c,d,e)=>met([['已处理 · B',a],['有效 · B',1+b*(1-Math.exp(-(a-1)/b))]]));
+sim('sim673',(a,b,c,d,e)=>demo('cross',a,b,c,d));
+sim('sim759',(a,b,c,d,e)=>met([['近似隐藏宽度',Math.sqrt(1e9/(12*a))]]));
+sim('sim890',(a,b,c,d,e)=>met([['Batch Size',2**a],['所需步数',1000*(1+1024/2**a)],['处理样本 · M',1000*(2**a+1024)/1e6]]));
+sim('sim1016',(a,b,c,d,e)=>met([['预测 loss',loss(a*1e9,b*1e9)],['计算量 · 10²¹ FLOPs',6*a*b/1000]]));
+sim('sim1196',(a,b,c,d,e)=>demo('iso',a,b,c,d));
+sim('sim1324',(a,b,c,d,e)=>met([['Kaplan 模型倍数',a**0.73],['Kaplan 数据倍数',a**0.27],['等指数模型和数据各增长',Math.sqrt(a)]]));
+sim('sim1431',(a,b,c,d,e)=>demo('iso',a,b,c,d))
+})();
+})()</script><script>(()=>{const $=x=>document.querySelector(x),all=x=>[...document.querySelectorAll(x)],root=document.documentElement;
+window.addEventListener('beforeprint',()=>{for(const n of all('details:not([open])')){n.dataset.printOpen='1';n.open=true}});window.addEventListener('afterprint',()=>{for(const n of all('details[data-print-open]')){n.open=false;delete n.dataset.printOpen}});
+all('.program>button').forEach(b=>b.onclick=async()=>{let p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(p);b.textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}})
+for(let panel of all('aside:not(.lab)')){
+let fields=[...panel.querySelectorAll('input,select')],init=fields.map(e=>e.value),out=panel.querySelector('output')
+function update(){
+let x=fields.map(e=>+e.value);out.textContent='请检查输入，长度和批量须为正整数，接受率范围为 0–100%。'
+if(fields.some((e,i)=>!e.value||x[i]<0||!Number.isFinite(x[i])||x[i]>1e10))return
+let f=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:3})
+if(panel.id==='calc'){
+let [B,S,K,n,w,c,h,b]=x;if(!B||!S||!w||!c||!Number.isInteger(B)||!Number.isInteger(S))return
+n=n||(2*32000*5120+40*(3*5120*13824+2*5120*128*(40+K)))/1e9
+let A=n*h/8,m=2*40*K*128*S*b/8/1e9,M=A+B*m,t=M/w
+out.innerHTML='参数 '+f(n)+' B（十亿） · 权重 '+f(A)+' GB · KV '+f(B*m)+' GB<br>总占用 <b>'+f(M)+' GB</b>　'+(M>c?'超出容量，以下仅为假设值':'未超容量，尚未预留工作区')+'<br>最多 '+Math.max(0,Math.floor((c-A)/m))+' 条 · 单步 '+f(t)+' ms<br>单人 '+f(1000/t)+' token/s · 全卡 <b>'+f(1000*B/t)+' token/s</b><br>每人至少 50 token/s 时，容量与带宽合计最多允许 <b>'+Math.max(0,Math.floor((Math.min(c,20*w)-A)/m))+' 人</b>'
+}else{
+let [k,a,d,v,t,r]=x;if(!Number.isInteger(k)||!k||a>100||!v||!t)return
+let y=a===100?k+1:(1-(a/100)**(k+1))/(1-a/100),ms=(k*d+v+r)/y
+out.textContent='平均提交 '+f(y)+' 词 / 轮　·　每词 '+f(ms)+' ms　·　相对速度 '+f(t/ms)+' ×（低于 1 表示变慢）'
+}}
+panel.oninput=update;panel.querySelector('button').onclick=()=>{fields.forEach((e,i)=>e.value=init[i]);update()};update()}
+
+function lab(id,fn,valid){
+let panel=document.getElementById(id);if(!panel)return
+let fields=[...panel.querySelectorAll('input')],out=panel.querySelector('output'),bars=panel.querySelector('.bars'),sel=panel.querySelector('select'),labels=fields.map(x=>x.parentElement.textContent)
+let fmt=n=>Math.abs(n)>1e10||(n!==0&&Math.abs(n)<.0001)?n.toExponential(3):n.toLocaleString('zh-CN',{maximumFractionDigits:5})
+function calc(){
+let v=fields.map(x=>+x.value);out.textContent='请检查数值范围，数量取正整数，比例不超过 100%。';bars.replaceChildren()
+if(fields.some(x=>!x.value||!x.checkValidity()))return
+if(!valid(...v)){out.textContent=({lab4:'每次激活的专家数不能超过专家总数。',lab6:'拆分流量至少含读与写两份。',lab11:'退火阶段须短于总预算。',lab103:'每头宽度需为偶数，平面编号不能超过其一半。',lab109:'服务已用尽预算，请增大总计算或降低服务开销。',lab212:'准确率差不能大于不一致比例。',lab113:'没有保留下来的文档，比例无定义。',lab114:'未选出任何文档，精确率无定义。',lab216:'有效位置不能超过槽位数乘以总步数。',lab118:'深度请设置在 1 至 1000 之间。',lab218:'在给定假设下不会出现该失败记录，请更改命中率或成功率。',lab213:'两组都没有合格文档，召回率无定义。',lab219:'依赖链时长不能超过给定三项串行总时长。'})[id]||'请检查输入组合。';return}
+let rows=fn(...v);if(rows.some(x=>!Number.isFinite(x[1]))){out.textContent='结果超出数值范围，请缩小输入。';return}
+out.innerHTML=rows.map(([l,n])=>'<div><span>'+l+'</span><b>'+fmt(n)+'</b></div>').join('')
+let j=+sel.value,axis=+panel.querySelector('.axis').value,sets=[]
+for(let f of [.25,.5,1,1.5,2]){let p=v.slice();p[axis]=fields[axis].step==='1'?Math.max(1,Math.round(v[axis]*f)):v[axis]*f
+if(p[axis]>+fields[axis].max||!valid(...p)||sets.some(i=>i[0]===p[axis]))continue
+let y=fn(...p)[j][1];if(Number.isFinite(y))sets.push([p[axis],y])}
+let max=Math.max(...sets.map(x=>Math.abs(x[1])),1e-20);for(let [k,n] of sets){let row=document.createElement('div');row.innerHTML=labels[axis]+' '+fmt(k)+'　→　<span>'+fmt(n)+'</span><i style="width:'+100*Math.abs(n)/max+'%;opacity:'+(k===v[axis]?1:.4)+'"></i>';bars.append(row)}
+}
+panel.oninput=calc;panel.querySelector('button').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);panel.querySelectorAll('select').forEach(e=>e.selectedIndex=0);calc()};calc()}
+for(let w of all('.bench')){
+let tab=w.querySelector('select'),steps=JSON.parse(w.dataset.points),cards=[...w.querySelectorAll('.trace')],buttons=w.querySelectorAll('button')
+function draw(j){
+ tab.selectedIndex=j;buttons[0].disabled=j===0;buttons[1].disabled=j===steps.length-1;
+ cards.forEach((card,k)=>{card.querySelector('b').textContent=steps[j][k+1];card.querySelectorAll('circle').forEach((c,i)=>{c.classList.toggle('pin',i===j);c.setAttribute('r',i===j?7:4)})})
+}
+tab.onchange=()=>draw(tab.selectedIndex);buttons.forEach((el,k)=>el.onclick=()=>draw(tab.selectedIndex+(k?1:-1)))
+for(let chart of w.querySelectorAll('svg'))chart.onclick=e=>{let bounds=chart.getBoundingClientRect(),v=((e.clientX-bounds.left)*580/bounds.width-116)/424;draw(Math.max(0,Math.min(steps.length-1,Math.round(v*(steps.length-1)))))}
+draw(Math.floor((steps.length-1)/2))
+}
+lab('lab1',(a,b,c,d)=>[['训练位置（百万）',a/b],['嵌入参数（百万）',c*d/1e6],['词表投影（TFLOPs）',2*a*c*d/b/1e6]],(a,b,c,d)=>true);
+lab('lab101',(a,b,c,d)=>[['完整分数表 MiB',2*a*c/1048576],['按位置分块 MiB',2*Math.min(a/d,1)*d*c/1048576],['投影 GFLOPs',2*a*b*c/1e9],['共享词表权重 MiB',2*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab2',(a,b,c,d)=>[['训练状态 GB',16*a/1000],['单层概率 GB',2*b*c*c*d/1e9],['八层与状态 GB',16*a/1000+16*b*c*c*d/1e9]],(a,b,c,d)=>true);
+lab('lab102',(a,b,c,d)=>[['全部激活 GiB',a*c/1024],['分段激活 GiB',(Math.ceil(a/b)+Math.min(a,b))*c/1024],['分段总量 GiB',d+(Math.ceil(a/b)+Math.min(a,b))*c/1024]],(a,b,c,d)=>true);
+lab('lab3',(a,b,c,d)=>[['每层前馈参数',3*a*b],['每层标准注意力参数',4*a*a],['共享词表总参数（百万）',(c*(3*a*b+4*a*a)+a*d)/1e6]],(a,b,c,d)=>true);
+lab('lab103',(a,b,c,d)=>[['角频率',b**(-2*(c-1)/a)],['周期位置数',2*Math.PI*b**(2*(c-1)/a)],['相位差弧度',d*b**(-2*(c-1)/a)],['同向单位向量点积',Math.cos(d*b**(-2*(c-1)/a))]],(a,b,c,d)=>a%2===0 && c<=a/2);
+lab('lab4',(a,b,c,d)=>[['路由专家总量（百万）',a*c],['每词激活（百万）',b*c],['平均分派行数每专家',d*b/a]],(a,b,c,d)=>a>=b);
+lab('lab104',(a,b,c,d)=>[['递推状态 KiB',4*a*(b+1)*d/1024],['窗口缓存 KiB',2*(a+b)*c*d/1024],['容量相等的窗口',2*a*(b+1)/(a+b)]],(a,b,c,d)=>true);
+lab('lab5',(a,b,c,d)=>[['算术强度',c/d],['算力时间 ms',c/a],['带宽时间 ms',d/b],['理想下界 ms',Math.max(c/a,d/b)]],(a,b,c,d)=>true);
+lab('lab105',(a,b,c,d)=>[['拆分流量 MB',7*a*a*b/1e6],['融合流量 MB',2*a*a*b/1e6],['串行拆分微秒',3*d+7*a*a*b/(c*1000)],['串行融合微秒',d+2*a*a*b/(c*1000)]],(a,b,c,d)=>true);
+lab('lab6',(a,b,c,d)=>[['拆分流量 MB',a*b*d],['融合流量 MB',2*a*b],['理想节约 ms',a*b*(d-2)/c]],(a,b,c,d)=>d>=2);
+lab('lab106',(a,b,c,d)=>[['二次幂块宽',2**Math.ceil(Math.log2(a))],['有效槽百分比',100*a/(2**Math.ceil(Math.log2(a)))],['每线程平均槽位',2**Math.ceil(Math.log2(a))/(32*d)],['理想输入输出 MiB',2*a*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab7',(a,b,c,d)=>[['每卡发送 MB',2*(a-1)*b/a],['延迟项 ms',2*(a-1)*d/1000],['总时间 ms',2*(a-1)*(d/1000+b/a/c)]],(a,b,c,d)=>true);
+lab('lab107',(a,b,c,d)=>[['算法 GB每秒',1000*b/c],['环归一化 GB每秒',2000*(a-1)*b/(a*c)],['每卡发送 GB',2*(a-1)*b/a],['固定延迟毫秒',2*(a-1)*d/1000]],(a,b,c,d)=>true);
+lab('lab8',(a,b,c,d)=>[['完整复制 GB',16*a+c+d],['阶段一 GB',(4+12/b)*a+c+d],['阶段二 GB',(2+14/b)*a+c+d],['全分片 GB',16*a/b+c+d]],(a,b,c,d)=>true);
+lab('lab108',(a,b,c,d)=>[['临界本地位置',1000*a/b],['完整块计算 ms',4*c*c*d/(a*1e9)],['单块传输 ms',4*c*d/(b*1e6)],['两者可重叠后 ms',Math.max(4*c*c*d/(a*1e9),4*c*d/(b*1e6))]],(a,b,c,d)=>true);
+lab('lab9',(a,b,c,d)=>[['参数扩大倍数',a**(c/(b+c))],['数据扩大倍数',a**(b/(b+c))],['新参数十亿',d*a**(c/(b+c))]],(a,b,c,d)=>true);
+lab('lab109',(a,b,c,d)=>[['推理支出',2*b*c],['可训练位置十亿',(a-2*b*c)/(6*c)],['剩余训练预算百分数',100*(1-2*b*c/a)]],(a,b,c,d)=>a>2*b*c);
+lab('lab11',(a,b,c,d)=>[['独立训练',a+b+c],['复用后成本',Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100],['节约百分比',100*(1-(Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100)/(a+b+c))]],(a,b,c,d)=>d<100);
+lab('lab111',(a,b,c,d)=>[['总更新步数',Math.ceil(1000*a/b)],['预热占比百分数',100*c/Math.ceil(1000*a/b)],['总训练分钟',Math.ceil(1000*a/b)*d/60000],['每秒位置',1e6*b/d]],(a,b,c,d)=>true);
+lab('lab211',(a,b,c,d)=>[['估算噪声尺度',a*c/b],['批量相对临界倍数',d*b/(a*c)],['二次模型相对进展 %',100*d/(d+a*c/b)]],(a,b,c,d)=>true);
+lab('lab12',(a,b,c,d)=>[['平均损失',a/b],['perplexity',Math.exp(a/b)],['每字节比特',a/c/Math.LN2]],(a,b,c,d)=>true);
+lab('lab112',(a,b,c,d)=>[['甲准确率百分数',40+0.5*a],['乙准确率百分数',65+0.2*a],['甲预期损失',b*(a/100*.10*c+(1-a/100)*.60*d)],['乙预期损失',b*(a/100*.15*c+(1-a/100)*.35*d)]],(a,b,c,d)=>true);
+lab('lab212',(a,b,c,d)=>[['标准误百分点',100*Math.sqrt((b/100-(c/100)**2)/a)],['正态近似半宽百分点',196*Math.sqrt((b/100-(c/100)**2)/a)],['估计所需题数',Math.ceil(1.96**2*(b/100-(c/100)**2)/(d/100)**2)]],(a,b,c,d)=>c<=b);
+lab('lab13',(a,b,c,d)=>[['长文篇数占比 %',100*a/(a+c)],['长文 token 占比 %',100*a*b/(a*b+c*d)],['截到128后占比 %',100*a*Math.min(b,128)/(a*Math.min(b,128)+c*Math.min(d,128))]],(a,b,c,d)=>true);
+lab('lab113',(a,b,c,d)=>[['预计保留技术文档',d*a*b/10000],['预计保留其他文档',d*(100-a)*c/10000],['保留后技术占比百分数',100*a*b/(a*b+(100-a)*c)]],(a,b,c,d)=>a*b+(100-a)*c>0);
+lab('lab213',(a,b,c,d)=>[['合格保留万篇',a*c/100],['漏掉合格万篇',b*d/100],['原始总体合格率 %',100*(a*c+b*d)/(100*(a+b))],['估算召回率 %',100*a*c/(a*c+b*d)]],(a,b,c,d)=>a*c+b*d>0);
+lab('lab14',(a,b,c,d)=>[['候选概率 %',100*(1-(1-(a/100)**c)**b)],['签名长度',b*c],['全部配对数',d*(d-1)/2]],(a,b,c,d)=>true);
+lab('lab114',(a,b,c,d)=>[['合格保留',a*b*c/10000],['误收数量',a*(100-b)*d/10000],['保留中合格百分数',100*b*c/(b*c+(100-b)*d)]],(a,b,c,d)=>b*c+(100-b)*d>0);
+lab('lab214',(a,b,c,d)=>[['大模型遍数',a*b/(100*c)],['直接缩小的遍数',a*b/(100*c*d)],['同步缩小后的库容量 M',1000*c/d],['同步缩小的遍数',(a/d)*b/100/(c/d)]],(a,b,c,d)=>true);
+lab('lab15',(a,b,c,d)=>[['相对偏好分数',c*Math.log(a/b)],['预测胜率 %',100/(1+(b/a)**c)],['DPO 损失',Math.log1p((b/a)**c)]],(a,b,c,d)=>true);
+lab('lab115',(a,b,c,d)=>[['全局逐位置损失',(a*b+c*d)/(a+c)],['等批次权重损失',(b+d)/2],['第一批位置权重百分数',100*a/(a+c)]],(a,b,c,d)=>true);
+lab('lab215',(a,b,c,d)=>[['短答总对数提升',a*Math.log(c)],['长答总对数提升',b*Math.log(d)],['总和差',a*Math.log(c)-b*Math.log(d)],['均值差',Math.log(c)-Math.log(d)]],(a,b,c,d)=>true);
+lab('lab16',(a,b,c,d)=>[['至少答对一次 %',100*(1-(1-a/100)**b)],['混合组比例 %',100*(1-(1-a/100)**b-(a/100)**b)],['生成 token 总数',b*c*d]],(a,b,c,d)=>true);
+lab('lab116',(a,b,c,d)=>[['真梯度',a/100*(1-a/100)],['成功时估计',(1-b/100)*(1-a/100)],['失败时估计',a*b/10000],['梯度方差',a/100*(1-a/100)*(1-b/100-a/100)**2]],(a,b,c,d)=>true);
+lab('lab216',(a,b,c,d)=>[['槽位利用百分数',100*c/(a*b)],['批时间秒',b*d/1000],['有效位置每秒',1000*c/(b*d)],['空置槽位步数',a*b-c]],(a,b,c,d)=>c<=a*b);
+lab('lab17',(a,b,c,d)=>[['补边后图块数',Math.ceil(a/c)*Math.ceil(b/c)],['二乘二合并后',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))],['合并后总位置',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))+d]],(a,b,c,d)=>true);
+lab('lab117',(a,b,c,d)=>[['正样本概率百分数',100/(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))],['近邻概率百分数',100/(1+Math.exp((a-b)/d)+Math.exp((c-b)/d))],['损失',Math.log(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))]],(a,b,c,d)=>true);
+lab('lab217',(a,b,c,d)=>[['长样本逐位置占比 %',100*b/(a+b)],['长样本平方根占比 %',100*Math.sqrt(b)/(Math.sqrt(a)+Math.sqrt(b))],['逐样本占比 %',50]],(a,b,c,d)=>true);
+lab('lab18',(a,b,c,d)=>[['成功率 %',100*(1-(1-a/100)**b)],['平均执行次数',(1-(1-a/100)**b)/(a/100)],['平均串行秒数',c*(1-(1-a/100)**b)/(a/100)]],(a,b,c,d)=>true);
+lab('lab118',(a,b,c,d)=>[['完整树节点',a===1?b+1:(a**(b+1)-1)/(a-1)],['串行秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000],['仅按总工作量的理想秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000/d],['单路径依赖秒数',(b+1)*c/1000]],(a,b,c,d)=>a>=1 && b<=1000);
+lab('lab218',(a,b,c,d)=>[['前提已命中后验 %',100*a*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['继续一次成功率 %',a*b*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['新路线首次成功率 %',a*b/100],['新路线首试每单位成功率 %',a*b/100/(1+d)]],(a,b,c,d)=>100-a+a*(1-b/100)**c>0);
+lab('lab19',(a,b,c,d)=>[['搬回 ms',1000*a/b],['命中时节省 ms',c-1000*a/b],['含一次必付移出后期望节省 ms',d/100*(c-1000*a/b)-1000*a/b]],(a,b,c,d)=>true);
+lab('lab119',(a,b,c,d)=>[['每秒完成任务',a/b],['每秒成功任务',a*c/(100*b)],['每度电成功任务',36*a*c/(b*d)],['每次尝试能耗焦耳',1000*d*b/a]],(a,b,c,d)=>true);
+lab('lab219',(a,b,c,d)=>[['顺序模型毫秒',a+b+c],['资源下界毫秒',Math.max(a,b,c)],['合并下界毫秒',Math.max(a,b,c,d)],['理想加速上限',(a+b+c)/Math.max(a,b,c,d)]],(a,b,c,d)=>d<=a+b+c);
+;(()=>{
+const el=id=>document.getElementById(id),slider=el('floor');
+function plot(e){let k=(2.5-e)/(3-e);return Array.from({length:101},(_,j)=>(j?'L':'M')+(73+318*j/100)+' '+(29+164*(3-e)*(1-k**(j/50)))).join(' ')}
+function update(){let e=Number(slider.value),k=(2.5-e)/(3-e),v=e+(2.5-e)*k,y=29+164*(3-v);el('curve').setAttribute('d',plot(e));el('pt').setAttribute('cy',y);el('pred').setAttribute('y',y-16);el('pred').textContent=el('value').textContent=v.toFixed(3);el('ex').textContent=(-Math.log(k)/Math.log(4)).toFixed(3);el('e').textContent=e.toFixed(1)}
+el('ref').setAttribute('d',plot(0));slider.oninput=update;el('reset').onclick=()=>{slider.value=2;update()};update()
+})()
+})()</script><script>
+(()=>{
+const ns='http://www.w3.org/2000/svg',els=[...document.querySelectorAll('figure.schema svg')],initial=els.map(s=>s.innerHTML),views=els.map(s=>s.getAttribute('viewBox')),small=matchMedia('(max-width:700px)')
+function render(){
+ els.forEach((s,i)=>{
+  s.innerHTML=initial[i];s.setAttribute('viewBox',views[i]);if(!small.matches)return;
+  const boxes=[...s.querySelectorAll('rect')],count=boxes.length,branch=views[i].endsWith('302')
+  let nodes=boxes.map(r=>[r,r.nextElementSibling,r.nextElementSibling.nextElementSibling])
+  s.replaceChildren()
+  let pos=branch?[0,1,2,3]:count==6?[0,1,2,5,4,3]:[0,1,2,3]
+  s.setAttribute('viewBox','0 0 340 '+(count*94-20))
+  for(let [row,j] of pos.entries()){
+   let [r,t,u]=nodes[j],y=2+row*94;
+   r.setAttribute('x',25);r.setAttribute('width',290);r.setAttribute('y',y)
+   for(let [a,v] of [[t,27],[u,53]]){a.setAttribute('x',170);a.setAttribute('y',y+v)}
+   s.append(r,t,u)
+   for(let a of [t,u])if(a.getComputedTextLength()>276){a.setAttribute('textLength',274);a.setAttribute('lengthAdjust','spacingAndGlyphs')}
+   if(row==0||branch)continue
+   let arrow=document.createElementNS(ns,'path')
+   arrow.setAttribute('d','M170 '+(y-24)+'v20m-5 -6 5 6 5 -6')
+   arrow.setAttribute('stroke',row>=3&&count==6?'var(--red)':'var(--a)');arrow.setAttribute('stroke-width','2');arrow.setAttribute('fill','none');s.append(arrow)
+  }
+  if(branch){let fork=document.createElementNS(ns,'path')
+  fork.setAttribute('d','M25 37H9V225H22m-5 -5 5 5 -5 5 M9 131H22m-5 -5 5 5 -5 5 M315 131H331V319H318m5 -5 -5 5 5 5 M315 225H331')
+  fork.setAttribute('fill','none');fork.setAttribute('stroke','var(--a)');fork.setAttribute('stroke-width','2.2');s.append(fork)}
+ })
+}
+small.addEventListener('change',render);render()
+})()
+</script>
+</body></html>

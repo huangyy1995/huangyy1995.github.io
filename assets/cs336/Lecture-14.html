@@ -1,0 +1,1190 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 14 · Data Processing &amp; Mixtures　·　CS336</title><style>:root{--bg:#fff;--text:#202122;--quiet:#62666b;--soft:#f6f7f7;--line:#e3e6e6;--accent:#096c62;--tint:#e7f5ef;color-scheme:light}
+:root.dark{--bg:#1d1e20;--text:#ececed;--quiet:#b3b7bc;--soft:#27292b;--line:#404447;--accent:#80dbbb;--tint:#263e39;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:72px}body{font:17px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--bg);margin:0;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:4px}#read{height:2px;position:fixed;top:0;left:0;z-index:5;background:var(--accent)}
+header{height:53px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;display:flex;align-items:center;gap:22px;font-size:14px;letter-spacing:.025em;padding:0 4vw}header span{color:var(--quiet);margin-right:auto}header a{text-decoration:none}
+main{display:grid;grid-template-columns:245px minmax(0,744px);gap:6%;max-width:1180px;padding:0 28px;margin:auto}nav{height:calc(100vh - 53px);position:sticky;top:53px;overflow:auto;scrollbar-width:thin;padding:25px 12px 48px 0;background:var(--bg);z-index:2}nav a{display:block;color:var(--quiet);text-decoration:none;font-size:13px;margin:3px 0;padding:4px 8px 4px 19px;line-height:1.55;border-radius:5px}nav .group{font-size:14px;font-weight:650;color:var(--text);padding-left:8px;margin-top:15px}nav a:hover,nav .active{background:var(--tint);color:var(--accent)}[hidden]{display:none!important}
+#find{width:100%;font:inherit;font-size:14px;padding:8px 10px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px}#menu{display:none}
+article{padding:40px 0 105px;min-width:0}h1,h2,h3,h4{line-height:1.44;text-wrap:pretty;letter-spacing:-.016em}h1{font-size:clamp(26px,3vw,33px);margin:0 0 25px}h2{font-size:25px;margin:50px 0 20px;padding-top:30px;border-top:1px solid var(--line)}h3{font-size:21px;margin:37px 0 17px}h4{font-size:17px;margin:24px 0 10px}p{margin:14px 0}blockquote{margin:22px 0;border-left:4px solid var(--line);padding:0 0 0 19px}ul{padding-left:1.6em}li{margin:5px 0}
+.wrap,.math,pre{overflow-x:auto;max-width:100%}.math{padding:6px 0;margin:16px 0;line-height:1.55}.math math{font-size:1.15em;min-width:max-content;margin:auto}.inline math{font-size:1.05em}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;margin:8px 0 18px;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;min-width:70px;word-break:normal;overflow-wrap:normal}th,.answer tr:first-child{font-weight:600}td:first-child,th:first-child{padding-left:2px}td:last-child{padding-right:2px}#overview+div td:last-child{white-space:nowrap;letter-spacing:1px;color:var(--accent)}#overview+div td:first-child{min-width:43px}#overview+div a{text-decoration:none;color:var(--text)}#overview+div a:hover{text-decoration:underline}
+pre,code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;line-height:1.62}code{background:var(--soft);padding:2px 4px;border-radius:5px}.snippet{margin:20px 0;padding:12px 17px 6px;background:var(--soft);border-radius:12px}.snippet button{float:right}small,.note,figcaption{font-size:14px;color:var(--quiet);line-height:1.7}button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;padding:5px 10px}button:hover{background:var(--tint)}
+.lab,figure{margin:20px 0;padding:19px 20px;border:1px solid var(--line);border-radius:12px}figure svg{display:block;min-width:500px;width:100%;font-size:16px;fill:var(--text);text-anchor:middle}figcaption{margin-top:10px}.lab>button{float:right;font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px 22px;clear:both;margin:14px 0}.fields label{font-size:14px;color:var(--quiet)}.fields select,.fields input{width:100%;display:block;margin:4px 0;accent-color:var(--accent)}output{float:right;color:var(--accent);font-weight:650}.answer{font-size:15px}.answer p:last-child{margin-bottom:0}.answer td{white-space:nowrap;min-width:40px}.answer table{margin:0 0 7px}.chip,.timeline i{display:inline-block;background:var(--soft);color:#fff;text-align:center;font-size:14px;min-width:24px;border-radius:4px;padding:3px 0}.array{text-align:center}.array .chip{width:18%;margin:2px}.timeline{display:grid;gap:3px;font-size:13px;align-items:stretch}.timeline span{align-self:center}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--accent);font-weight:550}.end{font-size:14px;line-height:1.8;background:var(--soft);padding:14px 18px;border-radius:8px;margin:25px 0}#origin{color:var(--quiet);font-size:14px}
+@media(max-width:1000px){#menu{display:block}nav{display:none;position:fixed;left:0;width:min(330px,92vw);padding:22px;box-shadow:6px 8px 26px #0002}nav.show{display:block}main{display:block;max-width:800px;margin:auto}}
+@media(max-width:600px){header{gap:9px;font-size:12px}header a{display:none}main{padding:0 19px}article{padding-top:25px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}td,th{padding:9px 7px}figure,.lab{padding:12px}figure figcaption:after{content:"　可横向滑动查看全图";font-size:12px}.fields{grid-template-columns:1fr 1fr;gap:9px}.fields label:only-child{grid-column:1/-1}.fields label{min-width:0}.math math{font-size:1.07em}.lab>button{padding:4px 7px}.answer table{font-size:14px}.answer td{min-width:34px}}
+@media print{header,nav,button,#read{display:none!important}main{display:block}figure,table,.lab,.math{break-inside:avoid}pre{white-space:pre-wrap}.wrap{overflow:visible}figure svg{min-width:0}}
+
+h1{text-wrap:balance}nav .group:first-of-type{margin-top:20px}nav #find{position:sticky;top:0;z-index:1} #overview+div td:nth-child(2){min-width:172px} .fields label{overflow-wrap:anywhere}
+:root{--a:var(--accent);--mut:var(--quiet);--ink:var(--text);--red:#ad502e}html.dark{--red:#ffac83}
+nav a{overflow-wrap:anywhere}nav #find{position:static}#home{display:inline}header span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{gap:14px}
+.pagebody{min-width:0}h1{font-size:clamp(24px,2.6vw,32px)}h2{line-height:1.48}h3{font-weight:670}h4{font-size:18px}strong{font-weight:650}
+.pagebody>section{padding:0;margin:0}.pagebody>section>small,.pagebody>section>.bridge,.pagebody>section>.check{display:none}
+.pagebody section>p{margin:15px 0}.pagebody section table tr:first-child{font-weight:600}.pagebody section p:first-of-type{margin-top:0}
+.pagebody .more{font-size:16px}.more>summary{font-size:17px;line-height:1.65}.more[open]>summary{margin-bottom:22px}.more .check{display:none}
+.lab .answer svg,figure svg{display:block;max-width:100%;width:100%;fill:var(--text)}
+.lab .answer svg{font-size:15px;overflow:visible;max-height:275px}.lab .answer svg text{text-anchor:start}.lab label{display:block}.lab input,.lab textarea,aside input,aside select,.bench select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;width:100%;color:inherit;font-size:15px;min-width:0}input[type=range]{padding:3px 0}.lab input[type=number]{margin-top:3px}.fields label{min-width:0}.lab textarea{min-height:72px;resize:vertical}.lab output{font-size:14px;margin-left:6px}.lab .answer td{white-space:normal;overflow-wrap:anywhere}.lab .answer td:last-child{min-width:100px}.track{margin:16px 0}.track b{display:block;padding:6px;background:#23796e;color:white;border-radius:5px;text-align:center;white-space:nowrap;min-width:44px}
+figure,.eq,.schema,.picture,.bench{overflow:auto}figure svg{font-size:15px}figure.recover{padding:8px}figure.recover svg{min-width:0;text-anchor:start;max-height:650px}figure.recover>div{margin:auto}figure.recover svg text{fill:currentColor}.schema svg{min-width:570px}.legend{font-weight:600;padding:0 0 10px}.schema .picture{overflow-x:auto}.eq{font:19px/1.95 "STIX Two Math",Cambria,Georgia,serif;text-align:center;white-space:pre-wrap;margin:1em auto}.bench,.program,aside{border-radius:12px;padding:16px;margin:24px 0;border:1px solid var(--line);min-width:0;max-width:100%}.program{background:var(--soft);font-size:13px;color:var(--quiet)}.program pre{color:var(--text);font-size:14px}.program button{float:right}.program pre strong{color:var(--accent)}.program details{padding:0;border:0}.program summary{font-size:14px}.program details pre{white-space:pre-wrap}
+aside .fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}aside h3,.bench h3{margin:4px 0 12px}aside output,.bars,aside label{display:block;float:none;white-space:pre-line}aside output{line-height:1.7;padding:14px 0;font-size:16px}aside output div{display:flex;justify-content:space-between;gap:10px}.bars div{display:flex;gap:10px;align-items:center}.bars i{display:block;background:var(--accent);height:9px;border-radius:3px}.bars small{min-width:52px}.bars{margin:18px 0}.bars span{font-size:14px}.bar,.bars div{min-width:0}.bench .trace svg{min-width:0;max-width:100%;cursor:crosshair;width:100%;fill:var(--text)}.bench .trace{max-width:100%;min-width:0}.bench .traces,.bench .curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}.bench .trace b{margin:5px}.bench label{display:block}
+.lab input[type=range]{accent-color:var(--accent)}.navend{display:flex;align-items:center;justify-content:space-between;margin:38px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px}#find{max-width:100%}.end a{word-break:break-word}.hub{display:grid;gap:0}.hub a{display:flex;gap:18px;color:var(--text);text-decoration:none;padding:15px 6px;border-bottom:1px solid var(--line)}.hub a b{color:var(--accent);font-variant-numeric:tabular-nums}.hub a:hover{background:var(--tint)}.hub a span{display:block}.hub small{display:block}
+@media(max-width:600px){.lab .fields,aside .fields{grid-template-columns:1fr 1fr}.lab .answer td{padding:6px 4px}.bench,.program,aside{padding:12px}.fields input{font-size:16px}.schema figcaption:after{content:''}header{gap:9px}header span{font-size:12px}#home{font-size:13px}h3{font-size:19px}figure.recover{border:0;padding:0}.program pre{font-size:13px}table{font-size:14px}}
+@media print{.more:not([open]){display:none}details:not(.more){break-inside:avoid}}
+.boundary{font-size:14px;color:var(--quiet);padding:12px 0;border-top:1px dashed var(--line);margin:36px 0 20px}.pagebody>hr{display:none}.pagebody section>h3,.pagebody section>h4{font-size:18px;line-height:1.6}section figure:not(.schema) svg{font-family:inherit}.pagebody .source{font-size:14px;color:var(--quiet)}.pagebody section svg{max-width:100%}aside .graph{overflow:auto}.graph select{max-width:100%}.graph i{height:7px;background:var(--a);border-radius:6px;display:block}.graph div{font-size:14px;margin:9px 0}.graph svg{width:100%;fill:var(--ink);min-width:305px}.trace>div{display:flex;justify-content:space-between;align-items:baseline}.trace b{color:var(--red);font-family:monospace}.trace circle{fill:var(--a)}.trace circle.pin{fill:var(--red);stroke:var(--bg);stroke-width:2}.trace text{font:16px monospace;fill:var(--mut)}.bench .tip{font-size:14px}.bench select{max-width:100%}.sheet{overflow:auto}.l9curve label{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.l9curve input{width:45%}.l9curve svg{min-width:0;max-width:550px;margin:10px auto;text-anchor:start}.l9curve #pred{text-anchor:middle;fill:var(--red)}#find{position:sticky;top:0}.schema .picture svg{margin:auto}.recover svg{height:auto}.hub a small{font-weight:400}.hub a span{line-height:1.6}.hub a b{font-size:15px;min-width:24px}.hub a strong{font-size:18px}.hub a em{display:block;font-style:normal;font-size:15px;color:var(--quiet);margin:5px 0 0}article a{overflow-wrap:anywhere}nav a[hidden],.hub a[hidden]{display:none!important}.homesearch{padding:12px 15px;border:1px solid var(--line);border-radius:10px;width:100%;font-size:16px;color:var(--text);background:var(--soft)}.bench .trace svg{height:auto}#results{font-size:14px;color:var(--quiet)}#results a{display:block;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}#results a small{display:block}figure.recover svg text{font-size:revert-layer}
+@media(max-width:700px){.schema .picture svg{min-width:0;width:100%;max-width:385px}.schema .legend{margin-bottom:10px}.pagebody .more{font-size:16px}body #start{font-size:24px}.lab .fields label:only-child{grid-column:1/-1}.hub a strong{font-size:16px}.pagebody>.navend{gap:10px}}
+.lab .answer svg text[text-anchor="end"],.trace text[x="540.0"]{text-anchor:end}.trace text[y="132"]{text-anchor:middle}.bench .rail{display:flex;gap:9px;align-items:end}.rail label{flex:1;min-width:0}.rail select{margin-top:5px}.rail button{height:36px}.trace{margin:14px 0}.trace text{font-size:15px}.trace>div{font-size:15px}.sheet table{margin-bottom:12px}.sheet th,.sheet td{min-width:85px}.lab output div{display:flex;justify-content:space-between}.lab output{font-variant-numeric:tabular-nums}.lab .answer svg text[text-anchor="middle"]{text-anchor:middle}.pagebody section figure:not(.schema,.l9curve) svg text[text-anchor="start"]{text-anchor:start}
+header button,header #home{white-space:nowrap;flex:none}header span{min-width:0}header #home{letter-spacing:0}.paper{font-size:14px}.paper+.paper{margin-top:-8px}#driving{font-size:24px}#avquant .answer svg{margin:5px auto 12px}.program pre,.snippet pre{clear:both;padding-top:8px}.pagebody .lab .answer{overflow-x:auto}nav{scroll-padding-top:54px}html.dark .recover svg text{fill:currentColor}.lab .graph .bars div{display:flex;flex-wrap:nowrap}.lab .graph .bars span{min-width:56px}.lab .graph .bars small{min-width:70px}
+@media(max-width:480px){header{padding:0 10px;gap:8px}header button{padding:4px 7px}header span{font-size:11px}header #home{font-size:12px}#driving{font-size:21px}.lab .graph .bars div{gap:5px}.pagebody .lab .answer svg{min-width:300px}}
+</style></head><body><div id="read"></div><header><button id="menu">目录</button><a id="home" href="index.html">CS336　/　14 / 19</a><span>筛选、去重与数据混合</span><a href="#extra">课后实验</a><button id="tone">深浅色</button></header><main><nav aria-label="章节目录"><input id="find" placeholder="查找章节" type="search" aria-label="查找章节"><a href="#topic1" class="group">课程整体框架</a><a href="#topic2" class="group">一　Data Transformation</a><a href="#topic3" class="minor">1. 数据处理本质上是分布变换</a><a href="#topic4" class="minor">2. Transformation 为什么是有损的？</a><a href="#topic5" class="group">二　Data Filtering</a><a href="#topic6" class="minor">3. 如何定义一个通用的 Filtering Problem？</a><a href="#topic7" class="minor">4. Rule-based Filtering</a><a href="#topic8" class="minor">5. Model-based Filtering</a><a href="#topic9" class="minor">6. 为什么很多数据过滤器使用 fastText？</a><a href="#topic10" class="minor">7. Density Ratio：分类器到底学到了什么？</a><a href="#topic11" class="minor">8. Filtering 与 Importance Sampling</a><a href="#topic12" class="group">三　Deduplication</a><a href="#topic13" class="minor">9. 为什么需要数据去重？</a><a href="#topic14" class="minor">10. Exact Duplicate 与 Near Duplicate</a><a href="#topic15" class="group">四　Exact Deduplication</a><a href="#topic16" class="minor">11. Hash Function</a><a href="#topic17" class="minor">12. Hash Collision</a><a href="#topic18" class="minor">13. 大规模 Exact Deduplication 的内存问题</a><a href="#topic19" class="group">五　Bloom Filter</a><a href="#topic20" class="minor">14. 为什么需要 Bloom Filter？</a><a href="#topic21" class="minor">15. Bloom Filter 的工作原理</a><a href="#topic22" class="minor">16. False Positive Rate 推导</a><a href="#topic23" class="group">六　Near Deduplication 与 Jaccard Similarity</a><a href="#topic24" class="minor">17. 为什么普通 Hash 无法处理 Near Duplicate？</a><a href="#topic25" class="minor">18. Shingling</a><a href="#topic26" class="minor">19. Jaccard Similarity</a><a href="#topic27" class="minor">20. Jaccard Similarity 的计算实例</a><a href="#topic28" class="minor">21. Jaccard 的局限性</a><a href="#topic29" class="minor">22. 为什么不能直接对所有文档计算 Jaccard？</a><a href="#topic30" class="group">七　MinHash</a><a href="#topic31" class="minor">23. MinHash 的核心思想</a><a href="#topic32" class="minor">24. MinHash 的数学证明</a><a href="#topic33" class="minor">25. 如何利用多个 Hash Function 估计相似度？</a><a href="#topic34" class="group">Estimated Jaccard = 5/8 = 0.625</a><a href="#topic35" class="minor">26. MinHash 的估计误差</a><a href="#topic36" class="minor">27. MinHash 的 Python 实现</a><a href="#topic37" class="group">八　Locality Sensitive Hashing（LSH）</a><a href="#topic38" class="minor">28. MinHash 解决了问题吗？</a><a href="#topic39" class="minor">29. MinHash LSH 的 Banding 方法</a><a href="#topic40" class="minor">30. LSH 的概率推导</a><a href="#topic41" class="minor">31. 为什么 LSH 会形成 S-shaped Curve？</a><a href="#topic42" class="minor">32. 如何理解 Band 与 Row 的作用？</a><a href="#topic43" class="minor">33. 固定 Signature Length，如何选择参数？</a><a href="#topic44" class="minor">34. LSH 的代码实现</a><a href="#topic45" class="group">九　Data Mixing</a><a href="#L14-s15" class="minor">35. 去重簇如何决定哪些文档能一起进入验证集？</a><a href="#L14-s16" class="minor">36. 总预算固定，怎样把读不完和读太多同时算进去？</a><a href="#L14-s17" class="minor">37. 小模型调配比，为什么要故意把好数据藏掉一部分？</a><a href="#L14-s18" class="minor">38. 回归预测的最优点，为什么往往最需要怀疑？</a><a href="#L14-s6" class="minor">39. 合成数据究竟增加了什么？</a><a href="#L14-s19" class="minor">40. 教师一次答对十六次，学生真的多学十六件事吗？</a><a href="#L14-s20" class="minor">41. 把软件仓库变成题库，怎样确定一道题真的成立？</a><a href="#L14-s23" class="minor">42. 上线前再做一次反事实测试</a><a href="#check" class="group">留一个问题</a><a href="#extra" class="group">课后实验与补充推导</a><a href="#L14-s1" class="minor">先把文档读对，再做分类</a><a href="#L14-s8" class="minor">一次抽取失误，为什么会一路传到模型评测？</a><a href="#L14-s9" class="minor">用一个分类器找出目标分布，究竟在估计什么？</a><a href="#L14-s10" class="minor">KenLM、fastText 和人工规则怎样配合？</a><a href="#L14-s11" class="minor">十万页里只有一千页可用，误报 2% 算多吗？</a><a href="#L14-s2" class="minor">精确去重、近似去重和污染检测</a><a href="#L14-s12" class="minor">一个 64 位数字可以当作永久身份吗？</a><a href="#L14-s3" class="minor">MinHash 的碰撞概率为什么等于相似度？</a><a href="#L14-s13" class="minor">把一句话改一个词，Jaccard 会掉多少？</a><a href="#L14-s4" class="minor">签名短了，为什么还要 LSH？</a><a href="#L14-s7" class="minor">为什么十亿份文档不能只靠两两比较？</a><a href="#L14-s14" class="minor">从近似阈值反推工程预算</a><a href="#L14-s5" class="minor">混合比例不能脱离训练规模</a><a href="#L14-s21" class="minor">推导完候选概率，仍然不知道明天要开多少台机器</a><a href="#L14-s22" class="minor">同样三百万个候选，原始桶输出为什么可能大几十倍？</a><a href="#L14-s24" class="minor">删掉重复三句，为什么会制造一条原文中不存在的因果关系？</a><a href="#L14-s25" class="minor">把相互重叠的命中窗口合成可审计的编辑</a><a href="#L14-s26" class="minor">一份过滤器升级申请，如何同时审查质量与分布？</a><a href="#driving" class="group">自动驾驶 · 同一段险情录了 80 帧，应该去重吗？</a><a href="#sources" class="group">课程资料与编写说明</a></nav><article class="pagebody"><h1 id="start">Stanford CS336 Lecture 14：Data Processing &amp; Mixtures</h1><p>上一节 Lecture 13，我们主要研究了大模型的训练数据从哪里来，包括 Common Crawl、FineWeb、DCLM，以及如何利用 Teacher LLM 训练数据质量分类器。</p>
+<p>这一节则进一步深入数据工程的核心算法。</p>
+<p>假设我们已经获得了 100T Tokens 的原始数据，但计算预算只允许训练 10T Tokens。</p>
+<p>我们应该如何选择这 10T Tokens？</p>
+<p>是选择质量评分最高的数据？尽可能保留不同领域的数据？删除所有相似文档？还是将高质量数据重复训练多次？</p>
+<p>这些问题共同构成了 <strong>Data Processing &amp; Data Mixture Optimization</strong>。</p>
+<p>这一节尤其值得深入学习，因为它涉及概率统计、哈希算法、分布式数据处理、优化理论，以及数据选择对模型训练效果的影响。</p><h2 id="topic1">课程整体框架</h2><figure><div class="wrap"><svg role="img" aria-label="训练结果会反馈到下一轮数据配方" viewBox="0 0 600 189"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">原始文档</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">质量筛选</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">去重与去污染</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H91.33333333333333v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="99" style="font-size:16.0px">领域分类</text><rect x="208.66666666666666" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="99" style="font-size:16.0px">混合采样</text><path d="M184.66666666666666 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="71" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="99" style="font-size:16.0px">分词与打包</text><path d="M393.3333333333333 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 116v10H300.0v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="139" width="600.0" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="167" style="font-size:16.0px">训练并评测</text></svg></div><figcaption>训练结果会反馈到下一轮数据配方</figcaption></figure><p>整个过程可以分为三个层次：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sample-level</td>
+<td>单个样本是否值得保留？</td>
+</tr>
+<tr>
+<td>Corpus-level</td>
+<td>整个数据集是否存在重复、污染和分布偏差？</td>
+</tr>
+<tr>
+<td>Training-level</td>
+<td>应该以什么比例、顺序和频率训练这些数据？</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>课程信息</strong></p>
+<ul>
+<li>主讲：Percy Liang</li>
+<li>学期：Stanford CS336 Spring 2026</li>
+<li>时长：1 小时 24 分 46 秒</li>
+<li><a href="https://www.youtube.com/watch?v=5sxHosTLPF8">课程视频</a></li>
+<li><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_14.py">官方课件源码</a></li>
+</ul>
+<p>本次解析参考官方课件及公开课程笔记，未逐帧核验完整视频。为了便于学习，我重新组织了数学推导、算法实现及工程实践部分，并补充了 DoReMi、Bloom Filter 和自动驾驶数据选择等延伸内容。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>视频时间</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00:00–06:00</td>
+<td>Data Transformation</td>
+</tr>
+<tr>
+<td>06:00–22:00</td>
+<td>Data Filtering</td>
+</tr>
+<tr>
+<td>22:00–49:00</td>
+<td>Deduplication、MinHash、LSH</td>
+</tr>
+<tr>
+<td>49:00–1:10:00</td>
+<td>Data Mixing、UniMax、RegMix</td>
+</tr>
+<tr>
+<td>1:10:00–1:24:46</td>
+<td>Synthetic Data、Post-training Data</td>
+</tr>
+</tbody>
+</table></div><h2 id="topic2">第一部分：Data Transformation</h2><h3 id="topic3">1. 数据处理本质上是分布变换</h3><p>在 Lecture 13 中，我们已经介绍过语言模型的训练目标：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="script">L</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi mathvariant="double-struck">E</mi><mrow><mi>x</mi><mi>&#x0007E;</mi><msub><mi>P</mi><mrow><mtext>data</mtext></mrow></msub></mrow></msub><mo stretchy="false">[</mo><mo>&#x02212;</mo><mi>log</mi><msub><mi>p</mi><mi>&#x003B8;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></div>
+<p>这里为了简化，将整个文档的自回归 Loss 写成负对数似然。</p>
+<p>我们可以把 Data Processing Pipeline 理解为一系列对数据分布的变换。</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mtext>raw</mtext></mrow></msub><mover><mstyle scriptlevel="0"><mo>&#x2192;</mo></mstyle><mpadded width="+0.833em" lspace="0.556em" voffset="-.2em" height="-.2em"><mrow><mtext>Transformation</mtext></mrow><mspace depth=".25em" /></mpadded></mover><msub><mi>P</mi><mn>1</mn></msub><mover><mstyle scriptlevel="0"><mo>&#x2192;</mo></mstyle><mpadded width="+0.833em" lspace="0.556em" voffset="-.2em" height="-.2em"><mrow><mtext>Filtering</mtext></mrow><mspace depth=".25em" /></mpadded></mover><msub><mi>P</mi><mn>2</mn></msub><mover><mstyle scriptlevel="0"><mo>&#x2192;</mo></mstyle><mpadded width="+0.833em" lspace="0.556em" voffset="-.2em" height="-.2em"><mrow><mtext>Deduplication</mtext></mrow><mspace depth=".25em" /></mpadded></mover><msub><mi>P</mi><mn>3</mn></msub><mover><mstyle scriptlevel="0"><mo>&#x2192;</mo></mstyle><mpadded width="+0.833em" lspace="0.556em" voffset="-.2em" height="-.2em"><mrow><mtext>Mixing</mtext></mrow><mspace depth=".25em" /></mpadded></mover><msub><mi>P</mi><mrow><mtext>train</mtext></mrow></msub></mrow></math></div>
+<p>每一个阶段都会改变最终模型所学习的分布。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>对数据分布的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transformation</td>
+<td>改变数据的表示形式</td>
+</tr>
+<tr>
+<td>Filtering</td>
+<td>删除部分样本，重新分配概率质量</td>
+</tr>
+<tr>
+<td>Deduplication</td>
+<td>降低重复内容的出现频率</td>
+</tr>
+<tr>
+<td>Mixing</td>
+<td>改变不同数据来源的采样概率</td>
+</tr>
+<tr>
+<td>Synthetic Generation</td>
+<td>引入原始数据中没有的新样本</td>
+</tr>
+</tbody>
+</table></div>
+<p>所以，Data Processing 并不是训练之前的简单准备工作，而是模型训练目标的组成部分。</p><h3 id="topic4">2. Transformation 为什么是有损的？</h3><p>假设我们从一个网页中提取文本。</p>
+<p><strong>Original HTML</strong></p>
+<p>Navigation / Menu</p>
+<p>Article Title</p>
+<p>Main Paragraph</p>
+<p>Figure 1: Scaling results</p>
+<p>Footer / Related Links</p>
+<p><strong>Extracted Text</strong></p>
+<p><strong>Article Title</strong></p>
+<p>Main Paragraph...</p>
+<p>Figure 1: Scaling results</p>
+<p>可能丢失图表数值、空间布局、图文对应关系及部分结构信息。</p>
+<p>对于普通文本，信息损失可能比较小。</p>
+<p>但是对于数学公式、代码、表格和论文插图，简单的纯文本提取可能严重破坏语义。</p>
+<p>例如一个表格：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Parameters</th>
+<th>Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1B</td>
+<td>70%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>7B</td>
+<td>85%</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果解析结果变成：</p><div class="snippet"><small>text</small><pre>Model Parameters Accuracy A B 1B 7B 70% 85%</pre></div><p>虽然所有字符都被提取出来了，但它们之间的对应关系已经被破坏。</p>
+<p>因此，数据转换的目标不应该只是 Text Extraction，而应该尽可能做到 <strong>Semantic Structure Preservation（语义结构保留）</strong>。</p><h2 id="topic5">第二部分：Data Filtering</h2><h3 id="topic6">3. 如何定义一个通用的 Filtering Problem？</h3><p>假设我们有两个数据集合：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></span>：Raw Dataset，规模巨大，但质量参差不齐。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span>：Target Dataset，规模较小，但符合我们的目标。</li>
+</ul>
+<p>我们希望从 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></span> 中找到与 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math></span> 具有相似特征的数据。</p>
+<p>数据特征空间示意：使用少量目标样本定义需要保留的数据类型。</p>
+<p>我们可以训练一个 Scoring Function：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>f</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>然后根据阈值筛选：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>R</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><mi>x</mi><mo>&#x02208;</mo><mi>R</mi><mi>:</mi><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02265;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<p>这里真正困难的并不是设计一个 Classifier，而是：</p>
+<p><strong>如何定义 Target Dataset，才能让分类器学习到我们真正想要的数据特征？</strong></p><h3 id="topic7">4. Rule-based Filtering</h3><p>最简单的过滤方式是人工设计规则。</p>
+<p>例如：</p><div class="snippet"><small>python</small><pre>def keep_document(text):
+    words = text.split()
+
+    if len(words) &lt; 50:
+        return False
+
+    if alphabetic_ratio(text) &lt; 0.6:
+        return False
+
+    if repetition_ratio(text) &gt; 0.3:
+        return False
+
+    return True</pre></div><p>常见的过滤指标包括：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>主要目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document Length</td>
+<td>删除过短或不完整文档</td>
+</tr>
+<tr>
+<td>Alphabetic Ratio</td>
+<td>删除乱码及部分异常文本</td>
+</tr>
+<tr>
+<td>Repetition Ratio</td>
+<td>删除重复垃圾内容</td>
+</tr>
+<tr>
+<td>URL Count</td>
+<td>删除链接聚合页面</td>
+</tr>
+<tr>
+<td>Language Score</td>
+<td>保留目标语言</td>
+</tr>
+<tr>
+<td>Stopword Ratio</td>
+<td>判断是否接近自然语言</td>
+</tr>
+<tr>
+<td>Line Length</td>
+<td>识别异常文本结构</td>
+</tr>
+</tbody>
+</table></div>
+<p>这种方法的优势是计算成本低、可解释性强。</p>
+<p>但是规则之间可能产生冲突。</p>
+<p>例如：</p><div class="snippet"><small>python</small><pre>import torch
+
+q = torch.randn(8, 128, 64)
+k = torch.randn(8, 128, 64)
+
+scores = q @ k.transpose(-1, -2)</pre></div><p>这是一段高质量代码，却可能因为自然语言单词太少、符号比例过高而被过滤掉。</p>
+<p>所以针对 Web、Code、Math 等不同 Domain，通常需要不同的规则。</p><h3 id="topic8">5. Model-based Filtering</h3><p>另一种方法是训练分类器。</p>
+<p>假设我们有：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>T</mi><mo>&#x0003D;</mo><mtext>High-quality&#x000A0;Documents</mtext></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>R</mi><mo>&#x0003D;</mo><mtext>Random&#x000A0;Web&#x000A0;Documents</mtext></mrow></math></div>
+<p>我们可以构造训练数据：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mtable><mtr><mtd columnalign="left"><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mtd><mtd columnalign="left"><mi>x</mi><mi>&#x0007E;</mi><mi>T</mi></mtd></mtr><mtr><mtd columnalign="left"><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mtd><mtd columnalign="left"><mi>x</mi><mi>&#x0007E;</mi><mi>R</mi></mtd></mtr></mtable></mrow></mrow></math></div>
+<p>然后使用 Binary Cross Entropy 训练：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="script">L</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>y</mi><mi>log</mi><msub><mi>f</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mi>log</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>f</mi><mi>&#x003D5;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>训练完成后，对所有 Raw Documents 进行评分。</p><figure><div class="wrap"><svg role="img" aria-label="训练分类器，再给海量文档打分" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:12.9px">目标样本与随机网页</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:16.0px">训练二分类器</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:16.0px">批量估计质量</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">筛选或采样</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>训练分类器，再给海量文档打分</figcaption></figure><p>需要注意，随机网页并不一定是低质量数据。</p>
+<p>所以这里的 Negative Label 实际上可能包含 Label Noise。</p><h3 id="topic9">6. 为什么很多数据过滤器使用 fastText？</h3><p>fastText 是一种轻量级文本表示和分类工具。</p>
+<p>如果需要处理数十亿篇网页，即使一个小型 Transformer Classifier 的推理成本也可能非常高。</p>
+<p>fastText 可以利用词语和字符 N-gram 的表示构建高效的文本分类器。</p>
+<p>一个简化的分类过程是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>h</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>m</mi></mrow></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></msubsup><msub><mi>e</mi><mi>i</mi></msub></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>p</mi><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>softmax</mo><mo stretchy="false">&#x00028;</mo><mi>W</mi><mi>h</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>e</mi><mi>i</mi></msub></mrow></math></span>：文本特征对应的 Embedding。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math></span>：特征数量。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>：文档表示。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math></span>：分类器参数。</li>
+</ul><figure><div class="wrap"><svg role="img" aria-label="fastText 示例" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">输入文档</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">词和子词特征</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">平均 embedding</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H143.5v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="143.5" y="99" style="font-size:16.0px">线性层</text><rect x="313.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="456.5" y="99" style="font-size:16.0px">质量分 0.87</text><path d="M289.0 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>fastText 示例</figcaption></figure><p>与 Transformer 相比，它不需要执行复杂的 Token-to-Token Attention，因此适合大规模粗筛。</p>
+<p>当然，fastText 对复杂语义、长距离依赖和深层推理质量的判断能力相对有限。</p><h3 id="topic10">7. Density Ratio：分类器到底学到了什么？</h3><p>这是理解 Model-based Filtering 的一个重要数学视角。</p>
+<p>假设正样本来自目标分布：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mi>&#x0007E;</mi><msub><mi>p</mi><mi>T</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>负样本来自原始分布：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mi>&#x0007E;</mi><msub><mi>p</mi><mi>R</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>并且正负样本的先验概率相同。</p>
+<p>根据 Bayes Rule：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo>&#x0003D;</mo><mn>1</mn><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>p</mi><mi>T</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><msub><mi>p</mi><mi>T</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>p</mi><mi>R</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></mfrac></mrow></math></div>
+<p>令最优分类器输出为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>y</mi><mo>&#x0003D;</mo><mn>1</mn><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>整理得到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mfrac><mrow><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mn>1</mn><mo>&#x02212;</mo><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>p</mi><mi>T</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><msub><mi>p</mi><mi>R</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></mfrac></mrow></menclose></mrow></math></div>
+<p>右边称为 Density Ratio。</p>
+<p>这说明分类器实际上可以学习：</p>
+<p><strong>一个样本在目标分布中出现的相对可能性，与它在原始分布中出现的可能性之比。</strong></p>
+<p>例如：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Document</th>
+<th><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span></th>
+<th>Density Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0.9</td>
+<td>9</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0.5</td>
+<td>1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0.1</td>
+<td>0.111</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 更接近目标分布，但这并不意味着 A 在所有任务上的质量都更高。</p>
+<p>如果 Target Dataset 全部来自 Wikipedia，那么分类器可能学习的是 Wikipedia-like，而不是普遍意义上的 High-quality。</p><h3 id="topic11">8. Filtering 与 Importance Sampling</h3><p>如果希望将原始分布 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>R</mi></msub></mrow></math></span> 转换成目标分布 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>T</mi></msub></mrow></math></span>，理论上可以使用 Importance Weight：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>w</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>p</mi><mi>T</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><msub><mi>p</mi><mi>R</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></mfrac></mrow></math></div>
+<p>对于任意函数 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi mathvariant="double-struck">E</mi><mrow><mi>x</mi><mi>&#x0007E;</mi><msub><mi>p</mi><mi>T</mi></msub></mrow></msub><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x0003D;</mo><msub><mi mathvariant="double-struck">E</mi><mrow><mi>x</mi><mi>&#x0007E;</mi><msub><mi>p</mi><mi>R</mi></msub></mrow></msub><mo stretchy="false">[</mo><mi>w</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></div>
+<p>前提是目标分布的支撑集被原始分布覆盖。</p>
+<p>这为数据筛选提供了两种不同的方式。</p>
+<p><strong>Hard Filtering：</strong></p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>w</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn mathvariant="bold">1</mn><mo stretchy="false">&#x00028;</mo><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02265;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>低于阈值的样本直接删除。</p>
+<p><strong>Soft Sampling：</strong></p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>w</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>g</mi><mo stretchy="false">&#x00028;</mo><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>高质量样本获得更高的采样概率，但低质量样本不一定完全删除。</p><div class="lab" id="sim436"><button>复原</button><strong>Hard Filtering 与 Soft Sampling</strong><div class="fields"><label>分类器分数<output></output><input value="0.6" type="range" min="0" max="1" step="0.01"></label><label>阈值<output></output><input value="0.7" type="range" min="0" max="1" step="0.01"></label></div><div class="answer" aria-live="polite"></div><small>仅演示一种简单的软采样规则。</small></div><p>Soft Sampling 在某些情况下更适合处理长尾数据，因为它不会将分类器的一次错误判断直接变成永久删除。</p><h2 id="topic12">第三部分：Deduplication</h2><p>这是本节课算法部分的重点。</p><h3 id="topic13">9. 为什么需要数据去重？</h3><p>假设一个互联网数据集中包含 1000 篇文档。</p>
+<p>其中某篇新闻被转载了 500 次。</p>
+<p>那么，即使你对所有文档进行 Uniform Sampling，这篇新闻也会占据一半的训练机会。</p>
+<p><strong>Before Deduplication</strong></p>
+<p>大量训练机会被同一内容占据</p>
+<p><strong>After Deduplication</strong></p>
+<p>降低重复内容的采样权重</p>
+<p>去重的主要目的包括：</p>
+<ul>
+<li>减少重复训练造成的计算浪费。</li>
+<li>降低模型逐字记忆训练数据的概率。</li>
+<li>提升单位 Token 所包含的信息多样性。</li>
+<li>降低训练集与评测集之间的数据污染。</li>
+<li>避免某些被大量转载的内容获得不合理的权重。</li>
+</ul>
+<p>但去重不意味着所有重复都应该消失。</p>
+<p>语言学习本身就需要重复出现的词语、语法结构和知识。真正需要控制的是缺乏新增信息的冗余。</p><h3 id="topic14">10. Exact Duplicate 与 Near Duplicate</h3><div class="wrap"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>示例</th>
+<th>处理方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exact Duplicate</td>
+<td>完全相同的两篇文章</td>
+<td>Hash</td>
+</tr>
+<tr>
+<td>Normalized Duplicate</td>
+<td>仅空格、大小写不同</td>
+<td>Normalize + Hash</td>
+</tr>
+<tr>
+<td>Near Duplicate</td>
+<td>文章被修改少量内容</td>
+<td>MinHash / LSH</td>
+</tr>
+<tr>
+<td>Substring Duplicate</td>
+<td>一篇文章包含另一篇文章</td>
+<td>Suffix Array 等</td>
+</tr>
+<tr>
+<td>Semantic Duplicate</td>
+<td>表达不同但含义相似</td>
+<td>Embedding Similarity</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如：</p><div class="snippet"><small>text</small><pre>A: Transformers use attention to process sequences.
+
+B: Transformers use attention to process sequences.
+
+C: Transformer models use attention to process
+   sequences efficiently.
+
+D: Attention mechanisms allow Transformer models
+   to model relationships between tokens.</pre></div><p>A 与 B 是 Exact Duplicate。</p>
+<p>A 与 C 是 Near Duplicate。</p>
+<p>A 与 D 可能属于 Semantic Duplicate。</p>
+<p>越往后，判断重复的计算成本越高，而且误删有价值数据的风险也越大。</p><h2 id="topic15">第四部分：Exact Deduplication</h2><h3 id="topic16">11. Hash Function</h3><p>假设我们有一个字符串：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mo>&#x0003D;</mo><mtext>"Hello&#x000A0;World"</mtext></mrow></math></div>
+<p>Hash Function 将任意长度的输入映射为固定长度的值：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>h</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02208;</mo><mo stretchy="false">&#x0007B;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><msup><mo stretchy="false">&#x0007D;</mo><mrow><mi>b</mi></mrow></msup></mrow></math></div>
+<p>例如 SHA-256 将输入映射为 256-bit Hash。</p>
+<p>相同输入产生相同 Hash。即使只修改一个字符，密码学 Hash 也通常会发生巨大变化。</p>
+<p>Python 实现非常简单：</p><div class="snippet"><small>python</small><pre>import hashlib
+
+seen = set()
+
+def is_duplicate(text):
+    digest = hashlib.sha256(
+        text.encode(&quot;utf-8&quot;)
+    ).digest()
+
+    if digest in seen:
+        return True
+
+    seen.add(digest)
+    return False</pre></div><p>对于 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 篇文档，假设 Hash Table 的查询复杂度平均为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span>，那么处理复杂度约为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>严格来说，还需要加上读取和计算所有文档 Hash 的文本长度成本。</p><h3 id="topic17">12. Hash Collision</h3><p>Hash 输出空间是有限的，因此不同文档可能得到相同的 Hash。</p>
+<p>假设 Hash 均匀分布在 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mi>b</mi></msup></mrow></math></span> 个可能值中，<span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 个不同文档的预期碰撞对数约为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>N</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow><mrow><mn>2</mn><mi>&#x000B7;</mi><msup><mn>2</mn><mi>b</mi></msup></mrow></mfrac></mrow></math></div>
+<p>至少出现一次碰撞的概率可以近似为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mtext>collision</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>&#x003BB;</mi></mrow></msup></mrow></math></div>
+<p>这就是 Birthday Paradox 在 Hash 系统中的应用。</p><div class="lab" id="sim579"><button>复原</button><strong>Hash Collision</strong><div class="fields"><label>哈希位数<output></output><input value="64" type="range" min="32" max="128" step="32"></label><label>不同文档数的 log₁₀<output></output><input value="9" type="range" min="3" max="13" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>假设 Hash 均匀且独立分布，不考虑恶意构造的碰撞。</p>
+<p>对于 10 亿篇不同文档，使用 64-bit Hash 时，至少出现一次碰撞的概率约为 2.67%。</p>
+<p>使用 128-bit Hash 则可以大幅降低这种风险。</p><h3 id="topic18">13. 大规模 Exact Deduplication 的内存问题</h3><p>假设我们有 100 亿篇文档。</p>
+<p>每篇文档使用 128-bit Hash：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mn>10</mn><mrow><mn>10</mn></mrow></msup><mi>&#x000D7;</mi><mn>16</mn><mo>&#x0003D;</mo><mn>160</mn><mi>G</mi><mi>B</mi></mrow></math></div>
+<p>这还没有包含 Hash Table 的额外内存开销。</p>
+<p>如果使用 Python Set，实际占用可能远大于 160GB。</p>
+<p>因此，大规模去重不能简单地依赖单机 Python Set。</p>
+<p>可以利用 Hash Partitioning：</p>
+<p>Raw Document Shards</p>
+<p>Compute Hash</p>
+<p>Partition = hash % P</p>
+<p>Local Sort / Hash Deduplication</p>
+<p>因为完全相同的文档具有相同的 Hash，所以它们一定会被分配到同一个 Partition。</p>
+<p>这样就可以将一个全局去重问题转换成多个局部去重问题。</p>
+<p>其思想与前面学习的 Expert Parallelism 有相似之处：先根据 Key 进行 Routing，再在对应 Worker 内执行局部计算。</p><h2 id="topic19">第五部分：Bloom Filter</h2><h3 id="topic20">14. 为什么需要 Bloom Filter？</h3><p>Hash Set 需要保存所有已经出现过的 Hash。</p>
+<p>但是很多时候，我们真正关心的只是一个问题：</p>
+<blockquote>
+<p>这个文档之前是否出现过？</p>
+</blockquote>
+<p>并不需要知道对应文档的完整内容。</p>
+<p>Bloom Filter 是一种空间效率很高的概率型数据结构。</p>
+<p>它只支持近似 Membership Query。</p><h3 id="topic21">15. Bloom Filter 的工作原理</h3><p>假设我们有一个长度为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math></span> 的 Bit Array，初始全部为 0。</p>
+<p>对于每个元素，使用 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 个 Hash Function，将对应位置设为 1。</p>
+<p>查询时，如果任意一个对应位置为 0，那么这个元素一定没有被插入过。</p>
+<p>如果所有位置都为 1，那么这个元素可能已经被插入过。</p><div class="lab" id="sim669"><button>复原</button><strong>Bloom Filter</strong><div class="fields"><label>插入 A<output></output><input value="1" type="range" min="0" max="1" step="1"></label><label>插入 B<output></output><input value="0" type="range" min="0" max="1" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>尝试插入 A 和 B，再查询 C，就可以观察到 False Positive。</p>
+<p>Bloom Filter 最重要的特性是：</p>
+<ul>
+<li>可能出现 False Positive。</li>
+<li>在标准插入式实现中，不会出现 False Negative。</li>
+<li>普通 Bloom Filter 不支持安全删除单个元素。</li>
+</ul><h3 id="topic22">16. False Positive Rate 推导</h3><p>假设 Bit Array 长度为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math></span>，使用 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 个 Hash Function，共插入 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> 个元素。</p>
+<p>一次 Hash 没有命中某个特定 Bit 的概率：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>1</mn><mo>&#x02212;</mo><mfrac><mn>1</mn><mi>m</mi></mfrac></mrow></math></div>
+<p>执行 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mi>n</mi></mrow></math></span> 次 Hash 后，该 Bit 仍然为 0 的概率：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mi>k</mi><mi>n</mi></mrow></msup><mo>&#x02248;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>k</mi><mi>n</mi><mo>&#x0002F;</mo><mi>m</mi></mrow></msup></mrow></math></div>
+<p>所以某个 Bit 为 1 的概率约为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>k</mi><mi>n</mi><mo>&#x0002F;</mo><mi>m</mi></mrow></msup></mrow></math></div>
+<p>查询一个不存在的元素时，所有 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 个位置恰好都为 1 的概率约为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>p</mi><mrow><mtext>FP</mtext></mrow></msub><mo>&#x02248;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>k</mi><mi>n</mi><mo>&#x0002F;</mo><mi>m</mi></mrow></msup><msup><mo stretchy="false">&#x00029;</mo><mi>k</mi></msup></mrow></menclose></mrow></math></div>
+<p>最优 Hash Function 数量近似为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>k</mi><mo>&#x0002A;</mo></msup><mo>&#x0003D;</mo><mfrac><mi>m</mi><mi>n</mi></mfrac><mi>ln</mi><mn>2</mn></mrow></math></div>
+<p>进一步可以得到所需的 Bit Array 大小：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>m</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mfrac><mrow><mi>n</mi><mi>ln</mi><mi>p</mi></mrow><mrow><mo stretchy="false">&#x00028;</mo><mi>ln</mi><mn>2</mn><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></mfrac></mrow></menclose></mrow></math></div><div class="lab" id="sim736"><button>复原</button><strong>Bloom Filter 内存</strong><div class="fields"><label>文档数量 · B<input value="1" type="number" min="0.00000001" max="1000000000000" required step="any"></label><label>目标误报率的负 log₁₀<output></output><input value="3" type="range" min="2" max="8" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>不包含 Hash Table 额外开销，采用十进制 GB。</p>
+<p>如果处理 10 亿篇文档，允许 0.1% 的 False Positive Rate，那么 Bloom Filter 只需要约 1.8GB 内存。</p>
+<p>这就是为什么概率型数据结构在大规模 Data Infra 中非常有价值。</p>
+<p>但是，如果直接根据 Bloom Filter 的判断删除文档，就可能误删少量独特数据。也可以将它作为第一阶段筛选器，再使用精确查询确认。</p><h2 id="topic23">第六部分：Near Deduplication 与 Jaccard Similarity</h2><h3 id="topic24">17. 为什么普通 Hash 无法处理 Near Duplicate？</h3><p>假设两篇文章只有一个单词不同：</p><div class="snippet"><small>text</small><pre>A: The model uses attention for sequence modeling.
+
+B: The model uses attention for language modeling.</pre></div><p>SHA-256 的输出可能完全不同。</p>
+<p>普通 Hash 只关心输入是否完全相同，不保留文本之间的相似性。</p>
+<p>因此，我们需要先定义：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>Similarity</mo><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div><h3 id="topic25">18. Shingling</h3><p>Shingle 是连续出现的 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 个元素，也称为 k-gram。</p>
+<p>假设文档为：</p><div class="snippet"><small>text</small><pre>the cat sat on the mat</pre></div><p>使用 Word Bigram，即 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>2</mn></mrow></math></span>：</p><div class="snippet"><small>text</small><pre>the cat
+cat sat
+sat on
+on the
+the mat</pre></div><p>使用 Word Trigram，即 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math></span>：</p><div class="snippet"><small>text</small><pre>the cat sat
+cat sat on
+sat on the
+on the mat</pre></div><div class="lab" id="sim833"><button>复原</button><strong>Shingling</strong><div class="fields"><label>Shingle 大小 k<output></output><input value="2" type="range" min="1" max="6" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>Shingle Size 决定了我们希望保留多少局部顺序信息。</p>
+<ul>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span>：只关心单词集合，基本忽略词序。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>2</mn><mi>&#x0007E;</mi><mn>5</mn></mrow></math></span>：保留一定局部结构。</li>
+<li><span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 很大：对局部修改更加敏感。</li>
+</ul><h3 id="topic26">19. Jaccard Similarity</h3><p>假设两个文档被转换成 Shingle Sets：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo>&#x0002C;</mo><mi>c</mi><mo>&#x0002C;</mo><mi>d</mi><mo>&#x0002C;</mo><mi>e</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>B</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><mi>c</mi><mo>&#x0002C;</mo><mi>d</mi><mo>&#x0002C;</mo><mi>e</mi><mo>&#x0002C;</mo><mi>f</mi><mo>&#x0002C;</mo><mi>g</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<p>交集为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x02229;</mo><mi>B</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><mi>c</mi><mo>&#x0002C;</mo><mi>d</mi><mo>&#x0002C;</mo><mi>e</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<p>并集为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0222A;</mo><mi>B</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo>&#x0002C;</mo><mi>c</mi><mo>&#x0002C;</mo><mi>d</mi><mo>&#x0002C;</mo><mi>e</mi><mo>&#x0002C;</mo><mi>f</mi><mo>&#x0002C;</mo><mi>g</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<p>Jaccard Similarity 定义为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mo stretchy="false">&#x0007C;</mo><mi>A</mi><mo>&#x02229;</mo><mi>B</mi><mo stretchy="false">&#x0007C;</mo></mrow><mrow><mo stretchy="false">&#x0007C;</mo><mi>A</mi><mo>&#x0222A;</mo><mi>B</mi><mo stretchy="false">&#x0007C;</mo></mrow></mfrac></mrow></menclose></mrow></math></div>
+<p>所以：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mn>3</mn><mn>7</mn></mfrac><mo>&#x02248;</mo><mn>0.429</mn></mrow></math></div><div class="lab" id="sim897"><button>复原</button><strong>Jaccard Similarity</strong><div class="fields"><label>交集大小<output></output><input value="4" type="range" min="0" max="10" step="1"></label></div><div class="answer" aria-live="polite"></div><small>两个集合各含十个不同元素。</small></div><p>Jaccard Similarity 的范围是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>0</mn><mo>&#x02264;</mo><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02264;</mo><mn>1</mn></mrow></math></div>
+<p>完全不重叠时为 0，完全相同时为 1。</p><h3 id="topic27">20. Jaccard Similarity 的计算实例</h3><div class="lab" id="sim925"><button>复原</button><strong>文本相似度计算器</strong><div class="fields"><label>Shingle 大小 k<output></output><input value="2" type="range" min="1" max="5" step="1"></label><label>文档 A<textarea>the cat sat on the mat</textarea></label><label>文档 B<textarea>the cat slept on the mat</textarea></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>你可以尝试只修改一个单词，然后调整 Shingle Size，观察相似度如何变化。</p><h3 id="topic28">21. Jaccard 的局限性</h3><p>假设文档 A 包含 100 个 Shingles。</p>
+<p>文档 B 包含 1000 个 Shingles，并且完全包含 A。</p>
+<p>那么：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mn>100</mn></mrow><mrow><mn>1000</mn></mrow></mfrac><mo>&#x0003D;</mo><mn>0.1</mn></mrow></math></div>
+<p>虽然 A 被完整复制到了 B 中，但 Jaccard Similarity 很低。</p>
+<p>这种情况下可以使用 Containment Similarity：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mo stretchy="false">&#x0007C;</mo><mi>A</mi><mo>&#x02229;</mo><mi>B</mi><mo stretchy="false">&#x0007C;</mo></mrow><mrow><mo stretchy="false">&#x0007C;</mo><mi>A</mi><mo stretchy="false">&#x0007C;</mo></mrow></mfrac></mrow></math></div>
+<p>得到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1</mn></mrow></math></div>
+<p>因此，Jaccard 更适合判断整体文档是否相似，而 Containment 更适合检测一篇短文档是否被包含在另一篇长文档中。</p><h3 id="topic29">22. 为什么不能直接对所有文档计算 Jaccard？</h3><p>假设我们有 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></span> 篇文档，需要比较的文档对数量是：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo minsize="2.047em" maxsize="2.047em">&#x00028;</mo><mfrac linethickness="0"><mi>N</mi><mn>2</mn></mfrac><mo minsize="2.047em" maxsize="2.047em">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mi>N</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow><mn>2</mn></mfrac></mrow></math></div>
+<p>当：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>N</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mn>9</mn></msup></mrow></math></div>
+<p>需要比较：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>&#x02248;</mo><mn>5</mn><mi>&#x000D7;</mi><msup><mn>10</mn><mrow><mn>17</mn></mrow></msup></mrow></math></div>
+<p>即使假设每秒能够执行 100 万次文档比较，也需要约 15,844 年。</p><div class="lab" id="sim1006"><button>复原</button><strong>Brute-force Deduplication</strong><div class="fields"><label>文档数量的 log₁₀<output></output><input value="9" type="range" min="3" max="12" step="1"></label><label>每秒比较次数的 log₁₀<output></output><input value="8" type="range" min="2" max="12" step="1"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>忽略数据读取、通信和单次集合比较的实际成本。</p>
+<p>因此，大规模 Near Deduplication 必须解决两个不同的问题：</p>
+<ol>
+<li>如何低成本估计两个文档的相似度？</li>
+<li>如何避免比较所有文档对？</li>
+</ol>
+<p>第一个问题由 MinHash 解决。</p>
+<p>第二个问题由 LSH 解决。</p><h2 id="topic30">第七部分：MinHash</h2><p>这是本节课最重要的数学算法之一。</p><h3 id="topic31">23. MinHash 的核心思想</h3><p>假设我们有两个集合：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo>&#x0002C;</mo><mi>c</mi><mo>&#x0002C;</mo><mi>d</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>B</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><mi>b</mi><mo>&#x0002C;</mo><mi>c</mi><mo>&#x0002C;</mo><mi>d</mi><mo>&#x0002C;</mo><mi>e</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+<p>它们的 Jaccard Similarity 为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mn>3</mn><mn>5</mn></mfrac><mo>&#x0003D;</mo><mn>0.6</mn></mrow></math></div>
+<p>现在我们随机排列所有可能的元素。</p>
+<p>例如：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003C0;</mi><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mi>e</mi><mo>&#x0002C;</mo><mi>c</mi><mo>&#x0002C;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>d</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">]</mo></mrow></math></div>
+<p>对每个集合，找到排列中最先出现的元素。</p>
+<p>对于 A：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>MinHash</mo><mi>&#x003C0;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>c</mi></mrow></math></div>
+<p>对于 B：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>MinHash</mo><mi>&#x003C0;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>e</mi></mrow></math></div>
+<p>这一次 MinHash 不相同。</p>
+<p>换一种排列：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x003C0;</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mi>d</mi><mo>&#x0002C;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>e</mi><mo>&#x0002C;</mo><mi>b</mi><mo>&#x0002C;</mo><mi>c</mi><mo stretchy="false">]</mo></mrow></math></div>
+<p>则：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>MinHash</mo><mrow><msup><mi>&#x003C0;</mi><mi>&#x02032;</mi></msup></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>d</mi></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>MinHash</mo><mrow><msup><mi>&#x003C0;</mi><mi>&#x02032;</mi></msup></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>d</mi></mrow></math></div>
+<p>这一次 MinHash 相同。</p>
+<p>那么问题来了：</p>
+<p><strong>两个集合的 MinHash 相同的概率是多少？</strong></p><h3 id="topic32">24. MinHash 的数学证明</h3><p>我们考虑并集：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>U</mi><mo>&#x0003D;</mo><mi>A</mi><mo>&#x0222A;</mo><mi>B</mi></mrow></math></div>
+<p>随机排列 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>U</mi></mrow></math></span> 中所有元素。</p>
+<p>排列中的第一个元素可能属于三种情况。</p>
+<p>因此，两个集合的 MinHash 相同，当且仅当并集中排名最靠前的元素属于交集。</p>
+<p>由于排列是随机的，并集中每个元素成为第一个元素的概率相同。</p>
+<p>所以：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mo>MinHash</mo><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>MinHash</mo><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mo stretchy="false">&#x0007C;</mo><mi>A</mi><mo>&#x02229;</mo><mi>B</mi><mo stretchy="false">&#x0007C;</mo></mrow><mrow><mo stretchy="false">&#x0007C;</mo><mi>A</mi><mo>&#x0222A;</mo><mi>B</mi><mo stretchy="false">&#x0007C;</mo></mrow></mfrac></mrow></math></div>
+<p>最终得到：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><msub><mi>h</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>h</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>J</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo></mrow></menclose></mrow></math></div>
+<p>这个结论非常漂亮。</p>
+<p>它将一个集合相似度计算问题，转换成了一个随机事件发生概率的估计问题。</p><h3 id="topic33">25. 如何利用多个 Hash Function 估计相似度？</h3><p>单次 MinHash 只能产生两个结果：</p>
+<ul>
+<li>相同。</li>
+<li>不相同。</li>
+</ul>
+<p>因此，需要使用多个独立或近似独立的 Hash Function。</p>
+<p>假设使用 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></span> 个 Hash Function：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo stretchy="false">[</mo><msub><mi>h</mi><mn>1</mn></msub><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><msub><mi>h</mi><mn>2</mn></msub><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>h</mi><mi>K</mi></msub><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></div>
+<p>这称为 MinHash Signature。</p>
+<p>对于两个集合：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mn>3</mn><mo>&#x0002C;</mo><mn>7</mn><mo>&#x0002C;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>9</mn><mo>&#x0002C;</mo><mn>4</mn><mo>&#x0002C;</mo><mn>6</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>5</mn><mo stretchy="false">]</mo></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mn>3</mn><mo>&#x0002C;</mo><mn>8</mn><mo>&#x0002C;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>9</mn><mo>&#x0002C;</mo><mn>5</mn><mo>&#x0002C;</mo><mn>6</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>7</mn><mo stretchy="false">]</mo></mrow></math></div>
+<p>8 个 Signature 位置中有 5 个相同。</p><h2 id="topic34">Estimated Jaccard = 5/8 = 0.625</h2><p>估计公式为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mover><mi>J</mi><mo stretchy="false">&#x0005E;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><msubsup><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>K</mi></mrow></msubsup><mn mathvariant="bold">1</mn><mo stretchy="false">[</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></menclose></mrow></math></div>
+<p>这样我们就不再需要保存和比较完整的 Shingle Set，只需要保存固定长度的 Signature。</p><h3 id="topic35">26. MinHash 的估计误差</h3><p>每一次 Hash 是否匹配，可以看成一个 Bernoulli Random Variable：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>X</mi><mi>i</mi></msub><mi>&#x0007E;</mi><mo>Bernoulli</mo><mo stretchy="false">&#x00028;</mo><mi>J</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>那么：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>J</mi><mo stretchy="false">&#x0005E;</mo></mover><mo>&#x0003D;</mo><mfrac><mn>1</mn><mi>K</mi></mfrac><msub><mo>&#x02211;</mo><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub></mrow></math></div>
+<p>在理想独立随机排列假设下：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mover><mi>J</mi><mo stretchy="false">&#x0005E;</mo></mover><mo stretchy="false">]</mo><mo>&#x0003D;</mo><mi>J</mi></mrow></math></div>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>Var</mo><mo stretchy="false">&#x00028;</mo><mover><mi>J</mi><mo stretchy="false">&#x0005E;</mo></mover><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mi>J</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>J</mi><mo stretchy="false">&#x00029;</mo></mrow><mi>K</mi></mfrac></mrow></math></div>
+<p>标准差为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><msub><mi>&#x003C3;</mi><mrow><mover><mi>J</mi><mo stretchy="false">&#x0005E;</mo></mover></mrow></msub><mo>&#x0003D;</mo><msqrt><mrow><mfrac><mrow><mi>J</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>J</mi><mo stretchy="false">&#x00029;</mo></mrow><mi>K</mi></mfrac></mrow></msqrt></mrow></menclose></mrow></math></div>
+<p>这意味着 Hash Function 数量增加，估计会越来越稳定。</p>
+<p>但是误差只按照：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>O</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mn>1</mn><mrow><msqrt><mi>K</mi></msqrt></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p>下降。</p>
+<p>如果希望将误差缩小一半，需要大约四倍的 Hash Function。</p><div class="lab" id="sim1248"><button>复原</button><strong>MinHash 估计误差</strong><div class="fields"><label>真实 Jaccard<output></output><input value="0.8" type="range" min="0" max="1" step="0.01"></label><label>签名长度<output></output><input value="128" type="range" min="32" max="1024" step="32"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>使用正态近似展示重复估计的波动，实际匹配次数服从离散二项分布。</p>
+<p>当真实 Jaccard 为 0.8、Signature Length 为 128 时：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003C3;</mi><mo>&#x02248;</mo><mn>0.0354</mn></mrow></math></div>
+<p>所以估计结果不一定恰好等于 0.8。</p>
+<p>这意味着在相似度阈值附近，MinHash 可能产生误判。</p><h3 id="topic36">27. MinHash 的 Python 实现</h3><p>下面是一个便于理解原理的实现。</p><div class="snippet"><small>python</small><pre>import hashlib
+
+def get_shingles(text, k=3):
+    words = text.lower().split()
+
+    return {
+        &quot; &quot;.join(words[i:i+k])
+        for i in range(len(words) - k + 1)
+    }
+
+def seeded_hash(value, seed):
+    payload = f&quot;{seed}:{value}&quot;.encode()
+
+    return int.from_bytes(
+        hashlib.blake2b(
+            payload,
+            digest_size=8,
+        ).digest(),
+        byteorder=&quot;big&quot;,
+    )
+
+def minhash_signature(shingles, num_hashes=128):
+    if not shingles:
+        raise ValueError(&quot;Empty shingle set&quot;)
+
+    return [
+        min(
+            seeded_hash(s, seed)
+            for s in shingles
+        )
+        for seed in range(num_hashes)
+    ]
+
+def estimate_jaccard(sig_a, sig_b):
+    if len(sig_a) != len(sig_b):
+        raise ValueError(&quot;Signature size mismatch&quot;)
+
+    matches = sum(
+        a == b
+        for a, b in zip(sig_a, sig_b)
+    )
+
+    return matches / len(sig_a)</pre></div><p>使用方式：</p><div class="snippet"><small>python</small><pre>a = get_shingles(
+    &quot;the cat sat on the mat&quot;,
+    k=2,
+)
+
+b = get_shingles(
+    &quot;the cat sat on the rug&quot;,
+    k=2,
+)
+
+sig_a = minhash_signature(a)
+sig_b = minhash_signature(b)
+
+print(estimate_jaccard(sig_a, sig_b))</pre></div><p>这里使用带 Seed 的 Hash 近似随机排列，并不是真正生成所有元素的随机排列。</p>
+<p>工业级实现通常会使用向量化 Hash、通用 Hash Family、One-permutation Hashing 等方法减少计算成本。</p><h2 id="topic37">第八部分：Locality Sensitive Hashing（LSH）</h2><h3 id="topic38">28. MinHash 解决了问题吗？</h3><p>还没有完全解决。</p>
+<p>MinHash 将每篇文档压缩为固定长度的 Signature。</p>
+<p>但是如果我们仍然比较所有 Signature：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><msup><mi>N</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>问题依然存在。</p>
+<p>因此，我们需要一种方法，使得相似文档更容易被分配到同一个 Bucket。</p>
+<p>这就是 Locality Sensitive Hashing。</p>
+<p>普通 Hash 的目标通常是让不同输入尽可能均匀分散。</p>
+<p>LSH 的目标则是：</p>
+<p><strong>让相似输入具有更高的 Hash Collision Probability。</strong></p><h3 id="topic39">29. MinHash LSH 的 Banding 方法</h3><p>假设每篇文档有 12 个 MinHash 值。</p>
+<p>将 Signature 划分为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>4</mn><mtext>&#x000A0;Bands</mtext></mrow></math></div>
+<p>每个 Band 包含：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>r</mi><mo>&#x0003D;</mo><mn>3</mn><mtext>&#x000A0;Rows</mtext></mrow></math></div>
+<p>因此：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>K</mi><mo>&#x0003D;</mo><mi>b</mi><mi>r</mi><mo>&#x0003D;</mo><mn>12</mn></mrow></math></div>
+<p>只要任意一个 Band 的全部 Hash 值完全匹配，就将两个文档视为候选重复对。</p>
+<p>在这个例子中：</p>
+<ul>
+<li>Band 1 完全匹配。</li>
+<li>Band 2 不匹配。</li>
+<li>Band 3 完全匹配。</li>
+<li>Band 4 不匹配。</li>
+</ul>
+<p>因此 A 和 B 会成为 Candidate Pair。</p>
+<p>注意：<strong>Candidate Pair 不等于最终确认的重复文档。</strong></p><h3 id="topic40">30. LSH 的概率推导</h3><p>假设两个文档的真实 Jaccard Similarity 为 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math></span>。</p>
+<p>根据 MinHash 的性质，单个 Hash 值匹配的概率为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mtext>row&#x000A0;match</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>s</mi></mrow></math></div>
+<p>如果一个 Band 包含 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi></mrow></math></span> 个独立 Hash，那么整个 Band 完全匹配的概率：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mtext>band&#x000A0;match</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>s</mi><mi>r</mi></msup></mrow></math></div>
+<p>一个 Band 不匹配的概率：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>s</mi><mi>r</mi></msup></mrow></math></div>
+<p>如果共有 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span> 个 Band，全部不匹配的概率：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>s</mi><mi>r</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mi>b</mi></msup></mrow></math></div>
+<p>因此，至少有一个 Band 匹配的概率为：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><menclose notation="box"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mtext>candidate</mtext><mo stretchy="false">&#x0007C;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>s</mi><mi>r</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mi>b</mi></msup></mrow></menclose></mrow></math></div>
+<p>这个公式是 MinHash LSH 最核心的公式。</p><h3 id="topic41">31. 为什么 LSH 会形成 S-shaped Curve？</h3><div class="lab" id="sim1464"><button>复原</button><strong>LSH Candidate Probability</strong><div class="fields"><label>每段行数 r<output></output><input value="8" type="range" min="1" max="32" step="1"></label><label>段数 b<output></output><input value="16" type="range" min="1" max="64" step="1"></label><label>相似度 s<output></output><input value="0.8" type="range" min="0" max="1" step="0.01"></label></div><div class="answer" aria-live="polite"></div><small></small></div><p>默认配置：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>16</mn><mo>&#x0002C;</mo><mspace width="1em" /><mi>r</mi><mo>&#x0003D;</mo><mn>8</mn></mrow></math></div>
+<p>当两个文档相似度为 0.8 时：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mtext>candidate</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mn>0.8</mn><mn>8</mn></msup><msup><mo stretchy="false">&#x00029;</mo><mrow><mn>16</mn></mrow></msup><mo>&#x02248;</mo><mn>94.7</mn><mi>&#x00025;</mi></mrow></math></div>
+<p>当相似度为 0.3 时：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mtext>candidate</mtext><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><mn>0.105</mn><mi>&#x00025;</mi></mrow></math></div>
+<p>这样就可以大幅降低不相似文档进入候选集合的概率。</p><h3 id="topic42">32. 如何理解 Band 与 Row 的作用？</h3><p>增加 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi></mrow></math></span>，意味着一个 Band 必须满足更多 Hash 值完全匹配。</p>
+<p>这是一种 AND 操作。</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>s</mi><mi>r</mi></msup></mrow></math></div>
+<p>所以增加 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi></mrow></math></span> 会使匹配条件更加严格。</p>
+<p>增加 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span>，意味着有更多 Band 可以尝试匹配。</p>
+<p>这是一种 OR 操作。</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>s</mi><mi>r</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mi>b</mi></msup></mrow></math></div>
+<p>所以增加 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span> 会提高召回率。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>增加后的影响（另一参数固定）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows per Band</td>
+<td>匹配更严格，候选更少</td>
+</tr>
+<tr>
+<td>Number of Bands</td>
+<td>匹配机会更多，候选更多</td>
+</tr>
+<tr>
+<td>Signature Length</td>
+<td>存储和计算成本增加</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里存在典型的 Precision–Recall Trade-off。</p><h3 id="topic43">33. 固定 Signature Length，如何选择参数？</h3><p>假设我们固定：</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>K</mi><mo>&#x0003D;</mo><mn>128</mn></mrow></math></div>
+<p>可以选择：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Bands</th>
+<th>Rows</th>
+<th>相似度 0.5 的候选概率</th>
+<th>相似度 0.8 的候选概率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64</td>
+<td>2</td>
+<td>接近 100%</td>
+<td>接近 100%</td>
+</tr>
+<tr>
+<td>32</td>
+<td>4</td>
+<td>87.3%</td>
+<td>接近 100%</td>
+</tr>
+<tr>
+<td>16</td>
+<td>8</td>
+<td>6.1%</td>
+<td>94.7%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>16</td>
+<td>0.012%</td>
+<td>20.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果我们希望主要找到相似度在 0.8 以上的文档，那么 <span class="inline"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>16</mn><mo>&#x0002C;</mo><mi>r</mi><mo>&#x0003D;</mo><mn>8</mn></mrow></math></span> 可以作为一个实验起点。</p>
+<p>但最终配置仍然需要通过真实数据的 Recall、Candidate Count 和运行成本来决定。</p><h3 id="topic44">34. LSH 的代码实现</h3><div class="snippet"><small>python</small><pre>from collections import defaultdict
+
+def build_lsh_index(signatures, bands=16):
+    num_hashes = len(signatures[0])
+    assert num_hashes % bands == 0
+
+    rows = num_hashes // bands
+    buckets = defaultdict(list)
+
+    for doc_id, signature in enumerate(signatures):
+        for band_id in range(bands):
+            start = band_id * rows
+            end = start + rows
+
+            key = (
+                band_id,
+                tuple(signature[start:end]),
+            )
+
+            buckets[key].append(doc_id)
+
+    return buckets</pre></div><p>生成候选文档对：</p><div class="snippet"><small>python</small><pre>from itertools import combinations
+
+def generate_candidates(buckets):
+    candidates = set()
+
+    for doc_ids in buckets.values():
+        for a, b in combinations(doc_ids, 2):
+            candidates.add((min(a, b), max(a, b)))
+
+    return candidates</pre></div><p>最后进行精确验证：</p><div class="snippet"><small>python</small><pre>def exact_jaccard(a, b):
+    union = a | b
+
+    if not union:
+        return 1.0
+
+    return len(a &amp; b) / len(union)
+
+duplicates = []
+
+for a, b in candidates:
+    similarity = exact_jaccard(
+        shingle_sets[a],
+        shingle_sets[b],
+    )
+
+    if similarity &gt;= 0.8:
+        duplicates.append((a, b))  # 根据上下文补全</pre></div><p class="boundary">原对话可读取的内容到这里。下面接着上面的例子推导，并补充课程材料中的其余主题。</p><p>现在我们已经可以找出一批近似重复的网页。假设你真的把它们删除了，是不是就可以开始训练了？</p><p>回想开头的问题。原始语料有 100T Tokens，预算只够使用 10T。即使筛选和去重以后还剩下 20T，仍然需要决定哪一半进入训练集。</p><h2 id="topic45">第九部分：Data Mixing</h2><p>如果有一份规模很小、质量很高的数学数据，你是应该只读一遍，还是每隔一段时间重新读一次？</p><p>设训练预算为 T，给第 i 类数据的采样比例为 pᵢ，它有 Nᵢ 个不同的 Token。平均遍数可以写成</p><div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>E</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><mi>T</mi><msub><mi>p</mi><mi>i</mi></msub></mrow><mrow><msub><mi>N</mi><mi>i</mi></msub></mrow></mfrac></mrow></math></div><p>这个公式虽然很简单，却告诉我们一个重要事实。同样是 10% 的混合比例，对一个大数据集可能意味着只抽取很少一部分，对一个小数据集却可能意味着重复了几十次。</p><h3 id="L14-s15">35. 去重簇如何决定哪些文档能一起进入验证集？</h3><section><p>构造三份各有十个片段的文档。A 是 1 到 10，B 是 2 到 11，C 是 3 到 12。</p><p>相邻交集 9，并集 11，相似度约 0.818。首尾交集 8，并集 12，相似度约 0.667。</p><p>阈值为 0.8 时会产生 A—B—C 这条链。</p><p>如果目标是保护验证集，让三篇进入同一个划分是保守做法。若目标是删除训练冗余，把整簇只留 A 就会错过 C 独有的 11 和 12 两个片段。</p><p>可以先选择代表，再只删除与代表直接达标的成员。代表选择顺序会改变结果，要保存排序和打破并列的规则。</p><div class="wrap"><table><tr><td>策略</td><td>保留谁</td><td>代价</td></tr><tr><td>连通分量只留一篇</td><td>选 A 后其余都删</td><td>可能误删链尾</td></tr><tr><td>按 A、B、C 贪心</td><td>保留 A 与 C</td><td>两篇仍共享不少内容</td></tr><tr><td>优先最高覆盖度</td><td>先挑 B，删除 A 与 C</td><td>损失两端各一个独有片段</td></tr><tr><td>只按簇划分</td><td>三篇同属一个集合</td><td>防跨集合泄漏，训练内部仍可能重复</td></tr></table></div><p>稳定划分可对簇的固定标识做带版本的哈希，再映射到训练或验证。若第二批新增 B 把原来分属两边的 A、C 连起来，旧验证数据不能悄悄移动。</p><p>冻结评测清单，训练侧撤掉冲突项并记录受影响实验，才能继续比较旧结果。</p><details><summary>在训练前完成去重，为何训练打包阶段又要统计重复率？</summary><p>按权重有放回采样、故障重播和分片不均都会重新创造重复。应按真实读取的样本 ID 统计频次，并区分原料重复与调度重复。</p></details></section><h3 id="L14-s16">36. 总预算固定，怎样把读不完和读太多同时算进去？</h3><section><p>现在有三个库，分别包含 1、4、20 十亿个独特位置。预算 12，直接按大小分只读取每个库的 48%。</p><p>若三家都给 4，最小的库就要读四遍。把每库最多两遍写成约束，最小库只能拿 2，剩余两库各拿 5，遍数分别为 2、1.25 和 0.25。</p><p>把每个来源看作一个有高度上限的容器。先给所有未满容器分相同增量，较矮的先到顶，剩余量继续均分。</p><p>最后每个来源的配额是一个公共水位与自身上限的较小者。注意上限是位置数量，遍数 C 必须乘该来源独特位置数 N。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mo>min</mo><mo stretchy="false">(</mo><mi>λ</mi><mo>,</mo><mi>C</mi><msub><mi>N</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"></mspace><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mi>D</mi><mo>,</mo><mspace width="2em"></mspace><mi>D</mi><mo>≤</mo><mi>C</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>N</mi><mi>i</mi></msub></mrow></math></div><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> isclose
+
+<strong>def</strong> allocate(sizes, budget, epochs):
+    caps = [s*epochs <strong>for</strong> s <strong>in</strong> sizes]
+    <strong>if</strong> budget &lt; 0 <strong>or</strong> any(s&lt;0 <strong>for</strong> s <strong>in</strong> caps) <strong>or</strong> budget &gt; sum(caps):
+        <strong>raise</strong> ValueError("预算与重复限制不相容")
+    result = [0.]*len(caps)
+    remaining = budget
+    order = sorted(range(len(caps)),key=caps.__getitem__)
+    <strong>for</strong> j,i <strong>in</strong> enumerate(order):
+        share = remaining/(len(caps)-j)
+        result[i] = min(share,caps[i])
+        remaining -= result[i]
+    <strong>assert</strong> isclose(sum(result),budget)
+    <strong>assert</strong> all(x &lt;= cap <strong>for</strong> x,cap <strong>in</strong> zip(result,caps))
+    <strong>return</strong> result
+
+sizes = [1,4,20]
+<strong>for</strong> budget <strong>in</strong> [3,12,24,50]:
+    counts = allocate(sizes,budget,2)
+    print("预算",budget,"分配",counts,"遍数",
+          [round(n/s,2) <strong>for</strong> n,s <strong>in</strong> zip(counts,sizes)])
+<strong>assert</strong> allocate(sizes,12,2) == [2,5,5]
+</pre><details><summary>查看示例运行结果</summary><pre>预算 3 分配 [1.0, 1.0, 1.0] 遍数 [1.0, 0.25, 0.05]
+预算 12 分配 [2, 5.0, 5.0] 遍数 [2.0, 1.25, 0.25]
+预算 24 分配 [2, 8, 14.0] 遍数 [2.0, 2.0, 0.7]
+预算 50 分配 [2, 8, 40.0] 遍数 [2.0, 2.0, 2.0]
+</pre></details></div><p>把预算从 12 改为 24。第一库拿 2，第二库最多拿 8，剩余 14 进入第三库。再改为 51，程序会拒绝这个请求。</p><p>这里目标是尽可能均匀地分配位置，并没有估计不同语料对数学评测的边际贡献。若实际要提升特定任务，需要在可行域里再做模型实验。</p><details><summary>从同一来源有放回抽取一遍等量的位置，预期能覆盖多少不同内容？</summary><p>有放回抽 N 次，一个指定样本从未出现的概率为 (1−1/N) 的 N 次方，极限约 36.8%。平均只覆盖约 63.2%。遍数相同不代表独特内容覆盖相同。</p></details></section><h3 id="L14-s17">37. 小模型调配比，为什么要故意把好数据藏掉一部分？</h3><section><p>计划中的大训练读 100B 位置，其中数学占 20%，而库里只有 2B。它会经历十遍。</p><p>先用 1B 做小实验，如果还开放全部 2B 数学库，小模型只看到 0.1 遍，完全没有机会告诉你第十遍是否过拟合。</p><p>把预算按 1/100 缩小，同时将每库可见的独特数据也按 1/100 缩小。数学库变为 20M，小模型分到 200M，同样读十遍。</p><p>设缩放因子为 α，分子和分母同时乘 α，重复遍数就不变。这是 simulated epoching 想固定的量。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mi>i</mi></msub><mi>D</mi></mrow><mrow><msub><mi>N</mi><mi>i</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>α</mi><mi>D</mi><mo stretchy="false">)</mo></mrow><mrow><mi>α</mi><msub><mi>N</mi><mi>i</mi></msub></mrow></mfrac></mrow></math></div><aside class="lab" id="lab214"><h3>动手算一算</h3><div class="fields"><label>总训练量 B<input max="1000000000000.0" min="1e-10" step="any" type="number" value="100"/></label><label>来源比例百分数<input max="100" min="0" step="any" type="number" value="20"/></label><label>独特数据 B<input max="1000000000000.0" min="1e-10" step="any" type="number" value="2"/></label><label>缩小倍数<input max="1000000000000.0" min="1e-10" step="any" type="number" value="100"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">大模型遍数</option><option value="1">直接缩小的遍数</option><option value="2">同步缩小后的库容量 M</option><option value="3">同步缩小的遍数</option></select></label><label>改变哪个输入<select class="axis"><option value="0">总训练量 B</option><option value="1">来源比例百分数</option><option value="2">独特数据 B</option><option value="3">缩小倍数</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>这里仍有一个困难。若只截取文件开头 1%，可能整个子库恰好只含几本教材。应按来源、难度、时间做分层抽取，保留文档边界，独立更换几次子集。</p><p>将重复效应与抽样碰巧选中某本书的效果分开。</p><details><summary>保持训练遍数不变时，怎样检验最佳混合比例能否迁移？</summary><p>模型容量、训练步数、梯度噪声、语言间迁移和稀有概念覆盖仍会改变。这个实验只修正了一种明确的尺度差异，需要用中等尺度的留出配比检查排序。</p></details></section><h3 id="L14-s18">38. 回归预测的最优点，为什么往往最需要怀疑？</h3><section><p>想象只做了三次训练。数学占比 10%、30%、50% 时，综合损失是 2.4、2.1、2.2。</p><p>拟合一条二次曲线就能插过三点。令 t=(p−0.3)/0.2，把中心移到 0。截距是 2.1，两侧损失之差的一半给一次系数 −0.1，相对中心的平均升幅给二次系数 0.2。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>L</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2.1</mn><mo>−</mo><mn>0.1</mn><mi>t</mi><mo>+</mo><mn>0.2</mn><msup><mi>t</mi><mn>2</mn></msup><mo>,</mo><mspace width="2em"></mspace><msup><mi>t</mi><mo>*</mo></msup><mo>=</mo><mn>0.25</mn><mo>,</mo><mspace width="2em"></mspace><msup><mi>p</mi><mo>*</mo></msup><mo>=</mo><mn>0.35</mn></mrow></math></div><p>预言 35% 的损失约 2.0875，仅比 30% 好 0.0125。如果不同随机种子引起 0.03 的标准差，直接宣布找到最佳比例没有说服力。</p><p>在同一预算下复跑 30%、35% 和相邻可行点，报告各任务损失与配对差异，比打印六位小数更有用。</p><p>多个来源的比例在一个单纯形上，总和始终等于 1。带截距的线性模型再把全部比例当作独立变量会线性相关。</p><p>可省去一个参考来源，此时另一个系数解释为从参考来源挪来一单位份额的变化。纯线性目标常把答案推到边界，因此要留意配额和交互效应。</p><details><summary>为什么测试集上最好的那次配比试验不能作为最终无偏报告？</summary><p>配比搜索已经反复读取该测试集。候选越多，越容易挑到恰好受噪声抬高的一个。用开发集优化，冻结决策后再看独立评测，并保存搜索次数与预算。</p></details></section><h3 id="L14-s6">39. 合成数据究竟增加了什么？</h3><section><p>OpenThoughts 一类方法从问题出发，生成推理轨迹并筛选。软件任务还可以从项目和测试构造可执行环境，例如人为引入一个可验证的变化，再检查模型是否恢复预期行为。</p><p>若只保留最容易验证的题，样本难度就会改变。</p><figure class="schema"><div class="legend">合成样本如何进入训练集</div><div class="picture"><svg aria-label="合成样本如何进入训练集" role="img" viewBox="0 0 668 302"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="4"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="31">同一批原始题</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="57">保留来源和划分</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="4" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="160.0" y="143">教师生成多份答案</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="160.0" y="169">记录温度与候选数</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="312" x="352" y="116"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="508.0" y="143">独立验证依据</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="508.0" y="169">测试或可核验参考值</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="380" x="144" y="228"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="334.0" y="255">核验并按原题去重</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="334.0" y="281">混回真实样本</text><path d="M334 74V94H160V111m-6 -7 6 7 6 -7 M334 94H508V111m-6 -7 6 7 6 -7 M160 186V206H508V186M334 206V224m-6 -7 6 7 6 -7" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>验证器只覆盖它能检查的部分。同一道题派生的改写若跨训练和验证集，会使泛化结果难以解释。</figcaption></figure><p>实验 · 从同一批源问题生成多条解答。划分训练和验证时先按原题聚类，避免同题改写跨集合。</p><p>比较原文、等量改写和经独立验证的解答，固定训练位置总量。在独立新题上区分格式改善与真正的解题收益。</p><details><summary>为什么保留每题全部正确轨迹可能让训练更偏向简单题？</summary><p>简单题每次都能通过，困难题只偶尔通过。按轨迹均匀抽样就等于按通过次数加权。可以先均匀选题，再在其合格轨迹中选一条，并单列从未通过的题目。</p></details></section><h3 id="L14-s19">40. 教师一次答对十六次，学生真的多学十六件事吗？</h3><section><p>课堂的 OpenThoughts 案例把问题来源、教师模型、每题采样次数和回答筛选分开考察。</p><p>讲义讨论了多次采样的收益，也提到某些设置下答案过滤没有带来预期提升。理解这两点要先区分覆盖新题、增加同题方法和重复同一表述三件事。</p><p>假设每个难度各有一千题，单次成功概率分别是 0.9、0.4 和 0.04。每题采样 k 次，全收正确轨迹时某题期望贡献 kp 条。</p><p>每题最多留一条时，期望贡献变为 1−(1−p) 的 k 次方。后者会饱和，前者持续让高通过率题获得更多权重。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> collections <strong>import</strong> Counter
+<strong>from</strong> random <strong>import</strong> Random
+rng = Random(336)
+rates = {"容易":.9, "普通":.4, "困难":.04}
+<strong>for</strong> k <strong>in</strong> (1,4,16,64):
+    good, covered = Counter(), Counter()
+    <strong>for</strong> category,p <strong>in</strong> rates.items():
+        <strong>for</strong> _ <strong>in</strong> range(1000):
+            m = sum(rng.random()&lt;p <strong>for</strong> _ <strong>in</strong> range(k))
+            good[category] += m
+            covered[category] += int(m&gt;0)
+    <strong>def</strong> share(counter):
+        <strong>return</strong> {name:round(n/sum(counter.values()),3)
+                <strong>for</strong> name,n <strong>in</strong> counter.items()}
+    print("每题采样",k,"按轨迹",share(good),"按题",share(covered))
+    <strong>assert</strong> all(covered[t] &lt;= good[t] <strong>for</strong> t <strong>in</strong> rates)
+</pre><details><summary>查看示例运行结果</summary><pre>每题采样 1 按轨迹 {'容易': 0.683, '普通': 0.289, '困难': 0.027} 按题 {'容易': 0.683, '普通': 0.289, '困难': 0.027}
+每题采样 4 按轨迹 {'容易': 0.674, '普通': 0.297, '困难': 0.03} 按题 {'容易': 0.498, '普通': 0.429, '困难': 0.074}
+每题采样 16 按轨迹 {'容易': 0.672, '普通': 0.297, '困难': 0.031} 按题 {'容易': 0.402, '普通': 0.402, '困难': 0.196}
+每题采样 64 按轨迹 {'容易': 0.672, '普通': 0.298, '困难': 0.029} 按题 {'容易': 0.341, '普通': 0.341, '困难': 0.318}
+</pre></details></div><p>把 k 提高到 16，最难一组约有 48% 的题至少出现一条可用解。容易组几乎全覆盖。</p><p>若轨迹自由发挥但都套同一个模板，独立假设会过于乐观。可以按解法结构或使用的关键引理聚类，分别报告独特题目数、解法簇数和总位置数。</p><p>教师在单题测试上的最高分与作为学生示范的价值还隔着一层。过长的隐含步骤可能超出学生上下文，过短的跳步可能无法学习。</p><p>固定学生、总训练位置和独立验证题，分别替换教师与筛选规则，才有办法解释变化。</p><details><summary>已经有自动判题，为什么还需要保存被拒绝的解答？</summary><p>抽查可发现判题器对等价形式的误杀，也能看见完全没有合格轨迹的难题类。只有成功集无法估计生成成本、筛选偏差和任务覆盖缺口。</p></details></section><h3 id="L14-s20">41. 把软件仓库变成题库，怎样确定一道题真的成立？</h3><section><p>SWE-smith 的思路从已有仓库与测试出发构造变化，SWE-Zero 系列把真实软件变更、环境准备和轨迹生成放在同一条数据链上。</p><p>要把这套思路搬到课堂练习，可选一段日期转换函数，改变它处理闰日的行为，再隐藏修改位置，让学生根据规范修复。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">固定项目版本</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">验证原始测试</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">引入行为差异</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">采集修复轨迹</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">独立回放</text></svg></figure><p>第一个门槛是原始版本在固定环境中可重复通过。第二个是引入差异后恰好有相关用例失败。第三个是给定的修复能恢复预期行为，同时保住过去已经通过的测试。</p><p>最后留几组不同年份的隐蔽测试，防止只写死一个日期。四道检查对应环境、题目、参考解与泛化能力。</p><div class="wrap"><table><tr><td>回放结果</td><td>可以得出的结论</td><td>数据处置</td></tr><tr><td>原版连续两次结果不同</td><td>存在环境或随机性噪声</td><td>隔离并重跑</td></tr><tr><td>变更后全部通过</td><td>现有测试没能区分变化</td><td>补测试或移出可验证集</td></tr><tr><td>修复后新例通过、旧例失败</td><td>发生回归</td><td>保留为失败轨迹</td></tr><tr><td>所有已知用例通过</td><td>在当前观测范围内成立</td><td>保存环境版本与测试范围</td></tr></table></div><p>最后把第 13 讲的原始来源清单与本讲的每个变换版本连接起来。给定任意一个打包位置，都应能找到原文、抽取规则、分数、重复簇、选中次数与所属划分。</p><p>选择一份被删的文档也应当能回答它在哪里、因为什么消失。只有这两条路径都能走通，下一讲看到某类助手行为缺失时才有证据回查。</p><details><summary>同一仓库的多个版本应如何划分到训练集和测试集？</summary><p>若想测试新项目泛化，应按仓库家族划分，并检查派生版本与移植提交。若明确测试同项目未来维护，则按时间切分，确保未来补丁和测试没有进入过去的上下文。两种评测回答不同问题。</p></details></section><h3 id="L14-s23">42. 上线前再做一次反事实测试</h3><section><p>抽一段正文，将它分别放进三种页面。第一种只改变导航，第二种把正文中间一个数值改掉，第三种把整篇文章附在另一篇长稿后。</p><p>预先写下预期。第一种应给出近重复候选。第二种可能也是候选，但若数字决定版本差异，选择代表时应保留版本关系。</p><p>第三种应在片段包含检查中被发现，即便整篇 Jaccard 不高。</p><p>加一组模型本身看不到的外部固定题目。将题面与答案分开查，一次只在训练候选库一侧做删除。</p><p>保存命中段的原始坐标、相邻文字和清洗前后版本。若一个短通用标题让数千页被命中，检查命中是否足以还原题意，再决定保留、局部切除或整篇移出。</p><p>接着从最繁忙的桶逆向寻找来源。若大量页面抽出后只剩一段版权说明，不应把它们当成一个真实内容家族再随机保留一篇。</p><p>返回第 13 讲的正文抽取环节，修正空正文判定，重新生成签名。让上游矫正影响下游，是保留谱系记录的实际用途。</p><details><summary>第一次运行按预计只复核了三百万对，第二次却超过上千万，哪些统计能最快定位？</summary><p>先比较每层相似度样本、最大桶与前百个桶占比，再检查空文档、模板站点、规范化版本和签名种子。最后分清增加的是重复碰撞记录还是去重后的候选对，这决定要修改抽取还是合并流程。</p></details><details><summary>如果必须给产品方交一份简明报告，哪些数字必须同时出现？</summary><p>报告原始文档数与位置数、精确重复量、近似候选与复核量、误删和漏检的抽查区间、划分冲突数量、最终独特位置与训练实读遍数。把优质但被误删的示例附在阈值说明旁。</p></details></section><h2 id="check">留一个问题</h2><p>升级过滤器后科学问答退步，但抽查保留的网页更干净。你会怎样定位问题？</p><details><summary>展开一种分析思路</summary><p>在同一批原始网页上同时运行两版过滤器，分来源检查处理结果改变的文档，特别核对公式、单位与表格。按真实 token 比例估计损失，再在相同训练预算下回补可疑子集。能否恢复对应能力，比单独比较保留流的整洁度更有解释力。</p></details><h2 id="extra">课后实验与补充推导</h2><p class="note">下面是独立编写的教学扩展。可以直接展开感兴趣的实验，查看推导、实现或参考结果。</p><details class="more" id="L14-s1"><summary>先把文档读对，再做分类</summary><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">HTML 或 PDF</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">抽取与转写</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">语言与质量</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">重复簇</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">混合采样</text></svg></figure><p>网页先识别正文区域，再处理列表、代码、数学符号与表格。表格若按行变成一串数字，列名与数值可能失去对应关系。</p><p>PDF 还需恢复阅读顺序，扫描页可能依赖 OCR。先抽查输入和输出对，再训练分类器，否则分类器可能只学会分辨抽取器的错误。</p><p>规则过滤适合明显异常，例如极高的重复行比例。语言识别、质量分类和敏感内容筛选往往需要模型。</p><p>若以百科为正例、随机网页为负例，分类器学到的可能是「像百科」。短问答、方言或代码即使有价值也可能被误删。</p><p>假设审核 100 篇，人工认定 60 篇可用。过滤器保留 50 篇，其中 45 篇确实可用。</p><p>精确率为 90%，召回率只有 75%。若对被删样本从不抽查，就无法估计漏掉了什么。</p><details><summary>网页评分为 0.7，这个数字如何用于保留决策？</summary><p>分类概率、质量排序和采样权重是三件事。先检查分数校准，再根据目标选择固定阈值或按分数随机保留。后者能留下一部分边界内容。</p></details></details><details class="more" id="L14-s8"><summary>一次抽取失误，为什么会一路传到模型评测？</summary><p>接着上讲保存的网页快照做实验。屏幕上有一张表，左列是年份，右列是营业额，单位「万元」印在表头上方。</p><p>抽取器保住了每一个汉字、每一个数字，却先读完了左列才读右列。模型看到「2024 2025 80 130」。</p><p>请它回答 2024 年营业额是多少，它要先猜测一维序列对应哪种排版，再恢复单位。如果同一个站点占了大量训练数据，这种歧义就会被反复强化。</p><p>所以在数据流水线上，先决定要保存什么关系，再考虑怎样提高吞吐。对于同一张表，HTML 有单元格、跨行和列头，PDF 有坐标与字体，扫描件只有像素。</p><p>能直接读取结构时，平铺后再让另一个模型猜结构，多花了一次推理成本，还引入了第二种错误。</p><div class="wrap"><table><tr><td>来源</td><td>看起来正常的错误</td><td>适合保存的检查证据</td></tr><tr><td>HTML</td><td>导航栏比正文长，摘要被当成正文</td><td>DOM 路径、正文块、链接文本比例</td></tr><tr><td>双栏 PDF</td><td>左右栏被交错阅读</td><td>页号、区域框、恢复后的段落顺序</td></tr><tr><td>扫描表格</td><td>小数点消失，负号被当成横线</td><td>原页局部、识别置信度、行列合计</td></tr><tr><td>代码仓库</td><td>跨文件边界没有说明，同名函数混在一起</td><td>版本号、文件路径、文件边界</td></tr></table></div><p>课堂以 FinePDFs 为例。大文件在抓取阶段可能已被截断，后面的版面模型没有办法识别从未下载的末页。</p><p>先用页数、文件尾和解析状态分辨「下载不全」与「识别失败」，才知道应该安排重新抓取还是重跑识别。</p><p>若只在成功下载的 PDF 上报识别精度，最难的部分被排除在分母之外了。</p><details><summary>两个抽取器的字符错误率同为 1%，怎样选择？</summary><p>对用途分层。数字问答检查数值、单位与列头三元组，代码检查缩进与解析，长文检查段落次序。给每类错误估计下游损失，再用同一组文档做配对比较。漏掉一个负号和多留一个句号的代价不一样。</p></details></details><details class="more" id="L14-s9"><summary>用一个分类器找出目标分布，究竟在估计什么？</summary><p>设 T 是人为整理的目标文档，R 是广泛抓取的原料。先从两个袋子里抽文档，记录来自哪个袋子。</p><p>分类器看到 x，输出 q(x)。如果训练集中一半来自 T、一半来自 R，且概率校准良好，q=0.8 可以解释为这种写法在 T 中的相对频率约是 R 的四倍。</p><p>推导只需要把贝叶斯公式写两遍。记选择 T 袋的概率为 π。分母是两种来源加权后的密度。</p><p>将 T 的后验除以 R 的后验，公共分母正好消失。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>π</mi><msub><mi>p</mi><mi>T</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>π</mi><msub><mi>p</mi><mi>T</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>π</mi><mo stretchy="false">)</mo><msub><mi>p</mi><mi>R</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><msub><mi>p</mi><mi>T</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>p</mi><mi>R</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>π</mi></mrow><mrow><mi>π</mi></mrow></mfrac><mfrac><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div><p>如果训练时 T 只占 10%，同样的 0.8 对应密度比 36。把训练采样比例忘掉，分数的绝对解释就变了。</p><p>但在同一模型中，只要 π 固定，按 q 排序和按这个比值排序相同。这就是为什么有时排序能工作，拿分数当真实概率却会出错。</p><p>进一步想，从 R 抽出一页，以与 p_T/p_R 成正比的概率保留，留下的密度就近似 p_T。</p><p>比值可能大于 1，要除以能覆盖所有比值的常数 M。若某处 R 根本没有样本，任何重加权都无法制造该处的内容。</p><p>实践中的截断降低方差，也会改变最终分布。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">两个来源</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">混合打标</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">估计后验</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">校正先验</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">按预算抽样</text></svg></figure><details><summary>按 q(x) 的概率保留每篇文章后，实际得到什么分布？</summary><p>通常不能。保留后的密度正比于 p_R(x)q(x)。当两类差异很大时 q 接近饱和，会抹平高密度比样本之间的差异。先问目标是富集某种写法，还是近似一个指定分布。</p></details></details><details class="more" id="L14-s10"><summary>KenLM、fastText 和人工规则怎样配合？</summary><p>假设抓到一页数学问答。页首是大量链接，中间是自然语言解释，末尾只有两行公式。基于关键词的规则只知道是否出现过公式命令。</p><p>领域语言模型问这串词在数学文本里是否常见。区分来源的分类器问这篇文章与普通网页相比更像哪类。</p><p>三种方法即使输入相同，也在回答不同的问题。</p><p>生成模型把条件概率相乘。文档越长，联合概率一般越小，所以常比较每个位置平均的负对数概率，再取指数得到 perplexity。</p><p>一个反复出现「证明如下」的页面可能非常容易预测，却没有任何完整论证。遇到陌生符号的好论文可能得分很差。</p><p>比较两个 perplexity 之前还要统一切词、未知词处理和对数底。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">L</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>exp</mi><mrow><mo fence="true" form="prefix" stretchy="true">[</mo><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></msubsup><mi>log</mi><msub><mi>p</mi><mi>T</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>i</mi></mrow></msub><mo stretchy="false">)</mo><mo fence="true" form="postfix" stretchy="true">]</mo></mrow></mrow></math></div><p>课堂介绍的 OpenMathText 路线把规则、KenLM 和 fastText 串起来。</p><p>讲义列出的数学信号存在与缺失两种场景采用不同分类门槛，分别是 0.17 和 0.8。有独立线索的网页可以容纳更低的模型分，缺少该线索时需要更强的文本证据。</p><p>两组数值随正例定义、来源比例和模型变化，迁移到中文论坛前必须重测。</p><p>把百科引用页当正例，会倾向于找到经常被编辑引用的材料。换成教材与优秀代码，分类器又会倾向于解释性注释、统一排版和特定语言。</p><p>最便宜的一次诊断是把域名、页脚和作者模板抹去，重新在跨站点切分上验证。若分数大跌，就得重新检查模型究竟学到了正文还是出处。</p><details><summary>规则放在模型之前，最容易隐藏哪种偏差？</summary><p>被规则永久挡掉的网页再也不会进入模型的验证集。保留一小份规则拒绝流，人工核查缺公式的口语解释、混合语言材料和短答，才能估算端到端召回率。</p></details></details><details class="more" id="L14-s11"><summary>十万页里只有一千页可用，误报 2% 算多吗？</summary><p>取一个真阳性率 90%、假阳性率 2% 的筛选器。十万页里有一千页符合目标，留下了 900 页。</p><p>余下九万九千页中，又留下了 1,980 页。人工打开第一批结果，会发现三分之二左右都不符合目标。</p><p>这并不和两个看起来很漂亮的条件概率冲突。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>T</mi><mo>∣</mo><mo>+</mo><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mo>+</mo><mo>∣</mo><mi>T</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mo>+</mo><mo>∣</mo><mi>T</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false">(</mo><mo>+</mo><mo>∣</mo><mi>¬</mi><mi>T</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>¬</mi><mi>T</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div><aside class="lab" id="lab114"><h3>动手算一算</h3><div class="fields"><label>文档数<input max="1000000000000.0" min="1" step="1" type="number" value="100000"/></label><label>目标占比百分数<input max="100" min="0" step="any" type="number" value="1"/></label><label>召回百分数<input max="100" min="0" step="any" type="number" value="90"/></label><label>误收百分数<input max="100" min="0" step="any" type="number" value="2"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">合格保留</option><option value="1">误收数量</option><option value="2">保留中合格百分数</option></select></label><label>改变哪个输入<select class="axis"><option value="0">文档数</option><option value="1">目标占比百分数</option><option value="2">召回百分数</option><option value="3">误收百分数</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> math <strong>import</strong> isclose
+
+<strong>def</strong> audit(n, prevalence, recall, false_alarm):
+    tp = n * prevalence * recall
+    fp = n * (1 - prevalence) * false_alarm
+    <strong>return</strong> tp, fp, tp/(tp + fp)
+
+<strong>for</strong> p <strong>in</strong> (.5, .1, .01):
+    hit, miss, precision = audit(100000, p, .9, .02)
+    print(f"占比 {p:.0%}：真阳性 {hit:.0f}，误收 {miss:.0f}，精确率 {precision:.2%}")
+<strong>assert</strong> isclose(audit(100000,.01,.9,.02)[2],.3125)
+</pre><details><summary>查看示例运行结果</summary><pre>占比 50%：真阳性 45000，误收 1000，精确率 97.83%
+占比 10%：真阳性 9000，误收 1800，精确率 83.33%
+占比 1%：真阳性 900，误收 1980，精确率 31.25%
+</pre></details></div><p>把误收率从 2% 降到 0.2%，比较新增的审核工作量。再把目标占比从 1% 调到 10%。</p><p>后一种改动可以通过先筛特定来源实现，但要把第一道粗筛丢掉的正例也计入召回损失。</p><p>对语言和有害文本标签还要单独处理语境。一个用英文解释中文词义的页面可能不属于单一语言，一篇讨论辱骂现象的报道也可能引用了待识别词。</p><p>按整篇做二元决定，会同时删除上下文和被讨论的片段。分层抽查时要覆盖低分、边界和高分，若抽样比例不同，用各层在真实数据里的占比重构总体误差。</p><details><summary>每个分数段都人工看 100 页，怎样估计全库错误率？</summary><p>只在分数段大小相同或抽样率一致时成立。若低分层占 99%，高分层占 1%，两个错误率要按 99 比 1 加权。分层提高测量效率，权重负责恢复目标总体。</p></details></details><details class="more" id="L14-s2"><summary>精确去重、近似去重和污染检测</summary><p>完全相同的字节串可以用摘要分桶再核实。若先统一大小写和空格，会把部分代码或排版差异抹掉。</p><p>应把原始哈希与规范化哈希分开。文档级去重还会漏掉长文中的共同段落。</p><p>对近似重复，把连续 n 个词组成一个 shingle，整篇文档表示成集合。A={甲乙,乙丙,丙丁}，B={甲乙,乙丙,丙戊}。</p><p>交集 2 个，并集 4 个，Jaccard 为 0.5。</p><div class="eq">J(A,B) = |A∩B| / |A∪B|</div><p>若一小段考题被完整收进一本很长的书，Jaccard 可能很低。污染检查更关心 |A∩B|/|A|，其中 A 是题目。</p><p>判断两篇文章是否整体相似与判断一个片段是否被包含，需要不同指标。</p></details><details class="more" id="L14-s12"><summary>一个 64 位数字可以当作永久身份吗？</summary><p>将文档内容映射到 H 个等可能的桶。第一篇可自由放置，第二篇要避开一个桶，第三篇避开两个。</p><p>假设映射独立均匀，把所有避碰概率相乘，再取对数，用 log(1−u)≈−u 得到生日问题的近似。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>至少一对碰撞</mtext><mo stretchy="false">)</mo><mo>≈</mo><mn>1</mn><mo>−</mo><mi>exp</mi><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mo>−</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><mi>H</mi></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow></mrow></math></div><p>十亿份不同文档使用 64 位哈希，期望碰撞对数约 0.027，至少一对碰撞的概率约 2.67%。</p><p>这与「给定两篇随机文档碰撞概率极小」同时成立。数据规模再大十倍，期望碰撞对数会接近原来的百倍。</p><p>可以让短摘要负责路由，候选内部再核对长摘要或规范化全文。还要防另一类碰撞。两份源代码只在字符串内空格不同，清洗器全局压缩空格后让它们真的变成同一个串。</p><p>此时换成更长摘要没有用，需要保留原始文档与规范化版本的对应关系。</p><div class="wrap"><table><tr><td>键</td><td>相等意味着什么</td><td>下一步</td></tr><tr><td>原始字节摘要</td><td>极可能同一份下载内容</td><td>核实后共享存储</td></tr><tr><td>正文摘要</td><td>抽取器产物一致</td><td>保留不同来源与时间记录</td></tr><tr><td>规范化段落摘要</td><td>某段匹配设定的等价关系</td><td>查看上下段语义及断口</td></tr><tr><td>某个 band 的键</td><td>某几行签名相等</td><td>进入精确相似度计算</td></tr></table></div><details><summary>删除重复三句话之后，前后两段为什么可能比保留重复更糟？</summary><p>上文提出问题，被删部分定义了对象，下文直接引用「上述集合」。两端拼接后产生错误指代。可在断口引入边界、分别训练，或优先保留一份连贯版本。</p></details></details><details class="more" id="L14-s3"><summary>MinHash 的碰撞概率为什么等于相似度？</summary><p>给并集中的每个元素一个随机且互不相同的名次。分别在 A、B 里取排名最小的元素。如果整个并集的第一名同时在两边，两边结果就相同。</p><p>若它只在一边，另一边只能取其他元素。</p><p>取 A = {猫，吃，鱼}，B = {猫，吃，肉}。并集一共四个元素。随机排列时，若排第一的是猫，两边的最小元素都是猫。</p><p>若第一是鱼，B 里根本没有鱼，于是一定不同。</p><p>猫和吃两种情况会相同，鱼和肉两种情况不同。四种等可能的第一名中有两种成功，碰撞概率为 2/4。注意我们只数<strong>并集的第一名</strong>，无需枚举完整的 24 种排列。这一步也解释了分母为什么是并集大小。</p><p>并集里的每个元素等概率成为第一名，满足条件的恰好是交集。因此一次相等的概率就是 J。用 k 组独立排列，碰撞比例的方差是 J(1−J)/k。</p><p>J=0.5、k=100 时标准差约 0.05。实际实现通常用带种子的哈希近似随机排列。</p><div class="program"><button>复制代码</button>PYTHON 3 · 标准库<pre><strong>from</strong> random <strong>import</strong> Random
+rng = Random(14)
+A = {'ab','bc','cd'}
+B = {'ab','bc','ce'}
+items = sorted(A|B)
+<strong>def</strong> collision():
+    rng.shuffle(items)
+    x = next(i <strong>for</strong> i <strong>in</strong> items <strong>if</strong> i <strong>in</strong> A)
+    y = next(i <strong>for</strong> i <strong>in</strong> items <strong>if</strong> i <strong>in</strong> B)
+    <strong>return</strong> x == y
+j = len(A&amp;B)/len(A|B)
+estimate = sum(collision() <strong>for</strong> _ <strong>in</strong> range(10000))/10000
+print(j,estimate)
+<strong>assert</strong> abs(j-estimate)&lt;.03
+</pre><details><summary>查看示例运行结果</summary><pre>0.5 0.4994
+</pre></details></div></details><details class="more" id="L14-s13"><summary>把一句话改一个词，Jaccard 会掉多少？</summary><p>取十个互不相同的词。用单词做集合，中间换一个词，九个公共词，十一种不同词，相似度 9/11。</p><p>换成连续三个词组成的片段，原来有八个片段，改动处跨过三个窗口。若新窗口都未见过，交集只剩五个，并集十一，相似度变为 5/11。</p><p>窗口在文档边缘时受影响的个数会减少。重复词会让集合的去重改变分母。若两篇文档用不同 tokenizer，连未改写的段落都可能变得不可比。</p><p>因此先固定规范化、切词与窗口，再讨论 0.8 是宽松还是严格。</p><figure><figcaption>同一处内部替换造成的相似度变化</figcaption><svg aria-label="同一处内部替换造成的相似度变化" role="img" viewBox="0 0 680 154"><text fill="currentColor" x="92" y="26">单词</text><rect fill="var(--a)" height="16" rx="4" width="375.0" x="190" y="13"></rect><text fill="currentColor" x="622" y="26">81.82</text><text fill="currentColor" x="92" y="63">二元组</text><rect fill="var(--a)" height="16" rx="4" width="291.6768516255195" x="190" y="50"></rect><text fill="currentColor" x="622" y="63">63.64</text><text fill="currentColor" x="92" y="100">三元组</text><rect fill="var(--a)" height="16" rx="4" width="208.30787093620143" x="190" y="87"></rect><text fill="currentColor" x="622" y="100">45.45</text><text fill="currentColor" x="92" y="137">四元组</text><rect fill="var(--a)" height="16" rx="4" width="124.98472256172086" x="190" y="124"></rect><text fill="currentColor" x="622" y="137">27.27</text></svg></figure><p class="tip">假设十个不同词，替换位置远离两侧边界，新片段全部不同。</p><p>现在把相同十词题干放进一千词讲义。三元组交集八个，并集约 998 个，整体 J 值不足 1%。</p><p>如果任务是找题目泄漏，先索引罕见片段，再检查相邻命中的次序与覆盖长度，比试图为全库降低 Jaccard 阈值更有针对性。</p><p>常见的「请给出答案」还需要单独排除。</p><details><summary>只有一个词的标题在三元组索引里会发生什么？</summary><p>它的片段集合为空。若一律用无穷大作为最小值，所有短标题会被误分到同一桶。应显式进入短文本路径，单独设定规范化和比较方法。</p></details></details><details class="more" id="L14-s4"><summary>签名短了，为什么还要 LSH？</summary><p>即使每份文档只留下 100 个数，一百万份之间两两比较仍接近五千亿对。将签名切成 b 组，每组 r 个位置。</p><p>组内必须全相同，组间只要有一组相同，就进入候选列表。</p><figure class="schema"><div class="legend">LSH 生成候选对</div><div class="picture"><svg aria-label="LSH 生成候选对" role="img" viewBox="0 0 668 81"><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="4" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="79.0" y="32">文档 shingles</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="79.0" y="58">去除重复元素</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="174" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="249.0" y="32">MinHash</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="249.0" y="58">每行一个最小值</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="344" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="419.0" y="32">按 band 建桶</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="419.0" y="58">同桶产生候选</text><rect height="70" rx="10" style="fill:var(--soft);stroke:var(--line)" width="150" x="514" y="5"></rect><text style="text-anchor:middle;font-size:17px;font-weight:650;fill:var(--a)" x="589.0" y="32">核对候选原文</text><text style="text-anchor:middle;font-size:16px;font-weight:470;fill:var(--ink)" x="589.0" y="58">决定是否合并</text><path d="M154 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M324 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path><path d="M494 40h17m-7 -6 7 6 -7 6" fill="none" stroke="var(--a)" stroke-width="2.2"></path></svg></div><figcaption>碰到同一个桶只表示值得比较。对相似度要求严格时，应再用原集合算 Jaccard，并保存保留代表的规则。</figcaption></figure><div class="eq">P(一组匹配)=sʳ；P(全部失败)=(1−sʳ)ᵇ</div><div class="eq">P(成为候选)=1−(1−sʳ)ᵇ</div><aside class="lab" id="lab14"><h3>动手算一算</h3><div class="fields"><label>相似度百分数<input max="100" min="0" step="any" type="number" value="80"/></label><label>组数 b<input max="1000000000000.0" min="1" step="1" type="number" value="16"/></label><label>每组行数 r<input max="1000000000000.0" min="1" step="1" type="number" value="8"/></label><label>文档数<input max="1000000000000.0" min="1" step="1" type="number" value="1000000"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">候选概率 %</option><option value="1">签名长度</option><option value="2">全部配对数</option></select></label><label>改变哪个输入<select class="axis"><option value="0">相似度百分数</option><option value="1">组数 b</option><option value="2">每组行数 r</option><option value="3">文档数</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>把 s 改成 0.5 和 0.9 对比，再固定签名长度把 16×8 换成 32×4。更多短组更容易召回，也更容易引入无关候选。</p><p>候选还需精算相似度。若 A 近似 B、B 近似 C，不代表 A 近似 C，直接取连通分量可能过度合并。</p></details><details class="more" id="L14-s7"><summary>为什么十亿份文档不能只靠两两比较？</summary><p>十亿份文档有约 5×10¹⁷ 个无序对。即使每秒做一亿次比较，仍需约 158 年。再假设每份保存 128 个 64 位 MinHash，单是签名就约 1.024 TB，还没有算文档 ID、排序缓冲和桶索引。</p><p>实际流程可先按完整哈希去掉字节级重复，再按分组签名分桶。每条记录携带组号、该组摘要和文档 ID。</p><p>同桶候选进入下一步，跨组重复出现的候选对先去重。对大桶要观察分布，不能只报平均桶大小。</p><div class="eq">一个含 m 篇文档的桶，就会产生 m(m−1)/2 个候选对</div><p>若导航菜单让 10 万个页面掉进同一个桶，单桶就接近 50 亿对。应抽查它们是相同模板、空文档，还是确实大量转载。</p><p>直接截断大桶虽然节省资源，却可能专门漏掉最值得移除的重复。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">文档摘要</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">分组签名</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">按键排序</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">复核候选</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">保留代表</text></svg></figure><details><summary>你会依据什么从同一簇中选择代表文档？</summary><p>早期版本可能截断、乱码或缺少图表。可以优先保留来源可靠、内容完整、许可清晰的记录，再以时间或稳定 ID 打破并列，留下被合并成员的映射。</p></details><details><summary>去重与训练验证集划分应怎样安排，才能得到可信的评测？</summary><p>先从全量文档识别重复关系，再让整个簇进入同一集合，可以减少近重复泄漏。外部固定测试集不能随意移动，应从训练侧移除冲突部分，并报告过滤规则。</p></details></details><details class="more" id="L14-s14"><summary>从近似阈值反推工程预算</summary><p>令某个相似度 s 的候选概率正好等于一半。先对未命中概率开 b 次方，再取 r 次根。</p><p>讲义里经常使用的 b 的负 1/r 次方则对应期望命中一个 band。二者相近，但代表不同的工作点。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mrow><mn>50</mn></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mi>b</mi></mrow></msup><msup><mo stretchy="false">)</mo><mrow><mn>1</mn><mo>/</mo><mi>r</mi></mrow></msup><mo>,</mo><mspace width="2em"></mspace><msub><mi>s</mi><mrow><mo>*</mo></mrow></msub><mo>=</mo><msup><mi>b</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mi>r</mi></mrow></msup></mrow></math></div><p>在第二个点，一组命中的概率是 1/b，全部没命中的概率是 (1−1/b) 的 b 次方，b 较大时趋向 1/e。</p><p>所以它对应的是约 63.2% 的召回机会。阈值附近没有一道真正的墙，一对相似文本换一组种子就可能落在另一边。</p><p>更现实的问题是，0.3 相似度的远对有十亿个，0.9 的近对只有一万个。16 组、每组 8 行时，一对远对成为候选的概率约 0.00105。</p><p>乘上十亿，仍然得到约一百零五万对。即使所有近对都命中，真正想找的部分也只占候选的一小部分。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">切片成集合</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">做短签名</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">按组建桶</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">合并候选</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">精算并复核</text></svg></figure><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> hashlib <strong>import</strong> blake2b
+<strong>from</strong> collections <strong>import</strong> defaultdict
+<strong>from</strong> itertools <strong>import</strong> combinations
+<strong>from</strong> math <strong>import</strong> isclose
+
+<strong>def</strong> shingles(text, k=2):
+    tokens = text.split()
+    <strong>return</strong> {tuple(tokens[i:i+k]) <strong>for</strong> i <strong>in</strong> range(len(tokens)-k+1)}
+
+<strong>def</strong> signature(features, size):
+    <strong>if</strong> <strong>not</strong> features:
+        <strong>raise</strong> ValueError("短文需交给另一条处理路径")
+    <strong>def</strong> rank(seed, item):
+        key = seed.to_bytes(8, "big")
+        <strong>return</strong> blake2b(repr(item).encode(), key=key, digest_size=8).digest()
+    <strong>return</strong> [min(rank(i,x) <strong>for</strong> x <strong>in</strong> features) <strong>for</strong> i <strong>in</strong> range(size)]
+
+<strong>def</strong> neighbors(records, b, r):
+    buckets = defaultdict(list)
+    <strong>for</strong> doc, features <strong>in</strong> records.items():
+        sig = signature(features, b*r)
+        <strong>for</strong> start <strong>in</strong> range(0,len(sig),r):
+            buckets[start,tuple(sig[start:start+r])].append(doc)
+    <strong>return</strong> {pair <strong>for</strong> ids <strong>in</strong> buckets.values()
+            <strong>for</strong> pair <strong>in</strong> combinations(sorted(ids), 2)}
+
+texts = ["a b c d e f g", "a b c d e f h", "a b c d x y z",
+         "k l m n", "a b c d e f g"]
+docs = {i:shingles(t) <strong>for</strong> i,t <strong>in</strong> enumerate(texts)}
+<strong>def</strong> similarity(pair):
+    x,y = (docs[i] <strong>for</strong> i <strong>in</strong> pair)
+    <strong>return</strong> len(x &amp; y)/len(x | y)
+truth = {p <strong>for</strong> p <strong>in</strong> combinations(docs,2) <strong>if</strong> similarity(p)&gt;=.7}
+<strong>for</strong> b,r <strong>in</strong> [(32,2),(16,4),(8,8)]:
+    candidates = neighbors(docs,b,r)
+    kept = {p <strong>for</strong> p <strong>in</strong> candidates <strong>if</strong> similarity(p)&gt;=.7}
+    print(b,r,"候选",sorted(candidates),"漏检",sorted(truth-kept))
+    <strong>assert</strong> (0,4) <strong>in</strong> kept <strong>and</strong> kept &lt;= truth
+<strong>assert</strong> isclose(similarity((0,1)), 5/7)
+</pre><details><summary>查看示例运行结果</summary><pre>32 2 候选 [(0, 1), (0, 2), (0, 4), (1, 2), (1, 4), (2, 4)] 漏检 []
+16 4 候选 [(0, 1), (0, 4), (1, 4)] 漏检 []
+8 8 候选 [(0, 4)] 漏检 [(0, 1), (1, 4)]
+</pre></details></div><p>这段实现特意用很小的全集算出真值，才能直接打印漏检清单。真实系统无法对全量做同样检查，可以抽出若干站点做穷举，在长文、短文、同模板和跨站转载上分别测。</p><p>还可以人工注入已知改动的副本，注意人工改动未必代表自然转载。</p><details><summary>为什么不能只用已经进入候选的文档来估计召回率？</summary><p>所有漏网的正例都在候选之外。只审候选能估计其精确率。召回需要独立标注、受控注入或一个小到可以穷举的子集作为分母。</p></details></details><details class="more" id="L14-s5"><summary>混合比例不能脱离训练规模</summary><p>某个优质来源只有 2B 独特位置。总预算 10B，抽 20% 正好一遍。若总预算增到 100B，相同比例就要读十遍。</p><p>小实验看起来最优的比例，直接搬到大训练会把重复效应一同放大。</p><p>可以先限制单来源最大遍数，再分配余量。UniMax 一类思路关注这种覆盖与重复的平衡。</p><p>回归式配比搜索则训练多组小模型，用混合权重预测各领域验证损失，最后在满足总和为 1 的约束下寻优。</p><p>要专门跑一次预测最优点，防止模型在稀疏区域给出虚假的低值。</p></details><details class="more" id="L14-s21"><summary>推导完候选概率，仍然不知道明天要开多少台机器</summary><p>现在给你一份新的工作单。签名已经生成，每篇 128 个独立位置。复核机器一夜最多精算五百万个不同候选对，目标是找回相似度至少为 0.8 的近重复，期望召回至少 98%。</p><p>该把签名分成几组？</p><p>先别急着画 S 曲线。我们还缺一个决定成本的信息，即每个相似度附近到底有多少对。假设通过独立抽查和小分片穷举，我们建立了下表。</p><p>它只是一份课堂构造的十亿对直方图，用来观察长尾的放大作用。</p><div class="wrap"><table><tr><td>代表相似度</td><td>无序对数量</td><td>是否为本次目标</td></tr><tr><td>0.10</td><td>900000000</td><td>否</td></tr><tr><td>0.30</td><td>90000000</td><td>否</td></tr><tr><td>0.60</td><td>9000000</td><td>否</td></tr><tr><td>0.75</td><td>900000</td><td>否</td></tr><tr><td>0.85</td><td>90000</td><td>是</td></tr><tr><td>0.95</td><td>10000</td><td>是</td></tr></table></div><p>对每一行，用候选概率乘该行的对数，得到这部分候选的期望数量。将所有行相加就是精算负载。</p><p>只把最后两行的期望数量相加，除以十万，才是这份数据分布上的总体召回。注意相似度 0.85 那一行是真正的主力，仅报 0.95 上的命中率会非常乐观。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>N</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>n</mi><mi>j</mi></msub><mo stretchy="false">[</mo><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>s</mi><mi>j</mi><mi>r</mi></msubsup><msup><mo stretchy="false">)</mo><mi>b</mi></msup><mo stretchy="false">]</mo><mo>,</mo><mspace width="1em"></mspace><msub><mi>N</mi><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">P</mi></mrow></msub><mo>=</mo><msub><mo>∑</mo><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>≥</mo><mn>0.8</mn></mrow></msub><msub><mi>n</mi><mi>j</mi></msub><mo stretchy="false">[</mo><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>s</mi><mi>j</mi><mi>r</mi></msubsup><msup><mo stretchy="false">)</mo><mi>b</mi></msup><mo stretchy="false">]</mo></mrow></math></div><p>程序在计算小概率时用了 log1p 和 expm1。若某个 s 的 r 次方极小，先写 1−sʳ 可能被舍入成 1，再作差就得到零。</p><p>用对数形式计算全部错过的概率，再以专用函数恢复小差值，可以让极低候选率仍有可见精度。</p><div class="bench" data-points='[["1", "0.01408", "100", "0.00141"], ["2", "0.74187", "99.99755", "0.07419"], ["4", "7.74209", "95.50437", "0.81065"], ["8", "51.35357", "36.33593", "14.133"], ["16", "99.44581", "3.24543", "306.41803"], ["32", "100", "0.29947", "3339.2633"], ["64", "100", "0.01898", "52,674.8"], ["128", "100", "0.01", "99,999.9"]]'><small>参数实验　/　8 组结果</small><div class="rail"><button aria-label="上一组">−</button><label>分组数 b<select><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></label><button aria-label="下一组">＋</button></div><div class="plots"><div class="trace"><div><span>真实近重复召回率 %</span><b></b></div><svg aria-label="真实近重复召回率 %" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="33" x="106" y="30">100</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="109">0.01408</text><polyline fill="none" points="116.00,104.00 176.57,103.42 237.14,97.89 297.71,63.44 358.29,25.44 418.86,25.00 479.43,25.00 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="104.0" data-j="0" r="4"><title>分组数 b 1 · 0.01408</title></circle><circle cx="176.57142857142856" cy="103.42496286725287" data-j="1" r="4"><title>分组数 b 2 · 0.74187</title></circle><circle cx="237.14285714285714" cy="97.89401141640434" data-j="2" r="4"><title>分组数 b 4 · 7.74209</title></circle><circle cx="297.7142857142857" cy="63.43608912449546" data-j="3" r="4"><title>分组数 b 8 · 51.35357</title></circle><circle cx="358.2857142857143" cy="25.43787427500682" data-j="4" r="4"><title>分组数 b 16 · 99.44581</title></circle><circle cx="418.85714285714283" cy="25.000000003921414" data-j="5" r="4"><title>分组数 b 32 · 100</title></circle><circle cx="479.42857142857144" cy="25.0" data-j="6" r="4"><title>分组数 b 64 · 100</title></circle><circle cx="540.0" cy="25.0" data-j="7" r="4"><title>分组数 b 128 · 100</title></circle><text x="116.0" y="132">1</text><text x="297.7142857142857" y="132">8</text><text x="540.0" y="132">128</text></svg></div><div class="trace"><div><span>进入复核的候选精确率 %</span><b></b></div><svg aria-label="进入复核的候选精确率 %" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="33" x="106" y="30">100</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="44" x="106" y="109">0.01</text><polyline fill="none" points="116.00,25.00 176.57,25.00 237.14,28.55 297.71,75.30 358.29,101.44 418.86,103.77 479.43,103.99 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>分组数 b 1 · 100</title></circle><circle cx="176.57142857142856" cy="25.001934310175997" data-j="1" r="4"><title>分组数 b 2 · 99.99755</title></circle><circle cx="237.14285714285714" cy="28.55190010976044" data-j="2" r="4"><title>分组数 b 4 · 95.50437</title></circle><circle cx="297.7142857142857" cy="75.29964731543438" data-j="3" r="4"><title>分组数 b 8 · 36.33593</title></circle><circle cx="358.2857142857143" cy="101.44375522017752" data-j="4" r="4"><title>分组数 b 16 · 3.24543</title></circle><circle cx="418.85714285714283" cy="103.77129801184238" data-j="5" r="4"><title>分组数 b 32 · 0.29947</title></circle><circle cx="479.42857142857144" cy="103.99290161434178" data-j="6" r="4"><title>分组数 b 64 · 0.01898</title></circle><circle cx="540.0" cy="104.0" data-j="7" r="4"><title>分组数 b 128 · 0.01</title></circle><text x="116.0" y="132">1</text><text x="297.7142857142857" y="132">8</text><text x="540.0" y="132">128</text></svg></div><div class="trace"><div><span>预计复核量，万对</span><b></b></div><svg aria-label="预计复核量，万对" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="88" x="106" y="30">99,999.9</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="77" x="106" y="109">0.00141</text><polyline fill="none" points="116.00,104.00 176.57,104.00 237.14,104.00 297.71,103.99 358.29,103.76 418.86,101.36 479.43,62.39 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="104.0" data-j="0" r="4"><title>分组数 b 1 · 0.00141</title></circle><circle cx="176.57142857142856" cy="103.999942502876" data-j="1" r="4"><title>分组数 b 2 · 0.07419</title></circle><circle cx="237.14285714285714" cy="103.9993606955996" data-j="2" r="4"><title>分组数 b 4 · 0.81065</title></circle><circle cx="297.7142857142857" cy="103.98883602669939" data-j="3" r="4"><title>分组数 b 8 · 14.133</title></circle><circle cx="358.2857142857143" cy="103.75793056033518" data-j="4" r="4"><title>分组数 b 16 · 306.41803</title></circle><circle cx="418.85714285714283" cy="101.36197976482205" data-j="5" r="4"><title>分组数 b 32 · 3339.2633</title></circle><circle cx="479.42857142857144" cy="62.386861460292195" data-j="6" r="4"><title>分组数 b 64 · 52,674.8</title></circle><circle cx="540.0" cy="25.0" data-j="7" r="4"><title>分组数 b 128 · 99,999.9</title></circle><text x="116.0" y="132">1</text><text x="297.7142857142857" y="132">8</text><text x="540.0" y="132">128</text></svg></div></div><p class="tip">选择参数或点击曲线查看同一组结果。横轴按实验顺序等距排列，三幅图各用自己的纵轴范围。</p><details class="sheet"><summary>展开全部测量值</summary><div class="wrap"><table><tr><td>分组数 b</td><td>真实近重复召回率 %</td><td>进入复核的候选精确率 %</td><td>预计复核量，万对</td></tr><tr><td>1</td><td>0.01408</td><td>100</td><td>0.00141</td></tr><tr><td>2</td><td>0.74187</td><td>99.99755</td><td>0.07419</td></tr><tr><td>4</td><td>7.74209</td><td>95.50437</td><td>0.81065</td></tr><tr><td>8</td><td>51.35357</td><td>36.33593</td><td>14.133</td></tr><tr><td>16</td><td>99.44581</td><td>3.24543</td><td>306.41803</td></tr><tr><td>32</td><td>100</td><td>0.29947</td><td>3339.2633</td></tr><tr><td>64</td><td>100</td><td>0.01898</td><td>52,674.8</td></tr><tr><td>128</td><td>100</td><td>0.01</td><td>99,999.9</td></tr></table></div></details></div><div class="program"><button>复制代码</button>PYTHON 3 · 复现实验<pre><strong>from</strong> math <strong>import</strong> expm1,log1p
+<strong>def</strong> chance(s,b,r):
+    <strong>return</strong> -expm1(b*log1p(-s**r))
+# 相似度、具有这个相似度的无序对数
+hist=[(.1,900000000),(.3,90000000),(.6,9000000),
+      (.75,900000),(.85,90000),(.95,10000)]
+<strong>def</strong> plan(b,r):
+    selected=[(s,n*chance(s,b,r)) <strong>for</strong> s,n <strong>in</strong> hist]
+    tp=sum(n <strong>for</strong> s,n <strong>in</strong> selected <strong>if</strong> s&gt;=.8)
+    total=sum(n <strong>for</strong> s,n <strong>in</strong> selected)
+    gold=sum(n <strong>for</strong> s,n <strong>in</strong> hist <strong>if</strong> s&gt;=.8)
+    <strong>return</strong> 100*tp/gold,100*tp/total,total/10000
+<strong>for</strong> b <strong>in</strong> [1,2,4,8,16,32,64,128]:
+    r=128//b
+    recall,precision,cost=plan(b,r)
+    <strong>assert</strong> recall&lt;=100.0001 <strong>and</strong> precision&lt;=100.0001
+    print(b,recall,precision,cost)</pre><details><summary>查看示例运行结果</summary><pre>1 0.014080693385878152 99.99999999934919 0.001408069338596979
+2 0.7418733054512023 99.99755175030523 0.07418914688068229
+4 7.742091855493505 95.50437351924542 0.8106531219675891
+8 51.353573346029975 36.33592741190285 14.133001963562839
+16 99.44580681104716 3.2454293226475572 306.418032637732
+32 99.99999999503689 0.29946725039520833 3339.263303852639
+64 100.0 0.01898441228131522 52674.79367713779
+128 100.0 0.010000012510776366 99999.87489239287
+</pre></details></div><p>b=8 时复核约 14.13 万对，召回只有 51.35%。b=16 时复核约 306.42 万对，召回约 99.45%，两项均达标。</p><p>继续增加到 32，召回已接近满分，复核却涨到约 3339 万对。若把所有配置的召回率四舍五入到整数，就可能被从 99 到 100 这一点改进说服，忽视后端要多承担的三千多万对。</p><details><summary>精确率不到 4%，为什么仍然可能是合格方案？</summary><p>这一级只负责把十亿对压到可复核的量级，后面还有准确的集合比较。只要近重复召回足够、候选负载可控，较低的候选精确率仍然可以接受。最终删文档的精确率要另外核查。</p></details></details><details class="more" id="L14-s22"><summary>同样三百万个候选，原始桶输出为什么可能大几十倍？</summary><p>一个真正相似的文档对常常在多个 band 同时命中。假设 s=0.95，b=16，r=8。</p><p>单个 band 命中概率约 0.663，命中 band 数的期望约 10.61。对最终的精确复核来说，这仍然只是一对文档。</p><p>若中间结果按每次碰撞输出一条记录，磁盘和网络就要先处理十条左右。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>K</mi><mo stretchy="false">]</mo><mo>=</mo><mi>b</mi><msup><mi>s</mi><mi>r</mi></msup><mo>,</mo><mspace width="2em"></mspace><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>K</mi><mo>∣</mo><mi>K</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="false">]</mo><mo>=</mo><mfrac><mrow><mi>b</mi><msup><mi>s</mi><mi>r</mi></msup></mrow><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>s</mi><mi>r</mi></msup><msup><mo stretchy="false">)</mo><mi>b</mi></msup></mrow></mfrac></mrow></math></div><p>将每个文档对的两个 ID 排成固定顺序，按这两个 ID 的组合分区。这样来自不同 band、不同工作节点的同一对能在下游合并。</p><p>若先按 band 自己的编号进行复核，就无法在昂贵的集合交集之前共享结果。另一方面，候选太少时额外排序本身也会增加延迟。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">分组命中</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">规范化文档对</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">按两端 ID 分区</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">合并多次命中</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">复核原始片段</text></svg></figure><p>本讲程序提供的是不同候选对的期望。要估算碰撞记录写入量，应在同一个直方图上把每一行的数量乘以 bsʳ 后再求和。</p><p>若一条记录只含两个 64 位编号，最基础的有效载荷就是 16 字节，还要另记分区键、索引、序列化、排序临时文件与副本。</p><details><summary>命中 band 数与最终删除决策之间应怎样建立联系？</summary><p>在独立近似成立时，命中数携带相似度信息，但仍有抽样误差。误删代价高时应复核相似度和实际内容。若只用于估算成本，可以按命中数分层抽查，并单列边界文档。</p></details></details><details class="more" id="L14-s24"><summary>删掉重复三句，为什么会制造一条原文中不存在的因果关系？</summary><p>抓到两份产品说明。第一份写「设备已开机。红灯表示等待。绿灯表示就绪。按键开始运行。日志记在本地。」第二份只把首尾两句换成「更新已下载」与「此时允许退出」。</p><p>中间三句完全相同。若规定每个三句片段只出现一次，第二份剩下「更新已下载。此时允许退出。」两句话被直接拼到一起，仿佛下载完成就可以退出。</p><p>这里的危险来自两个决定被绑在了一起。检测重复告诉我们某个片段已经在另一来源出现。选择怎样编辑原文还要考虑这个片段在当前上下文中承担的作用。</p><p>删除后若保留断口，第二份有两个短段。若直接粘合，模型将「已下载」作为「允许退出」的紧邻上下文。</p><p>若丢弃整篇，又可能损失唯一的版本说明。</p><div class="wrap"><table><tr><td>动作</td><td>保留的独特信息</td><td>新引入的问题</td></tr><tr><td>保留原文并降低采样权重</td><td>首尾及过渡都在</td><td>重复段仍然占用位置</td></tr><tr><td>只删中间重复并拼接</td><td>首尾仍在</td><td>产生原文不存在的相邻关系</td></tr><tr><td>删除后保留两个分段</td><td>首尾内容都在</td><td>短片段可能缺乏语义</td></tr><tr><td>整篇移除</td><td>其他来源的重复描述</td><td>该版本特有条件消失</td></tr></table></div><p>严格地说，即便保留分隔符，若跨段注意力仍开放，模型仍可能从前段读取不应关联的信息。是否需要隔离取决于训练协议。</p><p>用第 1 讲的打包实验分别检查边界目标掩码与上下文掩码，可以将这一步的影响一直追踪到损失。</p><details><summary>直接删除所有命中的三句窗口时，为何不能把窗口数乘以三作为删除句数？</summary><p>相邻命中会共享句子。一段连续五句如果产生三个命中窗口，实际并集只有五句。应先按原始坐标合并半开区间，再计算删除量和剩余连续片段。</p></details></details><details class="more" id="L14-s25"><summary>把相互重叠的命中窗口合成可审计的编辑</summary><p>给文档内每句话一个稳定编号，从 0 开始。窗口用半开区间 [s,e) 表示。先按左端点排序。</p><p>若下一段起点不超过上一段终点，就扩展当前右端点，否则关闭当前区间并开始下一段。最后求删除区间在完整文档上的补集。</p><p>保留片段携带原始坐标，方便回溯。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>def</strong> keep_runs(n,spans):
+    merged=[]
+    <strong>for</strong> start,end <strong>in</strong> sorted(spans):
+        <strong>if</strong> <strong>not</strong> 0&lt;=start&lt;end&lt;=n:
+            <strong>raise</strong> ValueError("无效区间")
+        <strong>if</strong> merged <strong>and</strong> start&lt;=merged[-1][1]:
+            merged[-1]=(merged[-1][0],max(end,merged[-1][1]))
+        <strong>else</strong>:
+            merged.append((start,end))
+    keep=[]
+    pos=0
+    <strong>for</strong> a,b <strong>in</strong> merged:
+        <strong>if</strong> pos&lt;a:
+            keep.append(list(range(pos,a)))
+        pos=b
+    <strong>if</strong> pos&lt;n:
+        keep.append(list(range(pos,n)))
+    <strong>return</strong> merged,keep
+
+spans=[(3,6),(1,4),(2,5),(8,11)]
+removed,parts=keep_runs(12,spans)
+print("删除",removed,"保留",parts)
+<strong>assert</strong> sum(end-start <strong>for</strong> start,end <strong>in</strong> removed)==8
+flat=sum(parts,[])
+fake=[(a,b) <strong>for</strong> a,b <strong>in</strong> zip(flat,flat[1:]) <strong>if</strong> b!=a+1]
+print("直接拼接会新增",fake)
+<strong>assert</strong> fake==[(0,6),(7,11)]
+<strong>assert</strong> all(b==a+1 <strong>for</strong> row <strong>in</strong> parts <strong>for</strong> a,b <strong>in</strong> zip(row,row[1:]))
+</pre><details><summary>查看示例运行结果</summary><pre>删除 [(1, 6), (8, 11)] 保留 [[0], [6, 7], [11]]
+直接拼接会新增 [(0, 6), (7, 11)]
+</pre></details></div><p>示例中三个长度为三的窗口相互重叠，合并成 [1,6)，另一段是 [8,11)。十二句原文里只有八句被删除，余下四句被分成三个片段。</p><p>试着把相邻的两个保留片段拼起来，再枚举所有相邻句子对，找出哪些连接在原始文档从未出现过。</p><p>程序最后的断言展示了如何阻止这些跨断口的新连接混进原始片段。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">窗口命中</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">按坐标排序</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">合并重叠部分</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">取保留补集</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">追溯断口</text></svg></figure><p>上线前再检查命中发生在哪个版本的文本。若索引在全角转半角、空白合并、删除导航后的字符串上构造，索引的字节偏移不能直接应用到原始 HTML。</p><p>保留从规范化句子回到正文段落的映射，并记录切分器版本。否则相同的数学区间操作也会剪掉错误内容。</p><details><summary>若文档跨分片存放，正好有一段重复落在分界线上，怎样避免漏检？</summary><p>对长度为 k 的连续窗口，在边界携带前一片最后 k−1 个同文档单元，并由一个确定的分片负责输出该窗口。遇到真正文档边界就清空状态，防止制造跨文档窗口。</p></details><details><summary>切掉重复片段后立刻重建索引并反复删除新命中，会发生什么？</summary><p>每轮编辑都可能产生新的邻接关系。若不保留断口，会对人工拼出的文本继续判重。应在固定版本上计算原始区间，再审核新版本是否需要独立处理和新的标准。</p></details></details><details class="more" id="L14-s26"><summary>一份过滤器升级申请，如何同时审查质量与分布？</summary><p>开发者提交一版更严格的分类器。抽查显示留下的文章里，可读比例从 80% 变成 92%。</p><p>先问总量。若第一版从一百万篇中留下五十万篇，预计有四十万篇可读。第二版只留二十五万篇，可读约二十三万篇。</p><p>新的留存精度更高，能供训练的独特文档却少了十七万篇。</p><p>将文档再拆成两个领域。专业短答原本占可读材料的 20%，新版只占 5%。第一版约保有八万篇专业短答，第二版只剩一万一千五百篇。</p><p>若为了保持专业短答位置配额而重复读取，新版在该类上的平均遍数会明显上升。某类材料越短，按篇与按位置估计的差别也越大。</p><div class="wrap"><table><tr><td>实际要控制的量</td><td>只固定这个量仍会变化什么</td></tr><tr><td>训练总位置</td><td>独特位置数和每类平均遍数</td></tr><tr><td>领域位置占比</td><td>相同领域内部的题目难度与模板</td></tr><tr><td>独特文档数</td><td>文档长度、有效监督和训练成本</td></tr><tr><td>算力总量</td><td>有效目标数、批量与训练日程</td></tr></table></div><p>构造一个能解释结果的三臂实验。第一臂原样使用旧版。第二臂从旧版按新版各领域位置与独特容量随机下采样。</p><p>第三臂使用新版。第二臂与第一臂的差异说明仅改变规模与构成会发生什么。第三臂与第二臂更接近观察相同粗粒度构成下的筛选效果。</p><p>仍然要核对各层是否有足够的共同支持，不能凭空补出新版根本没有的领域。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">保存两版清单</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">按来源对齐</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">构造随机对照</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">固定训练总量</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">检查独立任务</text></svg></figure><p>如果新版在阅读理解提高、在短答退化，可以将各版本独有的样本分层抽出。对照分类器分数和实际删文原因，找出专业短答被过滤是因为太短、含符号、缺完整句，还是来自未覆盖站点。</p><p>每次只放回一种被拒绝的内容，观察退化能否恢复，避免一次改掉所有规则。</p><details><summary>新版通过率降低，训练速度却快了，二者可能如何相关？</summary><p>保留的文档可能更短、更规整，打包和分词开销下降。也可能仅因分片更少、更容易常驻缓存。分别测原始读取、分词、打包与模型计算，尤其要报告每秒有效目标数。</p></details><details><summary>评测集与质量分类器的正例来源相同，会高估哪些收益？</summary><p>与正例相似的写作风格会同时受到选择与评测偏好。补充跨站点、跨时间及不同表达风格的验证，检查增益是否超出目标模板。对训练与测试的重合另做去重审查。</p></details></details><h2 id="driving">自动驾驶 · 同一段险情录了 80 帧，应该去重吗？</h2><p class="note">教学扩展　·　Data Processing &amp; Mixtures　　<a href="Autonomous-Driving.html#av14">进入整篇专题 ↗</a></p><p>在语言模型里，80 份完全相同的网页很可能只需要留一份。但骑车人从可见到被挡住，再重新出现，这 80 帧按时间连起来才是一段完整的证据。</p><p>先问你想去掉的重复是哪一种。一次上传被存了两份，按内容校验即可。相邻滑窗共享 79 帧，可以减少重复采样，保留原始连续记录。不同车辆多次经过同一地点，天气、交互和可见性可能完全不同。</p><p>假设每次采样有 50% 概率选到遮挡场景，而它在目标分布中只占 2%。若只为估计该目标分布的平均损失，在类内采样无偏、其余类别覆盖完整的前提下，遮挡样本权重为 0.02/0.5=0.04，普通样本则为 0.98/0.5=1.96。</p><figure><div class="wrap"><svg role="img" aria-label="原始行程 · 分别评估自然分布和挑战集" viewBox="0 0 600 121"><rect x="0.0" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="91.33333333333333" y="31" style="font-size:16.0px">原始行程</text><rect x="208.66666666666666" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="300.0" y="31" style="font-size:16.0px">按路线与事件分组切分</text><path d="M184.66666666666666 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="417.3333333333333" y="3" width="182.66666666666666" height="45" rx="7" fill="var(--tint)"/><text x="508.66666666666663" y="31" style="font-size:16.0px">仅在训练集生成滑窗</text><path d="M393.3333333333333 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><path d="M508.6666666666667 48v10H143.5v10l-5 -6m5 6 5 -6" stroke="var(--accent)" stroke-width="1.6" fill="none"/><rect x="0.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="143.5" y="99" style="font-size:16.0px">按场景采样</text><rect x="313.0" y="71" width="287.0" height="45" rx="7" fill="var(--tint)"/><text x="456.5" y="99" style="font-size:16.0px">分别评估自然分布和挑战集</text><path d="M289.0 94h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>原始行程 · 分别评估自然分布和挑战集</figcaption></figure><p>如果研究目标就是增强对少见风险的反应，训练时可以刻意提高这类样本的权重。这时需要单独保留自然分布测试集。挑战集能告诉你弱点在哪里，它的平均分不能直接代表道路暴露频率。</p><p><strong>验证集和训练集没有重复图片，为什么依然可能严重泄漏？</strong></p><details><summary>展开一种分析思路</summary><p>同一次行程的相邻帧、不同裁剪、同一事件来自另一台相机的画面，都可能通过逐图去重。回到行程、地理位置、时间和事件 ID 检查交叉覆盖，在生成窗口之前做分组隔离。</p></details><h2 id="sources">课程资料与编写说明</h2><p class="note">主体按《视频内容总结》中可读取的回答排版，保留讲解顺序。图表和交互演示按文字、参数和可恢复的数据重建，部分图为重新绘制的教学示意。原回答中给出的时间范围可用于粗略定位。</p><p class="end"><a href="https://cs336.stanford.edu/lectures/?trace=lecture_14">官方讲义 ↗</a>　<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV">课程播放列表 ↗</a>　<a href="https://cs336.stanford.edu/">Stanford CS336 ↗</a></p><div class="navend"><a href="Lecture-13.html">← 第 13 讲</a><a href="index.html">全书目录</a><a href="Lecture-15.html">第 15 讲 →</a></div></article></main><script>const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement
+q('#tone').onclick=()=>root.classList.toggle('dark');root.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+q('#menu').onclick=()=>q('nav').classList.toggle('show')
+q('nav').onclick=e=>{if(e.target.closest('a'))q('nav').classList.remove('show')}
+q('#find').oninput=e=>{let s=e.target.value.toLowerCase().trim();for(let a of all('nav a'))a.hidden=!a.textContent.toLowerCase().includes(s)}
+let links=all('nav a'),heads=links.map(a=>q(a.hash)),last
+function track(){let j=0;for(let i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top>105)break;j=i}
+if(last!==j){links[last]?.classList.remove('active');last=j;let a=links[j];a.classList.add('active');let r=a.getBoundingClientRect();if(innerWidth>1000&&(r.bottom>innerHeight-20||r.top<70))q('nav').scrollTop+=r.top-innerHeight*.45}
+q('#read').style.width=100*scrollY/Math.max(1,root.scrollHeight-innerHeight)+'%'}
+onscroll=track;track()
+
+all('.snippet pre').forEach(p=>{let btn=document.createElement('button');btn.textContent='复制';p.parentNode.insertBefore(btn,p);btn.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);btn.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='已选中'}setTimeout(()=>btn.textContent='复制',1500)}})
+
+const pref='cs336-reader-theme'
+function setTheme(dark){root.classList.toggle('dark',dark);q('#tone').textContent=dark?'浅色':'深色'}
+let opt;try{opt=localStorage.getItem(pref)}catch{}
+setTheme(opt?opt==='1':matchMedia('(prefers-color-scheme:dark)').matches)
+q('#tone').onclick=()=>{let b=!root.classList.contains('dark');setTheme(b);try{localStorage.setItem(pref,b?'1':'0')}catch{}}
+function focusPart(id){
+ const el=document.getElementById(id);if(!el)return
+ for(let a=el;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true
+ el.scrollIntoView();track()
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(!a)return
+ let link=a.getAttribute('href')||''
+ if(link.startsWith('#')){
+   e.preventDefault()
+   if(window===parent)history.replaceState(null,'',link)
+   else if(parent.mark)parent.mark(link.slice(1))
+   focusPart(link.slice(1))
+ }
+ if(/^(index|Autonomous-Driving|Lecture-\d+)\.html/.test(link)&&window!==parent&&parent.turn){e.preventDefault();parent.turn(link)}
+})
+if(location.hash&&window===parent)focusPart(location.hash.slice(1))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')q('nav').classList.remove('show')})
+for(let a of all('a[href^=http]')){a.target='_blank';a.rel='noopener noreferrer'}
+</script><script>(()=>{
+;(()=>{const loss=(n,d)=>1.69+406.4/n**.34+410.7/d**.28
+const fmt=x=>!Number.isFinite(x)?'超出范围':x&& (Math.abs(x)<.0001||Math.abs(x)>1e9)?x.toExponential(3):(+x.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:8})
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const met=xs=>tb(['观察量','当前值'],xs.map(([k,v])=>[k,typeof v==='number'?fmt(v):v]))
+function plot(fs,x0,x1,keys,caption){
+ let data=fs.map(f=>Array.from({length:81},(_,i)=>f(x0+i*(x1-x0)/80))),lo=Math.min(...data.flat()),hi=Math.max(...data.flat()),colors=['#148272','#c26733','#597cc2']
+ return '<svg viewBox="0 0 560 210" role="img" aria-label="'+caption+'"><path d="M84 14V178H538" fill="none" stroke="var(--quiet)"/>'+data.map((v,k)=>'<polyline fill="none" stroke="'+colors[k]+'" stroke-width="3" points="'+v.map((y,j)=>(84+454*j/80)+','+(175-155*(y-lo)/(hi-lo||1))).join(' ')+'"/>').join('')+'<text x="4" y="24">'+fmt(hi)+'</text><text x="4" y="172">'+fmt(lo)+'</text><text x="85" y="199">'+fmt(x0)+'</text><text x="535" y="199" text-anchor="end">'+fmt(x1)+'</text></svg><div>'+keys.map((x,i)=>'<span style="color:'+colors[i]+'">━ '+x+'</span>').join('　')+'</div><small>'+caption+'</small>'
+}
+function sim(id,fn){
+ let el=document.getElementById(id),out=el.querySelector('.answer'),c=[...el.querySelectorAll('input,textarea')],init=c.map(i=>i.value)
+ function calc(){let v=c.map(i=>{if(i.type==='range')i.previousElementSibling.textContent=i.value;return i.tagName==='TEXTAREA'?i.value:+i.value})
+ out.innerHTML=c.some(i=>!i.validity.valid||!i.value.trim())?'请填入有效数值或文本。':fn(...v)}
+ el.oninput=calc;el.querySelector('button').onclick=()=>{c.forEach((i,j)=>i.value=init[j]);calc()};calc()
+}
+function demo(k,a,b,c,d){
+ let p='',m=[],seq=n=>Array.from({length:n},(_,i)=>i),str=v=>v.map(fmt).join('　'),vec=f=>str([1,2,3,4].map(v=>f(v))),sq=Math.sqrt
+ switch(k){
+ case 'quant':{
+ let dx=a*Math.floor(c/a+.5000001),dy=a*Math.floor(d/a+.5000001),z=245/Math.max(1,b*c,b*dx,b*d,b*dy)
+ let line=(x,y,col,dash)=>'<path d="M35 290L'+(35+x*b*z)+' '+(290-y*b*z)+'" stroke="'+col+'" fill="none" stroke-width="3" stroke-dasharray="'+dash+'"/><circle cx="'+(35+x*b*z)+'" cy="'+(290-y*b*z)+'" r="4" fill="'+col+'"/>'
+ p='<svg role="img" aria-label="真实轨迹与量化重建轨迹" viewBox="0 0 500 320"><path d="M35 23V290H298" stroke="var(--quiet)" fill="none"/>'+line(c,d,'var(--accent)','0')+line(dx,dy,'var(--red)','6 3')+'<text x="309" y="111" fill="var(--accent)">实线　真实位移</text><text x="309" y="147" fill="var(--red)">虚线　量化重建</text><text x="37" y="309">向前 →</text><text x="12" y="17">横移 ↑</text></svg>'
+ m=[['重建的每步位移 · 米','('+fmt(dx)+', '+fmt(dy)+')'],['向前偏差 · 米',b*(dx-c)],['横移偏差 · 米',b*(dy-d)],['终点误差 · 米',b*Math.hypot(dx-c,dy-d)]];break}
+
+ case 'bpe':{let v=[[97,98,97,98,97,98,97,98,97,99],[256,256,256,256,97,99],[257,257,97,99],[258,97,99]][a]
+ p='<p>'+v.join(' · ')+'</p>';m=[['序列长度',v.length],['词表大小',256+a],['压缩倍数',10/v.length]];break}
+ case 'sft':return tb(['输入片段','用户消息','助手角色','回答内容','结束符'],[['目标数',0,0,a,1],['计分','忽略','忽略','计入','计入']])+'这里示范一种包含结束符的训练约定。'
+ case 'stride':return tb(['Shape','Stride','逻辑行'],[a?['[3,2]','[1,3]','[1,4]　[2,5]　[3,6]']:['[2,3]','[3,1]','[1,2,3]　[4,5,6]']])+'底层存储始终是 1, 2, 3, 4, 5, 6。'
+ case 'roof':p=plot([x=>Math.min(x*c,b)],0,800,['TFLOP/s 上限'],'横轴为 FLOPs/byte。折点是峰值算力与带宽之比。');m=[['折点',b/c],['当前上界 · TFLOP/s',Math.min(a*c,b)],['当前瓶颈',a*c<b?'带宽':'算力']];break
+ case 'norm':return tb(['向量','各通道的值'],[['x',vec(v=>b*v+a)],['LayerNorm',vec(v=>(v-2.5)/sq(1.25))],['RMSNorm',vec(v=>(v*b+a)/sq(7.5*b*b+5*b*a+a*a))]])+'取 x = [1,2,3,4] × 缩放倍数 + 偏移，忽略 ε。'
+ case 'act':{let f=[x=>Math.max(0,x),x=>.5*x*(1+Math.tanh(sq(2/Math.PI)*(x+.044715*x**3))),x=>x/(1+Math.exp(-x))],n=['ReLU','GELU','SiLU']
+ return plot(f,-5,5,n,'函数值曲线。下表用中心差分近似导数。')+tb(['函数','值','梯度'],f.map((g,i)=>[n[i],fmt(g(a)),!i&&!a?'不可导':fmt((g(a+.00001)-g(a-.00001))/.00002)]))}
+ case 'systolic':return tb(['行 / 列',0,1,2,3],seq(4).map(i=>[i,...seq(4).map(j=>{let t=a-1-i-j;return t<0||t>=4?'·':'k='+t})]))+'标为 k 的单元正在将 A[i,k] × B[k,j] 加到 C[i,j]。'
+ case 'tile':return '<p>对左上角的输出块 C[0:2,0:2]，本轮加上</p><b>A[0:2,'+(2*a-2)+':'+2*a+'] × B['+(2*a-2)+':'+2*a+',0:2]</b><p>已经完成 '+a+' / 4 轮。每个输出元素累加了 '+a*2+' 项。</p>'
+ case 'bank':{let banks=seq(32).map(i=>i*a%32);return '按线程编号排列的 bank<br>'+banks.join(' · ')+met([['命中 bank 数',new Set(banks).size],['冲突倍数',32/new Set(banks).size]])}
+ case 'overlap':{let t=Math.min(a,b)*c/100;m=[['串行 · ms',a+b],['重叠后 · ms',a+b-t],['加速倍数',(a+b)/(a+b-t)]];p='<div class="track"><b style="width:'+100*a/(a+b)+'%">计算</b><b style="background:#99603c;margin-left:'+100*(a-t)/(a+b)+'%;width:'+100*b/(a+b)+'%">通信</b></div>';break}
+ case 'mask':return tb(['offset','可访问','操作'],seq(4).map(i=>[4*a+i,4*a+i<10?'True':'False',4*a+i<10?'读写':'屏蔽']))
+ case 'sp':{let x=a*b*4096*32/2**30,y=d*5*32*a/4096;m=[['无 TP · GiB',x*(34+y)],['TP · GiB',x*(10+(24+y)/c)],['TP + SP · GiB',x*(34+y)/c]];break}
+ case 'ra':return tb(['设备','常驻查询','本轮到达','需计算的键块'],seq(4).map(i=>['GPU '+i,'Q'+i,'KV'+((i-a+4)%4),(i-a+4)%4>i?'因果遮罩跳过':'参与计算']))+'每轮沿 0 → 1 → 2 → 3 → 0 轮转一块 KV。'
+ case 'causal':return tb(['设备','可见的 Q-K 对数'],seq(4).map(i=>[i,fmt(i*a*a+a*(a+1)/2)]))
+ case 'power':p=plot([x=>b?Math.log10(10)-a*x:10*x**(-a)],b?0:1,b?3:100,['Excess loss'],b?'两轴均取以 10 为底的对数。':'横轴为相对规模，纵轴为 10x⁻ᵅ。');m=[['扩大十倍后的降幅 · %',100*(1-10**(-a))],['减半所需规模倍数',2**(1/a)]];break
+ case 'mean':p=plot([x=>Math.exp(-x*x*a/2)],-2,2,['相对密度'],'正态总体，σ² = 1，曲线峰值统一设为 1。');m=[['MSE',1/a],['RMSE',1/sq(a)]];break
+ case 'cross':return plot([x=>10**(-a*x),x=>1.7*10**(-b*x)],0,4,['A','B'],'横轴为相对规模的 log₁₀，初始误差取 1 与 1.7。')
+ case 'iso':{let C=10**a,N=(.34*406.4/(.28*410.7)*(C/6)**.28)**(1/.62),D=C/(6*N)
+ p=plot([x=>loss(N*2**x,D/2**x)],-4,4,['预测 loss'],'横轴为模型大小相对最优规模的 log₂，固定 C ≈ 6ND。');m=[['最优 N · B',N/1e9],['当前 N · B',N*b/1e9],['当前 D · B',D/b/1e9],['当前 loss',loss(N*b,D/b)],['最优 loss',loss(N,D)]];break}
+ case 'wsd':{let v=seq(a).map(i=>100*b**i),t=v.reduce((x,y)=>x+y),s=v[a-1]*(1-c/100)+t*c/100;m=[['各终点 · 步',str(v)],['独立训练',t],['共享稳定主线',s],['节约比例 · %',100*(1-s/t)]];break}
+ case 'ellipse':return '<svg viewBox="0 0 480 200"><circle cx="100" cy="100" r="51" fill="var(--tint)" stroke="var(--accent)"/><text x="205" y="105">→</text><ellipse cx="350" cy="100" rx="'+a*18+'" ry="'+b*18+'" fill="var(--tint)" stroke="var(--accent)"/></svg>左图为单位圆，右图按轴比单独缩放。'+met([['条件数',Math.max(a,b)/Math.min(a,b)]])
+ case 'orth':return tb(['奇异值','第一项','第二项','第三项'],[['原矩阵',3,1,.1],['当前矩阵',...a?[1,1,1]:[3,1,.1]]])
+ case 'newton':{let x=a;return tb(['迭代','σ'],seq(b+1).map(t=>{if(t)x=(3*x-x**3)/2;return[t,fmt(x)]}))}
+ case 'length':return tb(['候选','目标概率','得分'],[['A','0.4',fmt(Math.log(.4))],['B','0.6 × 0.6',fmt(Math.log(.6)*(a?1:2))]])+'得分最高的候选为 '+(a?'B':'A')+'。'
+ case 'bloom':{let v=seq(10).map(i=>+(!!((a&&[1,3,6].includes(i))||(b&&[2,4,7].includes(i)))));return 'A 置位 1、3、6，B 置位 2、4、7。位图从 0 开始。<p>'+v.join('　')+'</p>查询 C 的位置 1、4、6。'+(v[1]*v[4]*v[6]?'全部为 1，出现假阳性。':'含有 0，确定不存在。')}
+ case 'shingle':case 'jacc':{let f=s=>{let t=s.trim().split(/\s+/);return new Set(seq(Math.max(0,t.length-a+1)).map(i=>t.slice(i,i+a).join(' ')))},A=f(b||'the cat sat on the mat'),B=f(c||''),I=[...A].filter(x=>B.has(x)).length,U=A.size+B.size-I
+ let show=(s,t)=>[...s].map(v=>t.has(v)?'<b>'+esc(v)+'</b>':esc(v)).join(' / ')
+ return k==='shingle'?show(A,B)+'　不同片段数 '+A.size:'A　'+show(A,B)+'<br>B　'+show(B,A)+'<p>交集 '+I+'，并集 '+U+'。'+(U?'Jaccard = '+fmt(I/U):'没有生成片段，请减小 k。')+'</p>'}
+ }
+ return p+met(m)
+}
+
+sim('sim436',(a,b,c,d,e)=>met([['硬筛选保留率 · %',a>=b?100:0],['按分数采样 · %',100*a]]));
+sim('sim579',(a,b,c,d,e)=>met([['预期碰撞对数',10**b*(10**b-1)/2**(a+1)],['至少一次碰撞概率 · %',-100*Math.expm1(-(10**b)*(10**b-1)/2**(a+1))]]));
+sim('sim669',(a,b,c,d,e)=>demo('bloom',a,b,c,d));
+sim('sim736',(a,b,c,d,e)=>met([['每文档所需 bit',b*Math.LN10/Math.LN2**2],['近似最优哈希数',Math.round(b*Math.LN10/Math.LN2)],['总内存 · GB',a*b*Math.LN10/Math.LN2**2/8],['完整 128-bit 哈希 · GB',16*a]]));
+sim('sim833',(a,b,c,d,e)=>demo('shingle',a,b,c,d));
+sim('sim897',(a,b,c,d,e)=>met([['交集',a],['并集',20-a],['Jaccard',a/(20-a)]]));
+sim('sim925',(a,b,c,d,e)=>demo('jacc',a,b,c,d));
+sim('sim1006',(a,b,c,d,e)=>met([['文档对数量',10**a*(10**a-1)/2],['理论耗时 · 天',10**a*(10**a-1)/2/10**b/86400]]));
+sim('sim1248',(a,b,c,d,e)=>met([['标准差',Math.sqrt(a*(1-a)/b)],['近似下界',Math.max(0,a-1.96*Math.sqrt(a*(1-a)/b))],['近似上界',Math.min(1,a+1.96*Math.sqrt(a*(1-a)/b))]]));
+sim('sim1464',(a,b,c,d,e)=>met([['成为候选 · %',100*(1-(1-c**a)**b)],['签名长度',a*b],['概率为 50% 对应的相似度',(1-0.5**(1/b))**(1/a)]]))
+})();
+})()</script><script>(()=>{const $=x=>document.querySelector(x),all=x=>[...document.querySelectorAll(x)],root=document.documentElement;
+window.addEventListener('beforeprint',()=>{for(const n of all('details:not([open])')){n.dataset.printOpen='1';n.open=true}});window.addEventListener('afterprint',()=>{for(const n of all('details[data-print-open]')){n.open=false;delete n.dataset.printOpen}});
+all('.program>button').forEach(b=>b.onclick=async()=>{let p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(p);b.textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}})
+for(let panel of all('aside:not(.lab)')){
+let fields=[...panel.querySelectorAll('input,select')],init=fields.map(e=>e.value),out=panel.querySelector('output')
+function update(){
+let x=fields.map(e=>+e.value);out.textContent='请检查输入，长度和批量须为正整数，接受率范围为 0–100%。'
+if(fields.some((e,i)=>!e.value||x[i]<0||!Number.isFinite(x[i])||x[i]>1e10))return
+let f=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:3})
+if(panel.id==='calc'){
+let [B,S,K,n,w,c,h,b]=x;if(!B||!S||!w||!c||!Number.isInteger(B)||!Number.isInteger(S))return
+n=n||(2*32000*5120+40*(3*5120*13824+2*5120*128*(40+K)))/1e9
+let A=n*h/8,m=2*40*K*128*S*b/8/1e9,M=A+B*m,t=M/w
+out.innerHTML='参数 '+f(n)+' B（十亿） · 权重 '+f(A)+' GB · KV '+f(B*m)+' GB<br>总占用 <b>'+f(M)+' GB</b>　'+(M>c?'超出容量，以下仅为假设值':'未超容量，尚未预留工作区')+'<br>最多 '+Math.max(0,Math.floor((c-A)/m))+' 条 · 单步 '+f(t)+' ms<br>单人 '+f(1000/t)+' token/s · 全卡 <b>'+f(1000*B/t)+' token/s</b><br>每人至少 50 token/s 时，容量与带宽合计最多允许 <b>'+Math.max(0,Math.floor((Math.min(c,20*w)-A)/m))+' 人</b>'
+}else{
+let [k,a,d,v,t,r]=x;if(!Number.isInteger(k)||!k||a>100||!v||!t)return
+let y=a===100?k+1:(1-(a/100)**(k+1))/(1-a/100),ms=(k*d+v+r)/y
+out.textContent='平均提交 '+f(y)+' 词 / 轮　·　每词 '+f(ms)+' ms　·　相对速度 '+f(t/ms)+' ×（低于 1 表示变慢）'
+}}
+panel.oninput=update;panel.querySelector('button').onclick=()=>{fields.forEach((e,i)=>e.value=init[i]);update()};update()}
+
+function lab(id,fn,valid){
+let panel=document.getElementById(id);if(!panel)return
+let fields=[...panel.querySelectorAll('input')],out=panel.querySelector('output'),bars=panel.querySelector('.bars'),sel=panel.querySelector('select'),labels=fields.map(x=>x.parentElement.textContent)
+let fmt=n=>Math.abs(n)>1e10||(n!==0&&Math.abs(n)<.0001)?n.toExponential(3):n.toLocaleString('zh-CN',{maximumFractionDigits:5})
+function calc(){
+let v=fields.map(x=>+x.value);out.textContent='请检查数值范围，数量取正整数，比例不超过 100%。';bars.replaceChildren()
+if(fields.some(x=>!x.value||!x.checkValidity()))return
+if(!valid(...v)){out.textContent=({lab4:'每次激活的专家数不能超过专家总数。',lab6:'拆分流量至少含读与写两份。',lab11:'退火阶段须短于总预算。',lab103:'每头宽度需为偶数，平面编号不能超过其一半。',lab109:'服务已用尽预算，请增大总计算或降低服务开销。',lab212:'准确率差不能大于不一致比例。',lab113:'没有保留下来的文档，比例无定义。',lab114:'未选出任何文档，精确率无定义。',lab216:'有效位置不能超过槽位数乘以总步数。',lab118:'深度请设置在 1 至 1000 之间。',lab218:'在给定假设下不会出现该失败记录，请更改命中率或成功率。',lab213:'两组都没有合格文档，召回率无定义。',lab219:'依赖链时长不能超过给定三项串行总时长。'})[id]||'请检查输入组合。';return}
+let rows=fn(...v);if(rows.some(x=>!Number.isFinite(x[1]))){out.textContent='结果超出数值范围，请缩小输入。';return}
+out.innerHTML=rows.map(([l,n])=>'<div><span>'+l+'</span><b>'+fmt(n)+'</b></div>').join('')
+let j=+sel.value,axis=+panel.querySelector('.axis').value,sets=[]
+for(let f of [.25,.5,1,1.5,2]){let p=v.slice();p[axis]=fields[axis].step==='1'?Math.max(1,Math.round(v[axis]*f)):v[axis]*f
+if(p[axis]>+fields[axis].max||!valid(...p)||sets.some(i=>i[0]===p[axis]))continue
+let y=fn(...p)[j][1];if(Number.isFinite(y))sets.push([p[axis],y])}
+let max=Math.max(...sets.map(x=>Math.abs(x[1])),1e-20);for(let [k,n] of sets){let row=document.createElement('div');row.innerHTML=labels[axis]+' '+fmt(k)+'　→　<span>'+fmt(n)+'</span><i style="width:'+100*Math.abs(n)/max+'%;opacity:'+(k===v[axis]?1:.4)+'"></i>';bars.append(row)}
+}
+panel.oninput=calc;panel.querySelector('button').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);panel.querySelectorAll('select').forEach(e=>e.selectedIndex=0);calc()};calc()}
+for(let w of all('.bench')){
+let tab=w.querySelector('select'),steps=JSON.parse(w.dataset.points),cards=[...w.querySelectorAll('.trace')],buttons=w.querySelectorAll('button')
+function draw(j){
+ tab.selectedIndex=j;buttons[0].disabled=j===0;buttons[1].disabled=j===steps.length-1;
+ cards.forEach((card,k)=>{card.querySelector('b').textContent=steps[j][k+1];card.querySelectorAll('circle').forEach((c,i)=>{c.classList.toggle('pin',i===j);c.setAttribute('r',i===j?7:4)})})
+}
+tab.onchange=()=>draw(tab.selectedIndex);buttons.forEach((el,k)=>el.onclick=()=>draw(tab.selectedIndex+(k?1:-1)))
+for(let chart of w.querySelectorAll('svg'))chart.onclick=e=>{let bounds=chart.getBoundingClientRect(),v=((e.clientX-bounds.left)*580/bounds.width-116)/424;draw(Math.max(0,Math.min(steps.length-1,Math.round(v*(steps.length-1)))))}
+draw(Math.floor((steps.length-1)/2))
+}
+lab('lab1',(a,b,c,d)=>[['训练位置（百万）',a/b],['嵌入参数（百万）',c*d/1e6],['词表投影（TFLOPs）',2*a*c*d/b/1e6]],(a,b,c,d)=>true);
+lab('lab101',(a,b,c,d)=>[['完整分数表 MiB',2*a*c/1048576],['按位置分块 MiB',2*Math.min(a/d,1)*d*c/1048576],['投影 GFLOPs',2*a*b*c/1e9],['共享词表权重 MiB',2*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab2',(a,b,c,d)=>[['训练状态 GB',16*a/1000],['单层概率 GB',2*b*c*c*d/1e9],['八层与状态 GB',16*a/1000+16*b*c*c*d/1e9]],(a,b,c,d)=>true);
+lab('lab102',(a,b,c,d)=>[['全部激活 GiB',a*c/1024],['分段激活 GiB',(Math.ceil(a/b)+Math.min(a,b))*c/1024],['分段总量 GiB',d+(Math.ceil(a/b)+Math.min(a,b))*c/1024]],(a,b,c,d)=>true);
+lab('lab3',(a,b,c,d)=>[['每层前馈参数',3*a*b],['每层标准注意力参数',4*a*a],['共享词表总参数（百万）',(c*(3*a*b+4*a*a)+a*d)/1e6]],(a,b,c,d)=>true);
+lab('lab103',(a,b,c,d)=>[['角频率',b**(-2*(c-1)/a)],['周期位置数',2*Math.PI*b**(2*(c-1)/a)],['相位差弧度',d*b**(-2*(c-1)/a)],['同向单位向量点积',Math.cos(d*b**(-2*(c-1)/a))]],(a,b,c,d)=>a%2===0 && c<=a/2);
+lab('lab4',(a,b,c,d)=>[['路由专家总量（百万）',a*c],['每词激活（百万）',b*c],['平均分派行数每专家',d*b/a]],(a,b,c,d)=>a>=b);
+lab('lab104',(a,b,c,d)=>[['递推状态 KiB',4*a*(b+1)*d/1024],['窗口缓存 KiB',2*(a+b)*c*d/1024],['容量相等的窗口',2*a*(b+1)/(a+b)]],(a,b,c,d)=>true);
+lab('lab5',(a,b,c,d)=>[['算术强度',c/d],['算力时间 ms',c/a],['带宽时间 ms',d/b],['理想下界 ms',Math.max(c/a,d/b)]],(a,b,c,d)=>true);
+lab('lab105',(a,b,c,d)=>[['拆分流量 MB',7*a*a*b/1e6],['融合流量 MB',2*a*a*b/1e6],['串行拆分微秒',3*d+7*a*a*b/(c*1000)],['串行融合微秒',d+2*a*a*b/(c*1000)]],(a,b,c,d)=>true);
+lab('lab6',(a,b,c,d)=>[['拆分流量 MB',a*b*d],['融合流量 MB',2*a*b],['理想节约 ms',a*b*(d-2)/c]],(a,b,c,d)=>d>=2);
+lab('lab106',(a,b,c,d)=>[['二次幂块宽',2**Math.ceil(Math.log2(a))],['有效槽百分比',100*a/(2**Math.ceil(Math.log2(a)))],['每线程平均槽位',2**Math.ceil(Math.log2(a))/(32*d)],['理想输入输出 MiB',2*a*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab7',(a,b,c,d)=>[['每卡发送 MB',2*(a-1)*b/a],['延迟项 ms',2*(a-1)*d/1000],['总时间 ms',2*(a-1)*(d/1000+b/a/c)]],(a,b,c,d)=>true);
+lab('lab107',(a,b,c,d)=>[['算法 GB每秒',1000*b/c],['环归一化 GB每秒',2000*(a-1)*b/(a*c)],['每卡发送 GB',2*(a-1)*b/a],['固定延迟毫秒',2*(a-1)*d/1000]],(a,b,c,d)=>true);
+lab('lab8',(a,b,c,d)=>[['完整复制 GB',16*a+c+d],['阶段一 GB',(4+12/b)*a+c+d],['阶段二 GB',(2+14/b)*a+c+d],['全分片 GB',16*a/b+c+d]],(a,b,c,d)=>true);
+lab('lab108',(a,b,c,d)=>[['临界本地位置',1000*a/b],['完整块计算 ms',4*c*c*d/(a*1e9)],['单块传输 ms',4*c*d/(b*1e6)],['两者可重叠后 ms',Math.max(4*c*c*d/(a*1e9),4*c*d/(b*1e6))]],(a,b,c,d)=>true);
+lab('lab9',(a,b,c,d)=>[['参数扩大倍数',a**(c/(b+c))],['数据扩大倍数',a**(b/(b+c))],['新参数十亿',d*a**(c/(b+c))]],(a,b,c,d)=>true);
+lab('lab109',(a,b,c,d)=>[['推理支出',2*b*c],['可训练位置十亿',(a-2*b*c)/(6*c)],['剩余训练预算百分数',100*(1-2*b*c/a)]],(a,b,c,d)=>a>2*b*c);
+lab('lab11',(a,b,c,d)=>[['独立训练',a+b+c],['复用后成本',Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100],['节约百分比',100*(1-(Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100)/(a+b+c))]],(a,b,c,d)=>d<100);
+lab('lab111',(a,b,c,d)=>[['总更新步数',Math.ceil(1000*a/b)],['预热占比百分数',100*c/Math.ceil(1000*a/b)],['总训练分钟',Math.ceil(1000*a/b)*d/60000],['每秒位置',1e6*b/d]],(a,b,c,d)=>true);
+lab('lab211',(a,b,c,d)=>[['估算噪声尺度',a*c/b],['批量相对临界倍数',d*b/(a*c)],['二次模型相对进展 %',100*d/(d+a*c/b)]],(a,b,c,d)=>true);
+lab('lab12',(a,b,c,d)=>[['平均损失',a/b],['perplexity',Math.exp(a/b)],['每字节比特',a/c/Math.LN2]],(a,b,c,d)=>true);
+lab('lab112',(a,b,c,d)=>[['甲准确率百分数',40+0.5*a],['乙准确率百分数',65+0.2*a],['甲预期损失',b*(a/100*.10*c+(1-a/100)*.60*d)],['乙预期损失',b*(a/100*.15*c+(1-a/100)*.35*d)]],(a,b,c,d)=>true);
+lab('lab212',(a,b,c,d)=>[['标准误百分点',100*Math.sqrt((b/100-(c/100)**2)/a)],['正态近似半宽百分点',196*Math.sqrt((b/100-(c/100)**2)/a)],['估计所需题数',Math.ceil(1.96**2*(b/100-(c/100)**2)/(d/100)**2)]],(a,b,c,d)=>c<=b);
+lab('lab13',(a,b,c,d)=>[['长文篇数占比 %',100*a/(a+c)],['长文 token 占比 %',100*a*b/(a*b+c*d)],['截到128后占比 %',100*a*Math.min(b,128)/(a*Math.min(b,128)+c*Math.min(d,128))]],(a,b,c,d)=>true);
+lab('lab113',(a,b,c,d)=>[['预计保留技术文档',d*a*b/10000],['预计保留其他文档',d*(100-a)*c/10000],['保留后技术占比百分数',100*a*b/(a*b+(100-a)*c)]],(a,b,c,d)=>a*b+(100-a)*c>0);
+lab('lab213',(a,b,c,d)=>[['合格保留万篇',a*c/100],['漏掉合格万篇',b*d/100],['原始总体合格率 %',100*(a*c+b*d)/(100*(a+b))],['估算召回率 %',100*a*c/(a*c+b*d)]],(a,b,c,d)=>a*c+b*d>0);
+lab('lab14',(a,b,c,d)=>[['候选概率 %',100*(1-(1-(a/100)**c)**b)],['签名长度',b*c],['全部配对数',d*(d-1)/2]],(a,b,c,d)=>true);
+lab('lab114',(a,b,c,d)=>[['合格保留',a*b*c/10000],['误收数量',a*(100-b)*d/10000],['保留中合格百分数',100*b*c/(b*c+(100-b)*d)]],(a,b,c,d)=>b*c+(100-b)*d>0);
+lab('lab214',(a,b,c,d)=>[['大模型遍数',a*b/(100*c)],['直接缩小的遍数',a*b/(100*c*d)],['同步缩小后的库容量 M',1000*c/d],['同步缩小的遍数',(a/d)*b/100/(c/d)]],(a,b,c,d)=>true);
+lab('lab15',(a,b,c,d)=>[['相对偏好分数',c*Math.log(a/b)],['预测胜率 %',100/(1+(b/a)**c)],['DPO 损失',Math.log1p((b/a)**c)]],(a,b,c,d)=>true);
+lab('lab115',(a,b,c,d)=>[['全局逐位置损失',(a*b+c*d)/(a+c)],['等批次权重损失',(b+d)/2],['第一批位置权重百分数',100*a/(a+c)]],(a,b,c,d)=>true);
+lab('lab215',(a,b,c,d)=>[['短答总对数提升',a*Math.log(c)],['长答总对数提升',b*Math.log(d)],['总和差',a*Math.log(c)-b*Math.log(d)],['均值差',Math.log(c)-Math.log(d)]],(a,b,c,d)=>true);
+lab('lab16',(a,b,c,d)=>[['至少答对一次 %',100*(1-(1-a/100)**b)],['混合组比例 %',100*(1-(1-a/100)**b-(a/100)**b)],['生成 token 总数',b*c*d]],(a,b,c,d)=>true);
+lab('lab116',(a,b,c,d)=>[['真梯度',a/100*(1-a/100)],['成功时估计',(1-b/100)*(1-a/100)],['失败时估计',a*b/10000],['梯度方差',a/100*(1-a/100)*(1-b/100-a/100)**2]],(a,b,c,d)=>true);
+lab('lab216',(a,b,c,d)=>[['槽位利用百分数',100*c/(a*b)],['批时间秒',b*d/1000],['有效位置每秒',1000*c/(b*d)],['空置槽位步数',a*b-c]],(a,b,c,d)=>c<=a*b);
+lab('lab17',(a,b,c,d)=>[['补边后图块数',Math.ceil(a/c)*Math.ceil(b/c)],['二乘二合并后',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))],['合并后总位置',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))+d]],(a,b,c,d)=>true);
+lab('lab117',(a,b,c,d)=>[['正样本概率百分数',100/(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))],['近邻概率百分数',100/(1+Math.exp((a-b)/d)+Math.exp((c-b)/d))],['损失',Math.log(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))]],(a,b,c,d)=>true);
+lab('lab217',(a,b,c,d)=>[['长样本逐位置占比 %',100*b/(a+b)],['长样本平方根占比 %',100*Math.sqrt(b)/(Math.sqrt(a)+Math.sqrt(b))],['逐样本占比 %',50]],(a,b,c,d)=>true);
+lab('lab18',(a,b,c,d)=>[['成功率 %',100*(1-(1-a/100)**b)],['平均执行次数',(1-(1-a/100)**b)/(a/100)],['平均串行秒数',c*(1-(1-a/100)**b)/(a/100)]],(a,b,c,d)=>true);
+lab('lab118',(a,b,c,d)=>[['完整树节点',a===1?b+1:(a**(b+1)-1)/(a-1)],['串行秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000],['仅按总工作量的理想秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000/d],['单路径依赖秒数',(b+1)*c/1000]],(a,b,c,d)=>a>=1 && b<=1000);
+lab('lab218',(a,b,c,d)=>[['前提已命中后验 %',100*a*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['继续一次成功率 %',a*b*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['新路线首次成功率 %',a*b/100],['新路线首试每单位成功率 %',a*b/100/(1+d)]],(a,b,c,d)=>100-a+a*(1-b/100)**c>0);
+lab('lab19',(a,b,c,d)=>[['搬回 ms',1000*a/b],['命中时节省 ms',c-1000*a/b],['含一次必付移出后期望节省 ms',d/100*(c-1000*a/b)-1000*a/b]],(a,b,c,d)=>true);
+lab('lab119',(a,b,c,d)=>[['每秒完成任务',a/b],['每秒成功任务',a*c/(100*b)],['每度电成功任务',36*a*c/(b*d)],['每次尝试能耗焦耳',1000*d*b/a]],(a,b,c,d)=>true);
+lab('lab219',(a,b,c,d)=>[['顺序模型毫秒',a+b+c],['资源下界毫秒',Math.max(a,b,c)],['合并下界毫秒',Math.max(a,b,c,d)],['理想加速上限',(a+b+c)/Math.max(a,b,c,d)]],(a,b,c,d)=>d<=a+b+c);
+})()</script><script>
+(()=>{
+const ns='http://www.w3.org/2000/svg',els=[...document.querySelectorAll('figure.schema svg')],initial=els.map(s=>s.innerHTML),views=els.map(s=>s.getAttribute('viewBox')),small=matchMedia('(max-width:700px)')
+function render(){
+ els.forEach((s,i)=>{
+  s.innerHTML=initial[i];s.setAttribute('viewBox',views[i]);if(!small.matches)return;
+  const boxes=[...s.querySelectorAll('rect')],count=boxes.length,branch=views[i].endsWith('302')
+  let nodes=boxes.map(r=>[r,r.nextElementSibling,r.nextElementSibling.nextElementSibling])
+  s.replaceChildren()
+  let pos=branch?[0,1,2,3]:count==6?[0,1,2,5,4,3]:[0,1,2,3]
+  s.setAttribute('viewBox','0 0 340 '+(count*94-20))
+  for(let [row,j] of pos.entries()){
+   let [r,t,u]=nodes[j],y=2+row*94;
+   r.setAttribute('x',25);r.setAttribute('width',290);r.setAttribute('y',y)
+   for(let [a,v] of [[t,27],[u,53]]){a.setAttribute('x',170);a.setAttribute('y',y+v)}
+   s.append(r,t,u)
+   for(let a of [t,u])if(a.getComputedTextLength()>276){a.setAttribute('textLength',274);a.setAttribute('lengthAdjust','spacingAndGlyphs')}
+   if(row==0||branch)continue
+   let arrow=document.createElementNS(ns,'path')
+   arrow.setAttribute('d','M170 '+(y-24)+'v20m-5 -6 5 6 5 -6')
+   arrow.setAttribute('stroke',row>=3&&count==6?'var(--red)':'var(--a)');arrow.setAttribute('stroke-width','2');arrow.setAttribute('fill','none');s.append(arrow)
+  }
+  if(branch){let fork=document.createElementNS(ns,'path')
+  fork.setAttribute('d','M25 37H9V225H22m-5 -5 5 5 -5 5 M9 131H22m-5 -5 5 5 -5 5 M315 131H331V319H318m5 -5 -5 5 5 5 M315 225H331')
+  fork.setAttribute('fill','none');fork.setAttribute('stroke','var(--a)');fork.setAttribute('stroke-width','2.2');s.append(fork)}
+ })
+}
+small.addEventListener('change',render);render()
+})()
+</script>
+</body></html>

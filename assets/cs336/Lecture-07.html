@@ -1,0 +1,1165 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 7 · Parallelism I　·　CS336</title><style>:root{--bg:#fff;--text:#202122;--quiet:#62666b;--soft:#f6f7f7;--line:#e3e6e6;--accent:#096c62;--tint:#e7f5ef;color-scheme:light}
+:root.dark{--bg:#1d1e20;--text:#ececed;--quiet:#b3b7bc;--soft:#27292b;--line:#404447;--accent:#80dbbb;--tint:#263e39;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:72px}body{font:17px/1.83 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--bg);margin:0;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:4px}#read{height:2px;position:fixed;top:0;left:0;z-index:5;background:var(--accent)}
+header{height:53px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;display:flex;align-items:center;gap:22px;font-size:14px;letter-spacing:.025em;padding:0 4vw}header span{color:var(--quiet);margin-right:auto}header a{text-decoration:none}
+main{display:grid;grid-template-columns:245px minmax(0,744px);gap:6%;max-width:1180px;padding:0 28px;margin:auto}nav{height:calc(100vh - 53px);position:sticky;top:53px;overflow:auto;scrollbar-width:thin;padding:25px 12px 48px 0;background:var(--bg);z-index:2}nav a{display:block;color:var(--quiet);text-decoration:none;font-size:13px;margin:3px 0;padding:4px 8px 4px 19px;line-height:1.55;border-radius:5px}nav .group{font-size:14px;font-weight:650;color:var(--text);padding-left:8px;margin-top:15px}nav a:hover,nav .active{background:var(--tint);color:var(--accent)}[hidden]{display:none!important}
+#find{width:100%;font:inherit;font-size:14px;padding:8px 10px;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px}#menu{display:none}
+article{padding:40px 0 105px;min-width:0}h1,h2,h3,h4{line-height:1.44;text-wrap:pretty;letter-spacing:-.016em}h1{font-size:clamp(26px,3vw,33px);margin:0 0 25px}h2{font-size:25px;margin:50px 0 20px;padding-top:30px;border-top:1px solid var(--line)}h3{font-size:21px;margin:37px 0 17px}h4{font-size:17px;margin:24px 0 10px}p{margin:14px 0}blockquote{margin:22px 0;border-left:4px solid var(--line);padding:0 0 0 19px}ul{padding-left:1.6em}li{margin:5px 0}
+.wrap,.math,pre{overflow-x:auto;max-width:100%}.math{padding:6px 0;margin:16px 0;line-height:1.55}.math math{font-size:1.15em;min-width:max-content;margin:auto}.inline math{font-size:1.05em}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;margin:8px 0 18px;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;min-width:70px;word-break:normal;overflow-wrap:normal}th,.answer tr:first-child{font-weight:600}td:first-child,th:first-child{padding-left:2px}td:last-child{padding-right:2px}#overview+div td:last-child{white-space:nowrap;letter-spacing:1px;color:var(--accent)}#overview+div td:first-child{min-width:43px}#overview+div a{text-decoration:none;color:var(--text)}#overview+div a:hover{text-decoration:underline}
+pre,code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;line-height:1.62}code{background:var(--soft);padding:2px 4px;border-radius:5px}.snippet{margin:20px 0;padding:12px 17px 6px;background:var(--soft);border-radius:12px}.snippet button{float:right}small,.note,figcaption{font-size:14px;color:var(--quiet);line-height:1.7}button,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;padding:5px 10px}button:hover{background:var(--tint)}
+.lab,figure{margin:20px 0;padding:19px 20px;border:1px solid var(--line);border-radius:12px}figure svg{display:block;min-width:500px;width:100%;font-size:16px;fill:var(--text);text-anchor:middle}figcaption{margin-top:10px}.lab>button{float:right;font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px 22px;clear:both;margin:14px 0}.fields label{font-size:14px;color:var(--quiet)}.fields select,.fields input{width:100%;display:block;margin:4px 0;accent-color:var(--accent)}output{float:right;color:var(--accent);font-weight:650}.answer{font-size:15px}.answer p:last-child{margin-bottom:0}.answer td{white-space:nowrap;min-width:40px}.answer table{margin:0 0 7px}.chip,.timeline i{display:inline-block;background:var(--soft);color:#fff;text-align:center;font-size:14px;min-width:24px;border-radius:4px;padding:3px 0}.array{text-align:center}.array .chip{width:18%;margin:2px}.timeline{display:grid;gap:3px;font-size:13px;align-items:stretch}.timeline span{align-self:center}
+details{margin:15px 0;padding:13px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--accent);font-weight:550}.end{font-size:14px;line-height:1.8;background:var(--soft);padding:14px 18px;border-radius:8px;margin:25px 0}#origin{color:var(--quiet);font-size:14px}
+@media(max-width:1000px){#menu{display:block}nav{display:none;position:fixed;left:0;width:min(330px,92vw);padding:22px;box-shadow:6px 8px 26px #0002}nav.show{display:block}main{display:block;max-width:800px;margin:auto}}
+@media(max-width:600px){header{gap:9px;font-size:12px}header a{display:none}main{padding:0 19px}article{padding-top:25px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}td,th{padding:9px 7px}figure,.lab{padding:12px}figure figcaption:after{content:"　可横向滑动查看全图";font-size:12px}.fields{grid-template-columns:1fr 1fr;gap:9px}.fields label:only-child{grid-column:1/-1}.fields label{min-width:0}.math math{font-size:1.07em}.lab>button{padding:4px 7px}.answer table{font-size:14px}.answer td{min-width:34px}}
+@media print{header,nav,button,#read{display:none!important}main{display:block}figure,table,.lab,.math{break-inside:avoid}pre{white-space:pre-wrap}.wrap{overflow:visible}figure svg{min-width:0}}
+
+h1{text-wrap:balance}nav .group:first-of-type{margin-top:20px}nav #find{position:sticky;top:0;z-index:1} #overview+div td:nth-child(2){min-width:172px} .fields label{overflow-wrap:anywhere}
+:root{--a:var(--accent);--mut:var(--quiet);--ink:var(--text);--red:#ad502e}html.dark{--red:#ffac83}
+nav a{overflow-wrap:anywhere}nav #find{position:static}#home{display:inline}header span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{gap:14px}
+.pagebody{min-width:0}h1{font-size:clamp(24px,2.6vw,32px)}h2{line-height:1.48}h3{font-weight:670}h4{font-size:18px}strong{font-weight:650}
+.pagebody>section{padding:0;margin:0}.pagebody>section>small,.pagebody>section>.bridge,.pagebody>section>.check{display:none}
+.pagebody section>p{margin:15px 0}.pagebody section table tr:first-child{font-weight:600}.pagebody section p:first-of-type{margin-top:0}
+.pagebody .more{font-size:16px}.more>summary{font-size:17px;line-height:1.65}.more[open]>summary{margin-bottom:22px}.more .check{display:none}
+.lab .answer svg,figure svg{display:block;max-width:100%;width:100%;fill:var(--text)}
+.lab .answer svg{font-size:15px;overflow:visible;max-height:275px}.lab .answer svg text{text-anchor:start}.lab label{display:block}.lab input,.lab textarea,aside input,aside select,.bench select{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px;width:100%;color:inherit;font-size:15px;min-width:0}input[type=range]{padding:3px 0}.lab input[type=number]{margin-top:3px}.fields label{min-width:0}.lab textarea{min-height:72px;resize:vertical}.lab output{font-size:14px;margin-left:6px}.lab .answer td{white-space:normal;overflow-wrap:anywhere}.lab .answer td:last-child{min-width:100px}.track{margin:16px 0}.track b{display:block;padding:6px;background:#23796e;color:white;border-radius:5px;text-align:center;white-space:nowrap;min-width:44px}
+figure,.eq,.schema,.picture,.bench{overflow:auto}figure svg{font-size:15px}figure.recover{padding:8px}figure.recover svg{min-width:0;text-anchor:start;max-height:650px}figure.recover>div{margin:auto}figure.recover svg text{fill:currentColor}.schema svg{min-width:570px}.legend{font-weight:600;padding:0 0 10px}.schema .picture{overflow-x:auto}.eq{font:19px/1.95 "STIX Two Math",Cambria,Georgia,serif;text-align:center;white-space:pre-wrap;margin:1em auto}.bench,.program,aside{border-radius:12px;padding:16px;margin:24px 0;border:1px solid var(--line);min-width:0;max-width:100%}.program{background:var(--soft);font-size:13px;color:var(--quiet)}.program pre{color:var(--text);font-size:14px}.program button{float:right}.program pre strong{color:var(--accent)}.program details{padding:0;border:0}.program summary{font-size:14px}.program details pre{white-space:pre-wrap}
+aside .fields,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}aside h3,.bench h3{margin:4px 0 12px}aside output,.bars,aside label{display:block;float:none;white-space:pre-line}aside output{line-height:1.7;padding:14px 0;font-size:16px}aside output div{display:flex;justify-content:space-between;gap:10px}.bars div{display:flex;gap:10px;align-items:center}.bars i{display:block;background:var(--accent);height:9px;border-radius:3px}.bars small{min-width:52px}.bars{margin:18px 0}.bars span{font-size:14px}.bar,.bars div{min-width:0}.bench .trace svg{min-width:0;max-width:100%;cursor:crosshair;width:100%;fill:var(--text)}.bench .trace{max-width:100%;min-width:0}.bench .traces,.bench .curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}.bench .trace b{margin:5px}.bench label{display:block}
+.lab input[type=range]{accent-color:var(--accent)}.navend{display:flex;align-items:center;justify-content:space-between;margin:38px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:15px}#find{max-width:100%}.end a{word-break:break-word}.hub{display:grid;gap:0}.hub a{display:flex;gap:18px;color:var(--text);text-decoration:none;padding:15px 6px;border-bottom:1px solid var(--line)}.hub a b{color:var(--accent);font-variant-numeric:tabular-nums}.hub a:hover{background:var(--tint)}.hub a span{display:block}.hub small{display:block}
+@media(max-width:600px){.lab .fields,aside .fields{grid-template-columns:1fr 1fr}.lab .answer td{padding:6px 4px}.bench,.program,aside{padding:12px}.fields input{font-size:16px}.schema figcaption:after{content:''}header{gap:9px}header span{font-size:12px}#home{font-size:13px}h3{font-size:19px}figure.recover{border:0;padding:0}.program pre{font-size:13px}table{font-size:14px}}
+@media print{.more:not([open]){display:none}details:not(.more){break-inside:avoid}}
+.boundary{font-size:14px;color:var(--quiet);padding:12px 0;border-top:1px dashed var(--line);margin:36px 0 20px}.pagebody>hr{display:none}.pagebody section>h3,.pagebody section>h4{font-size:18px;line-height:1.6}section figure:not(.schema) svg{font-family:inherit}.pagebody .source{font-size:14px;color:var(--quiet)}.pagebody section svg{max-width:100%}aside .graph{overflow:auto}.graph select{max-width:100%}.graph i{height:7px;background:var(--a);border-radius:6px;display:block}.graph div{font-size:14px;margin:9px 0}.graph svg{width:100%;fill:var(--ink);min-width:305px}.trace>div{display:flex;justify-content:space-between;align-items:baseline}.trace b{color:var(--red);font-family:monospace}.trace circle{fill:var(--a)}.trace circle.pin{fill:var(--red);stroke:var(--bg);stroke-width:2}.trace text{font:16px monospace;fill:var(--mut)}.bench .tip{font-size:14px}.bench select{max-width:100%}.sheet{overflow:auto}.l9curve label{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.l9curve input{width:45%}.l9curve svg{min-width:0;max-width:550px;margin:10px auto;text-anchor:start}.l9curve #pred{text-anchor:middle;fill:var(--red)}#find{position:sticky;top:0}.schema .picture svg{margin:auto}.recover svg{height:auto}.hub a small{font-weight:400}.hub a span{line-height:1.6}.hub a b{font-size:15px;min-width:24px}.hub a strong{font-size:18px}.hub a em{display:block;font-style:normal;font-size:15px;color:var(--quiet);margin:5px 0 0}article a{overflow-wrap:anywhere}nav a[hidden],.hub a[hidden]{display:none!important}.homesearch{padding:12px 15px;border:1px solid var(--line);border-radius:10px;width:100%;font-size:16px;color:var(--text);background:var(--soft)}.bench .trace svg{height:auto}#results{font-size:14px;color:var(--quiet)}#results a{display:block;padding:10px 0;text-decoration:none;border-bottom:1px solid var(--line)}#results a small{display:block}figure.recover svg text{font-size:revert-layer}
+@media(max-width:700px){.schema .picture svg{min-width:0;width:100%;max-width:385px}.schema .legend{margin-bottom:10px}.pagebody .more{font-size:16px}body #start{font-size:24px}.lab .fields label:only-child{grid-column:1/-1}.hub a strong{font-size:16px}.pagebody>.navend{gap:10px}}
+.lab .answer svg text[text-anchor="end"],.trace text[x="540.0"]{text-anchor:end}.trace text[y="132"]{text-anchor:middle}.bench .rail{display:flex;gap:9px;align-items:end}.rail label{flex:1;min-width:0}.rail select{margin-top:5px}.rail button{height:36px}.trace{margin:14px 0}.trace text{font-size:15px}.trace>div{font-size:15px}.sheet table{margin-bottom:12px}.sheet th,.sheet td{min-width:85px}.lab output div{display:flex;justify-content:space-between}.lab output{font-variant-numeric:tabular-nums}.lab .answer svg text[text-anchor="middle"]{text-anchor:middle}.pagebody section figure:not(.schema,.l9curve) svg text[text-anchor="start"]{text-anchor:start}
+header button,header #home{white-space:nowrap;flex:none}header span{min-width:0}header #home{letter-spacing:0}.paper{font-size:14px}.paper+.paper{margin-top:-8px}#driving{font-size:24px}#avquant .answer svg{margin:5px auto 12px}.program pre,.snippet pre{clear:both;padding-top:8px}.pagebody .lab .answer{overflow-x:auto}nav{scroll-padding-top:54px}html.dark .recover svg text{fill:currentColor}.lab .graph .bars div{display:flex;flex-wrap:nowrap}.lab .graph .bars span{min-width:56px}.lab .graph .bars small{min-width:70px}
+@media(max-width:480px){header{padding:0 10px;gap:8px}header button{padding:4px 7px}header span{font-size:11px}header #home{font-size:12px}#driving{font-size:21px}.lab .graph .bars div{gap:5px}.pagebody .lab .answer svg{min-width:300px}}
+</style></head><body><div id="read"></div><header><button id="menu">目录</button><a id="home" href="index.html">CS336　/　07 / 19</a><span>分布式并行训练</span><a href="#extra">课后实验</a><button id="tone">深浅色</button></header><main><nav aria-label="章节目录"><input id="find" placeholder="查找章节" type="search" aria-label="查找章节"><a class="group" href="#overview">课程内容总览</a><a class="group" href="#part1">01　为什么需要分布式训练？</a><a class="minor" href="#q1">1. 单张 GPU 的两个瓶颈</a><a class="minor" href="#q2">2. 分布式训练与 Kernel Optimization 的统一思想</a><a class="group" href="#part2">02　分布式编程的基本概念</a><a class="minor" href="#q3">3. Node、Rank、World Size</a><a class="minor" href="#q4">4. SPMD 编程模型</a><a class="group" href="#part3">03　Collective Operations 集合通信</a><a class="minor" href="#q5">5. 八种基本通信操作</a><a class="minor" href="#q6">6. AllReduce</a><a class="minor" href="#q7">7. AllGather</a><a class="minor" href="#q8">8. ReduceScatter</a><a class="minor" href="#q9">9. 三种通信操作之间的关系</a><a class="group" href="#part4">04　Ring AllReduce</a><a class="minor" href="#q10">10. 为什么不能直接让 GPU 0 收集所有梯度？</a><a class="minor" href="#q11">11. Ring AllReduce 的两个阶段</a><a class="minor" href="#q12">12. Ring AllReduce 通信量推导</a><a class="minor" href="#q13">13. Latency 与 Bandwidth</a><a class="group" href="#part5">05　GPU Cluster 硬件架构</a><a class="minor" href="#q14">14. GPU 之间如何连接？</a><a class="minor" href="#q15">15. NVLink 与 NVSwitch 的区别</a><a class="minor" href="#q16">16. RDMA 与 GPUDirect RDMA</a><a class="group" href="#part6">06　NCCL 与 PyTorch Distributed</a><a class="minor" href="#q17">17. NCCL 是什么？</a><a class="minor" href="#q18">18. 第一个分布式 PyTorch 程序</a><a class="minor" href="#q19">19. torchrun 到底做了什么？</a><a class="minor" href="#q20">20. 为什么 Collective Operations 容易出现 Deadlock？</a><a class="group" href="#part7">07　通信性能 Benchmark</a><a class="minor" href="#q21">21. Algorithm Bandwidth 与 Bus Bandwidth</a><a class="minor" href="#q22">22. 为什么通信 Tensor 不能太小？</a><a class="group" href="#part8">08　Data Parallelism（DP）</a><a class="minor" href="#q23">23. Data Parallelism 的核心思想</a><a class="minor" href="#q24">24. 为什么平均梯度等价于大 Batch 训练？</a><a class="minor" href="#q25">25. 手动实现 Data Parallelism</a><a class="minor" href="#q26">26. DDP 如何优化 Data Parallelism？</a><a class="minor" href="#q27">27. Data Parallelism 的局限性</a><a class="group" href="#part9">09　FSDP 与 ZeRO</a><a class="minor" href="#q28">28. 为什么每张 GPU 都需要完整的 Optimizer State？</a><a class="minor" href="#q29">29. ZeRO 的三个阶段</a><a class="minor" href="#q30">30. 参数被切分之后，Forward 怎么执行？</a><a class="minor" href="#q31">31. FSDP 的代价是什么？</a><a class="group" href="#part10">10　Tensor Parallelism（TP）</a><a class="minor" href="#q32">32. FSDP 和 TP 到底有什么区别？</a><a class="minor" href="#q33">33. 矩阵乘法的两种切分方式</a><a class="minor" href="#q34">34. Column Parallelism 数学推导</a><a class="minor" href="#q35">35. Row Parallelism 数学推导</a><a class="minor" href="#q36">36. Transformer FFN 如何实现 Tensor Parallelism？</a><a class="minor" href="#q37">37. SwiGLU 能不能使用相同的并行策略？</a><a class="minor" href="#q38">38. Attention 如何进行 Tensor Parallelism？</a><a class="minor" href="#q39">39. TP 的 Backward 为什么也需要通信？</a><a class="minor" href="#q40">40. 为什么 Tensor Parallelism 需要高速网络？</a><a class="group" href="#part11">11　Pipeline Parallelism（PP）</a><a class="minor" href="#q41">41. Pipeline Parallelism 的核心思想</a><a class="minor" href="#q42">42. Pipeline Bubble 是什么？</a><a class="minor" href="#q43">43. Microbatch 如何解决 Pipeline Bubble？</a><a class="minor" href="#q44">44. Pipeline Bubble 的数学推导</a><a class="group" href="#part12">12　多种并行策略的比较</a><a class="minor" href="#q45">45. 拿到八张 GPU，应该怎样使用？</a><a href="#extra" class="group">课后实验与补充推导</a><a href="#L07-s12" class="minor">从两个梯度向量理解集合通信</a><a href="#L07-s13" class="minor">环形 AllReduce 到底传了多少数据？</a><a href="#L07-s18" class="minor">跟踪四张卡上的每一次加法和发送</a><a href="#L07-s19" class="minor">通信量的四种口径不能混用</a><a href="#L07-s14" class="minor">数据并行怎样保证与大批次等价？</a><a href="#L07-s23" class="minor">梯度桶越大，集合通信次数越少，训练会一直加快吗？</a><a href="#L07-s24" class="minor">亲手重放第一桶，再分析被长尾拖住的最后一桶</a><a href="#L07-s21" class="minor">AllGather 与 ReduceScatter 在反向为什么会交换位置？</a><a href="#L07-s15" class="minor">张量并行为什么常把两层配对？</a><a href="#L07-s17" class="minor">手算一次列并行和行并行</a><a href="#L07-s20" class="minor">不用框架，怎样从线性回归推回 DDP 的行为？</a><a href="#L07-s25" class="minor">一层多卡 MLP，偏置加在哪一侧会让结果差一倍？</a><a href="#L07-s16" class="minor">流水线并行把等待移到哪里？</a><a href="#L07-s22" class="minor">流水线中每一格空白是怎么来的？</a><a href="#driving" class="group">自动驾驶 · 一张卡上有 100 个目标，另一张只有 2 个，梯度应该怎么算？</a><a href="#sources" class="group">课程资料与编写说明</a></nav><article class="pagebody"><h1 id="start">Stanford CS336 Lecture 7：Parallelism I（分布式并行训练）</h1><p>前面两节课，我们主要研究如何充分利用单张 GPU 的计算能力，包括 GPU Memory Hierarchy、Tiling、Kernel Fusion、Triton 和 FlashAttention。</p>
+<p>从 Lecture 7 开始，研究对象从单张 GPU 扩展到整个 GPU Cluster。</p>
+<p>这时候，即使每张 GPU 上的 Kernel 已经实现了非常高的计算效率，整个训练系统也不一定高效，因为引入了一个新的瓶颈：<strong>GPU 之间的数据通信。</strong></p>
+<p>本节课需要建立的核心认知是：</p>
+<blockquote>
+<p>分布式训练的本质，是将计算和数据分配到不同设备上，并以尽可能低的通信成本，完成原本需要在单个设备上执行的数学运算。</p>
+</blockquote>
+<p>本次按照 Spring 2026 版本的 <a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_07.py">官方 Lecture 7 讲义</a> 展开。DP、TP、PP 和 FSDP 的基础思想都会讲到。推导和代码中有教学补充，未逐帧核验视频。</p><h2 id="overview">课程内容总览</h2><div class="wrap"><table>
+<thead>
+<tr>
+<th>章节</th>
+<th>内容</th>
+<th>重要程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td><td><a href="#part1">分布式训练的背景</a></td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td>2</td><td><a href="#part2">Rank、World Size、Process Group</a></td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td>3</td><td><a href="#part3">Collective Operations 集合通信</a></td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>4</td><td><a href="#part4">Ring AllReduce 原理</a></td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>5</td><td><a href="#part5">GPU Cluster 硬件与网络架构</a></td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>6</td><td><a href="#part6">NCCL 与 torch.distributed</a></td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>7</td><td><a href="#part7">通信性能与 Benchmark</a></td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td>8</td><td><a href="#part8">Data Parallelism（DP）</a></td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>9</td><td><a href="#part9">FSDP / ZeRO 基础思想</a></td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>10</td><td><a href="#part10">Tensor Parallelism（TP）</a></td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>11</td><td><a href="#part11">Pipeline Parallelism（PP）</a></td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>12</td><td><a href="#part12">多种并行策略的比较</a></td>
+<td>★★★★★</td>
+</tr>
+</tbody>
+</table></div><h2 id="part1">第一部分：为什么需要分布式训练？</h2><h3 id="q1">1. 单张 GPU 的两个瓶颈</h3><p>训练大语言模型时，单张 GPU 存在两个基本限制。</p>
+<p><strong>第一个是显存容量不足。</strong></p>
+<p>回顾 Lecture 2，一个采用 BF16 参数和梯度、FP32 Master Weights 和 Adam 优化器状态的典型混合精度训练方案，每个参数需要：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>Bytes / Parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BF16 Parameters</td>
+<td>2</td>
+</tr>
+<tr>
+<td>BF16 Gradients</td>
+<td>2</td>
+</tr>
+<tr>
+<td>FP32 Master Weights</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Adam First Moment</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Adam Second Moment</td>
+<td>4</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>16</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此，一个 7B 模型仅训练状态就需要：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7</mn><mi>×</mi><msup><mn>10</mn><mn>9</mn></msup><mi>×</mi><mn>16</mn><mo>=</mo><mn>112</mn><mtext> GB</mtext></mrow></math></div>
+<p>这还没有计算 Activation、临时 Tensor 和通信 Buffer。</p>
+<p><strong>第二个是计算速度不足。</strong></p>
+<p>回顾之前的训练计算量公式：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>≈</mo><mn>6</mn><mi>N</mi><mi>D</mi></mrow></math></div>
+<p>其中：</p>
+<ul>
+<li><span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span>：模型参数量。</li>
+<li><span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span>：训练过程中处理的 Token 总数。</li>
+<li><span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span>：训练总 FLOPs。</li>
+</ul>
+<p>即使模型能够放入一张 GPU，训练也可能需要非常长的时间。</p><h4 id="u75">多 GPU 训练资源估算器</h4><p>以 H100 SXM、BF16 稠密峰值算力 989 TFLOP/s 为示例。</p><div class="lab" id="resource"><button>复原</button><strong>训练时间与显存</strong><div class="fields"></div><div aria-live="polite" class="answer"></div></div><p>理论估算，假设给定 MFU 能够维持。均匀切分显存不代表普通 DDP 的显存占用，也不包含 Activation。</p>
+<p>所以，多 GPU 训练的两个目标是：</p>
+<ul>
+<li><strong>Memory Scaling</strong>：训练更大的模型。</li>
+<li><strong>Compute Scaling</strong>：更快地完成训练。</li>
+</ul>
+<p>不同并行策略对这两个目标的贡献并不相同。</p><h3 id="q2">2. 分布式训练与 Kernel Optimization 的统一思想</h3><p>Lecture 5 和 Lecture 6 研究的是如何减少 GPU 内部的数据移动。</p>
+<p>Lecture 7 研究的是如何减少 GPU 之间的数据移动。</p>
+<p>从单 GPU 的存储层级扩展到整个计算集群的数据传输层级。</p>
+<p>距离计算单元越远的数据，访问成本通常越高。</p>
+<p>因此之前学习的 Fusion、Tiling、Recomputation，现在扩展为三个新的核心概念：</p>
+<p><strong>Replication（复制）、Sharding（切分）、Communication（通信）。</strong></p>
+<p>Replication 用更多显存换取更少通信。Sharding 用通信换取显存节省。</p><h2 id="part2">第二部分：分布式编程的基本概念</h2><h3 id="q3">3. Node、Rank、World Size</h3><p>假设我们拥有两台服务器，每台服务器有四张 GPU。</p><figure><div class="wrap"><svg aria-label="一个进程控制一张 GPU。两台服务器的 Local Rank 都从 0 开始。" role="img" viewBox="0 0 650 123"><defs><marker id="ar123" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><rect fill="var(--soft)" height="116" rx="6" width="312" x="6" y="3"></rect><text x="162" y="31">Node 0</text><rect fill="var(--tint)" height="65" rx="6" width="72" x="12" y="44"></rect><text x="48" y="70">Rank 0</text><text x="48" y="94">GPU 0</text><rect fill="var(--tint)" height="65" rx="6" width="72" x="88" y="44"></rect><text x="124" y="70">Rank 1</text><text x="124" y="94">GPU 1</text><rect fill="var(--tint)" height="65" rx="6" width="72" x="164" y="44"></rect><text x="200" y="70">Rank 2</text><text x="200" y="94">GPU 2</text><rect fill="var(--tint)" height="65" rx="6" width="72" x="240" y="44"></rect><text x="276" y="70">Rank 3</text><text x="276" y="94">GPU 3</text><rect fill="var(--soft)" height="116" rx="6" width="312" x="330" y="3"></rect><text x="486" y="31">Node 1</text><rect fill="var(--tint)" height="65" rx="6" width="72" x="336" y="44"></rect><text x="372" y="70">Rank 4</text><text x="372" y="94">GPU 0</text><rect fill="var(--tint)" height="65" rx="6" width="72" x="412" y="44"></rect><text x="448" y="70">Rank 5</text><text x="448" y="94">GPU 1</text><rect fill="var(--tint)" height="65" rx="6" width="72" x="488" y="44"></rect><text x="524" y="70">Rank 6</text><text x="524" y="94">GPU 2</text><rect fill="var(--tint)" height="65" rx="6" width="72" x="564" y="44"></rect><text x="600" y="70">Rank 7</text><text x="600" y="94">GPU 3</text></svg></div><figcaption>一个进程控制一张 GPU。两台服务器的 Local Rank 都从 0 开始。</figcaption></figure><p>World Size = 8</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node</td>
+<td>一台物理服务器</td>
+</tr>
+<tr>
+<td>Rank</td>
+<td>分布式进程的全局编号</td>
+</tr>
+<tr>
+<td>Local Rank</td>
+<td>进程在当前服务器内的编号</td>
+</tr>
+<tr>
+<td>World Size</td>
+<td>参与分布式任务的进程总数</td>
+</tr>
+<tr>
+<td>Process Group</td>
+<td>共同参与某种通信操作的进程集合</td>
+</tr>
+</tbody>
+</table></div>
+<p>严格来说，Rank 是进程编号，而不是 GPU 编号。但在常见的 LLM 训练中，通常采用一个进程控制一张 GPU 的模式，因此两者经常一一对应。</p><h3 id="q4">4. SPMD 编程模型</h3><p>SPMD 的全称是：</p>
+<p>Single Program, Multiple Data。</p>
+<p>所有 GPU 对应的进程运行相同的 Python 程序，但根据各自的 Rank，处理不同的数据或模型分片。</p>
+<div class="snippet"><small>python</small><pre>rank = dist.get_rank()
+
+if rank == 0:
+    print("I am rank 0")
+
+x = torch.ones(4, device="cuda") * rank</pre></div>
+<p>四个进程执行同样的代码，但得到不同的数据：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Tensor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn></mrow></math></div></td>
+</tr>
+<tr>
+<td>1</td>
+<td><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow></math></div></td>
+</tr>
+<tr>
+<td>2</td>
+<td><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn></mrow></math></div></td>
+</tr>
+<tr>
+<td>3</td>
+<td><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>3</mn></mrow></math></div></td>
+</tr>
+</tbody>
+</table></div>
+<p>这种编程方式是理解 <code>torch.distributed</code> 的基础。</p><h2 id="part3">第三部分：Collective Operations 集合通信</h2><p>这是本节课最重要的基础知识。</p>
+<p>如果把 GPU Cluster 看成一台巨大的计算机，那么 Collective Operations 就相当于这台计算机的数据传输指令。</p><h3 id="q5">5. 八种基本通信操作</h3><div class="lab" id="ops"><button>复原</button><strong>Collective Operations 交互演示</strong><div class="fields"></div><div aria-live="polite" class="answer"></div></div><p>这八种操作中，训练 LLM 最需要掌握的是 AllReduce、AllGather、ReduceScatter 和 All-to-All。</p><h3 id="q6">6. AllReduce</h3><p>假设四张 GPU 分别计算出梯度：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">[</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false">]</mo></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false">[</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="false">]</mo></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false">[</mo><mn>5</mn><mo>,</mo><mn>6</mn><mo stretchy="false">]</mo></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mn>3</mn></msub><mo>=</mo><mo stretchy="false">[</mo><mn>7</mn><mo>,</mo><mn>8</mn><mo stretchy="false">]</mo></mrow></math></div>
+<p>执行 AllReduce SUM 后，每张 GPU 都得到：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mo stretchy="false">[</mo><mn>16</mn><mo>,</mo><mn>20</mn><mo stretchy="false">]</mo></mrow></math></div>
+<p>如果再除以 GPU 数量：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>g</mi><mo stretchy="true">¯</mo></mover><mo>=</mo><mo stretchy="false">[</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo stretchy="false">]</mo></mrow></math></div>
+<p>就得到平均梯度。</p>
+<div class="snippet"><small>python</small><pre>dist.all_reduce(
+    grad,
+    op=dist.ReduceOp.SUM
+)
+
+grad /= dist.get_world_size()</pre></div>
+<p>这是 Data Parallelism 最核心的操作。</p>
+<p>注意，AllReduce 本身执行的是归约，不一定是求平均。上面的平均是我们额外计算的。</p><h3 id="q7">7. AllGather</h3><p>假设一个模型参数矩阵被切分到四张 GPU：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><msub><mi>W</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd><msub><mi>W</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd><msub><mi>W</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd><msub><mi>W</mi><mn>3</mn></msub></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p>每张 GPU 只存储其中一个分片。</p>
+<p>当某一层需要完整参数进行计算时，可以执行 AllGather。</p>
+<p>每张 GPU 都临时获得完整参数。</p>
+<p>这就是 FSDP 在执行 Forward 时使用的关键机制。</p><h3 id="q8">8. ReduceScatter</h3><p>ReduceScatter 可以理解为：</p>
+<p>先将所有 GPU 的 Tensor 进行逐元素求和，再将求和结果切分。</p>
+<p>例如：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>g</mi><mi>i</mi></msub></mrow></math></div>
+<p>然后每张 GPU 只保留：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>g</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msup><mo>=</mo><msub><mo>Shard</mo><mi>i</mi></msub><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p>如果每张 GPU 只负责更新四分之一的模型参数，那么它没有必要保存完整的平均梯度。</p>
+<p>只需要获得自己负责的那一部分即可。</p>
+<p>这就是 FSDP Backward 中 ReduceScatter 的价值。</p><h3 id="q9">9. 三种通信操作之间的关系</h3><p>一个非常重要的数学关系：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><menclose notation="box"><mrow><mtext>AllReduce</mtext><mo>=</mo><mtext>ReduceScatter</mtext><mo>+</mo><mtext>AllGather</mtext></mrow></menclose></mrow></math></div>
+<p>ReduceScatter 完成归约并切分结果。</p>
+<p>AllGather 将切分后的结果重新分发给所有设备。</p>
+<p>这个关系不仅在数学上成立，也是 Ring AllReduce 的基本实现思路。</p><h2 id="part4">第四部分：Ring AllReduce</h2><h3 id="q10">10. 为什么不能直接让 GPU 0 收集所有梯度？</h3><p>最直观的 AllReduce 实现是：</p>
+<p>所有 GPU 将梯度发送给 GPU 0，GPU 0 完成求和，然后再广播给其他 GPU。</p><figure><div class="wrap"><svg aria-label="集中到 Rank 0 时，三条路径争用同一个接收端。环中各卡同时发送和接收一个分块。" role="img" viewBox="0 0 650 207"><defs><marker id="ar207" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><text x="165" y="21">中心化归约</text><path d="M87.38958690236502 72.39441772085549 L142.96637852003974 102.18816168084605" marker-end="url(#ar207)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M242.61041309763496 72.39441772085549 L187.03362147996026 102.18816168084605" marker-end="url(#ar207)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M165.0 158.0 L165.0 139.0" marker-end="url(#ar207)" stroke="var(--accent)" stroke-width="1.7"></path><circle cx="165" cy="114" fill="var(--tint)" r="22"></circle><text x="165" y="120">R0</text><circle cx="68" cy="62" fill="var(--tint)" r="22"></circle><text x="68" y="68">R1</text><circle cx="262" cy="62" fill="var(--tint)" r="22"></circle><text x="262" y="68">R2</text><circle cx="165" cy="180" fill="var(--tint)" r="22"></circle><text x="165" y="186">R3</text><text x="485" y="21">Ring</text><path d="M417.0 62.0 L550.0 62.0" marker-end="url(#ar207)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M575.0 84.0 L575.0 150.0" marker-end="url(#ar207)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M553.0 175.0 L420.0 175.0" marker-end="url(#ar207)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M395.0 153.0 L395.0 87.0" marker-end="url(#ar207)" stroke="var(--accent)" stroke-width="1.7"></path><circle cx="395" cy="62" fill="var(--tint)" r="22"></circle><text x="395" y="68">R0</text><circle cx="575" cy="62" fill="var(--tint)" r="22"></circle><text x="575" y="68">R1</text><circle cx="575" cy="175" fill="var(--tint)" r="22"></circle><text x="575" y="181">R2</text><circle cx="395" cy="175" fill="var(--tint)" r="22"></circle><text x="395" y="181">R3</text></svg></div><figcaption>集中到 Rank 0 时，三条路径争用同一个接收端。环中各卡同时发送和接收一个分块。</figcaption></figure><p>中心化方案的问题在于 GPU 0 需要处理大量数据，而其他 GPU 的通信能力没有得到充分利用。</p>
+<p>Ring AllReduce 将数据切分成多个 Chunk，让每张 GPU 同时向下一张 GPU 发送数据，并从上一张 GPU 接收数据。</p><h3 id="q11">11. Ring AllReduce 的两个阶段</h3><p>假设有四张 GPU，每张 GPU 拥有四个梯度 Chunk。</p><div class="lab" id="ring"><button>复原</button><strong>四张 GPU，四个 Chunk</strong><div class="fields"></div><div aria-live="polite" class="answer"></div></div><p>对于 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> 张 GPU：</p>
+<p>ReduceScatter 需要 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow></math></span> 轮。</p>
+<p>AllGather 同样需要 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow></math></span> 轮。</p>
+<p>总共：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>P</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></div>
+<p>轮通信。</p><h3 id="q12">12. Ring AllReduce 通信量推导</h3><p>假设每张 GPU 的梯度 Tensor 大小为 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> Bytes。</p>
+<p>将其切分为 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> 个 Chunk：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>S</mi><mrow><mtext>chunk</mtext></mrow></msub><mo>=</mo><mfrac><mi>S</mi><mi>P</mi></mfrac></mrow></math></div>
+<p>ReduceScatter 阶段，每张 GPU 发送：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>V</mi><mrow><mtext>RS</mtext></mrow></msub><mo>=</mo><mfrac><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>P</mi></mrow></mfrac><mi>S</mi></mrow></math></div>
+<p>AllGather 阶段同样发送：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>V</mi><mrow><mtext>AG</mtext></mrow></msub><mo>=</mo><mfrac><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>P</mi></mrow></mfrac><mi>S</mi></mrow></math></div>
+<p>因此每张 GPU 的总发送量为：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><menclose notation="box"><mrow><msub><mi>V</mi><mrow><mtext>AR</mtext></mrow></msub><mo>=</mo><mn>2</mn><mfrac><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>P</mi></mrow></mfrac><mi>S</mi></mrow></menclose></mrow></math></div>
+<p>接收量与发送量相同。</p>
+<p>当 GPU 数量非常大时：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>lim</mo><mrow><mi>P</mi><mo>→</mo><mo>∞</mo></mrow></msub><msub><mi>V</mi><mrow><mtext>AR</mtext></mrow></msub><mo>=</mo><mn>2</mn><mi>S</mi></mrow></math></div>
+<p>这意味着 Ring AllReduce 的单卡通信量不会随着 GPU 数量线性增长。</p>
+<p>这是它能够扩展到大规模训练集群的重要原因。</p>
+<p>但这不意味着通信时间与 GPU 数量无关，因为通信轮次、网络拓扑和延迟仍然会产生影响。</p><h3 id="q13">13. Latency 与 Bandwidth</h3><p>网络通信时间通常可以用 Alpha-Beta Model 近似：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mi>α</mi><mo>+</mo><mfrac><mrow><mi>S</mi></mrow><mrow><mi>B</mi><mi>W</mi></mrow></mfrac></mrow></math></div>
+<p>其中 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi></mrow></math></span> 是启动通信的固定延迟，<span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mi>W</mi></mrow></math></span> 是有效带宽。</p>
+<p>对于理想 Ring AllReduce：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><menclose notation="box"><mrow><msub><mi>t</mi><mrow><mtext>AR</mtext></mrow></msub><mo>≈</mo><mn>2</mn><mo stretchy="false">(</mo><mi>P</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>α</mi><mo>+</mo><mfrac><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>P</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>S</mi></mrow><mrow><mi>P</mi><mi>·</mi><mi>B</mi><mi>W</mi></mrow></mfrac></mrow></menclose></mrow></math></div><div class="lab" id="time"><button>复原</button><strong>Ring AllReduce 通信时间计算器</strong><div class="fields"></div><div aria-live="polite" class="answer"></div></div><p>简化模型，未考虑分层通信、链路竞争和 NCCL 的其他算法。</p>
+<p>你可以观察到：</p>
+<p>当 Tensor 很大时，通信主要受 Bandwidth 限制。当 Tensor 很小、GPU 数量很多时，Latency 可能成为主要瓶颈。</p>
+<p>这也是为什么 NCCL 不会对所有场景都使用 Ring 算法，小消息可能更适合 Tree 等通信算法。</p><h2 id="part5">第五部分：GPU Cluster 硬件架构</h2><h3 id="q14">14. GPU 之间如何连接？</h3><p>不同 GPU 之间的通信方式存在非常大的性能差异。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>技术</th>
+<th>主要用途</th>
+<th>示例带宽</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HBM3</td>
+<td>GPU 本地显存访问</td>
+<td>约 3.35 TB/s</td>
+</tr>
+<tr>
+<td>NVLink 4</td>
+<td>GPU 高速互连</td>
+<td>每 GPU 双向合计 900 GB/s</td>
+</tr>
+<tr>
+<td>PCIe 5.0 x16</td>
+<td>CPU/GPU 等设备互连</td>
+<td>单向约 64 GB/s</td>
+</tr>
+<tr>
+<td>400G InfiniBand</td>
+<td>跨服务器网络</td>
+<td>每端口单向 50 GB/s</td>
+</tr>
+<tr>
+<td>100G Ethernet</td>
+<td>跨服务器网络</td>
+<td>每端口单向 12.5 GB/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上采用 H100 SXM 时代的典型硬件规格作为教学示例，不是实测有效带宽。NVLink 的双向聚合带宽和网络端口的单向带宽不能直接等同比较。</p><h4 id="u544">典型数据传输带宽对比</h4><p>统一按单向或读写方向上的标称能力近似展示，采用对数尺度。</p><figure><div class="wrap"><svg aria-label="对数轴以 1 GB/s 为起点。NVLink 按双向总量的一半估计单向值，HBM 是本地读写参考。" role="img" viewBox="0 0 650 202"><defs><marker id="ar202" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><text x="67" y="25">HBM3</text><rect fill="var(--accent)" height="28" rx="6" width="397.0" x="140" y="4"></rect><text x="588" y="25">3350 GB/s</text><text x="67" y="64">NVLink 4</text><rect fill="var(--accent)" height="28" rx="6" width="298.8119089624388" x="140" y="43"></rect><text x="588" y="64">450 GB/s</text><text x="67" y="103">PCIe 5 ×16</text><rect fill="var(--accent)" height="28" rx="6" width="203.41683267123028" x="140" y="82"></rect><text x="588" y="103">64 GB/s</text><text x="67" y="142">400G IB</text><rect fill="var(--accent)" height="28" rx="6" width="191.34255836264876" x="140" y="121"></rect><text x="588" y="142">50 GB/s</text><text x="67" y="181">100G 以太网</text><rect fill="var(--accent)" height="28" rx="6" width="123.53694747223867" x="140" y="160"></rect><text x="588" y="181">12.5 GB/s</text></svg></div><figcaption>对数轴以 1 GB/s 为起点。NVLink 按双向总量的一半估计单向值，HBM 是本地读写参考。</figcaption></figure><p>这就是为什么并行策略不能只从数学上考虑，还必须结合物理硬件拓扑。</p><h3 id="q15">15. NVLink 与 NVSwitch 的区别</h3><p>NVLink 是高速互连技术，NVSwitch 是用于连接多个 GPU 的交换芯片。</p>
+<p>可以类比为：</p>
+<p>NVLink 是高速公路，NVSwitch 是高速公路的交换枢纽。</p><figure><div class="wrap"><svg aria-label="8 GPU 服务器的逻辑互连示意，并非具体交换芯片数量和物理布线。" role="img" viewBox="0 0 650 197"><defs><marker id="ar197" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><rect fill="var(--tint)" height="46" rx="6" width="500" x="75" y="75"></rect><text x="325" y="104">NVSwitch 交换网络</text><rect fill="var(--soft)" height="45" rx="6" width="124" x="22" y="5"></rect><text x="84" y="34">GPU 0</text><path d="M84 50v24" stroke="var(--accent)" stroke-width="2"></path><rect fill="var(--soft)" height="45" rx="6" width="124" x="182" y="5"></rect><text x="244" y="34">GPU 1</text><path d="M244 50v24" stroke="var(--accent)" stroke-width="2"></path><rect fill="var(--soft)" height="45" rx="6" width="124" x="342" y="5"></rect><text x="404" y="34">GPU 2</text><path d="M404 50v24" stroke="var(--accent)" stroke-width="2"></path><rect fill="var(--soft)" height="45" rx="6" width="124" x="502" y="5"></rect><text x="564" y="34">GPU 3</text><path d="M564 50v24" stroke="var(--accent)" stroke-width="2"></path><rect fill="var(--soft)" height="45" rx="6" width="124" x="22" y="145"></rect><text x="84" y="174">GPU 4</text><path d="M84 121v24" stroke="var(--accent)" stroke-width="2"></path><rect fill="var(--soft)" height="45" rx="6" width="124" x="182" y="145"></rect><text x="244" y="174">GPU 5</text><path d="M244 121v24" stroke="var(--accent)" stroke-width="2"></path><rect fill="var(--soft)" height="45" rx="6" width="124" x="342" y="145"></rect><text x="404" y="174">GPU 6</text><path d="M404 121v24" stroke="var(--accent)" stroke-width="2"></path><rect fill="var(--soft)" height="45" rx="6" width="124" x="502" y="145"></rect><text x="564" y="174">GPU 7</text><path d="M564 121v24" stroke="var(--accent)" stroke-width="2"></path></svg></div><figcaption>8 GPU 服务器的逻辑互连示意，并非具体交换芯片数量和物理布线。</figcaption></figure><p>Tensor Parallelism 需要在模型的每一层频繁进行通信，因此通常优先部署在具有高速 NVLink/NVSwitch 互连的设备之间。</p><h3 id="q16">16. RDMA 与 GPUDirect RDMA</h3><p>RDMA 的全称是 Remote Direct Memory Access。</p>
+<p>在传统的跨服务器 GPU 数据传输路径中，数据可能需要经过 CPU 内存中转。</p>
+<p>GPUDirect RDMA 则允许支持该功能的网络设备直接访问 GPU 显存，减少 CPU 中转和额外的数据复制。</p><figure><div class="wrap"><svg aria-label="上方是经主机内存中转的示例，下方是 GPUDirect RDMA 的数据路径。" role="img" viewBox="0 0 650 152"><defs><marker id="arr4x" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><rect fill="var(--tint)" height="53" rx="6" width="86.33333333333333" x="11.0" y="8"></rect><text x="54.16666666666666" y="40">GPU A</text><rect fill="var(--tint)" height="53" rx="6" width="86.33333333333333" x="119.33333333333333" y="8"></rect><text x="162.5" y="40">主机内存</text><path d="M98.33333333333333 34 L116.33333333333333 34" marker-end="url(#arr4x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="86.33333333333333" x="227.66666666666666" y="8"></rect><text x="270.8333333333333" y="40">NIC A</text><path d="M206.66666666666666 34 L224.66666666666666 34" marker-end="url(#arr4x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="86.33333333333333" x="336.0" y="8"></rect><text x="379.1666666666667" y="40">NIC B</text><path d="M315.0 34 L333.0 34" marker-end="url(#arr4x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="86.33333333333333" x="444.3333333333333" y="8"></rect><text x="487.5" y="40">主机内存</text><path d="M423.3333333333333 34 L441.3333333333333 34" marker-end="url(#arr4x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="86.33333333333333" x="552.6666666666666" y="8"></rect><text x="595.8333333333333" y="40">GPU B</text><path d="M531.6666666666666 34 L549.6666666666666 34" marker-end="url(#arr4x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="11.0" y="84"></rect><text x="81.25" y="116">GPU A</text><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="173.5" y="84"></rect><text x="243.75" y="116">NIC A</text><path d="M152.5 110 L170.5 110" marker-end="url(#arr4x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="336.0" y="84"></rect><text x="406.25" y="116">NIC B</text><path d="M315.0 110 L333.0 110" marker-end="url(#arr4x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="498.5" y="84"></rect><text x="568.75" y="116">GPU B</text><path d="M477.5 110 L495.5 110" marker-end="url(#arr4x)" stroke="var(--accent)" stroke-width="1.7"></path></svg></div><figcaption>上方是经主机内存中转的示例，下方是 GPUDirect RDMA 的数据路径。</figcaption></figure><p>这里的 NIC 是 Network Interface Card。</p>
+<p>RDMA 可以通过 InfiniBand 或支持 RoCE 的 Ethernet 网络实现。</p>
+<p>需要注意，GPUDirect RDMA 并不意味着完全不需要 CPU 参与控制，而是减少数据传输路径中的 CPU 内存中转。</p><h2 id="part6">第六部分：NCCL 与 PyTorch Distributed</h2><h3 id="q17">17. NCCL 是什么？</h3><p>NCCL 的全称是 NVIDIA Collective Communications Library。</p>
+<p>它在多 GPU 训练中的地位，可以类比 cuBLAS 在矩阵乘法中的地位。</p>
+<p>cuBLAS 负责高性能矩阵运算，NCCL 负责高性能 GPU 集合通信。</p>
+<p>当你调用：</p>
+<div class="snippet"><small>python</small><pre>dist.all_reduce(x)</pre></div>
+<p>如果使用 NCCL Backend，底层会由 NCCL 根据通信规模、GPU 拓扑和硬件条件选择合适的实现。</p>
+<p>因此，AllReduce 是一种通信语义，Ring 是一种实现算法，NCCL 则是实现这些通信操作的软件库。</p><h3 id="q18">18. 第一个分布式 PyTorch 程序</h3><div class="snippet"><small>python</small><pre># distributed_demo.py
+
+import os
+import torch
+import torch.distributed as dist
+
+def main():
+    local_rank = int(os.environ["LOCAL_RANK"])
+
+    torch.cuda.set_device(local_rank)
+
+    dist.init_process_group(
+        backend="nccl"
+    )
+
+    rank = dist.get_rank()
+    world_size = dist.get_world_size()
+
+    x = torch.tensor(
+        [float(rank + 1)],
+        device=f"cuda:{local_rank}"
+    )
+
+    print(f"Rank {rank}: before = {x}")
+
+    dist.all_reduce(
+        x,
+        op=dist.ReduceOp.SUM
+    )
+
+    print(f"Rank {rank}: after = {x}")
+
+    dist.destroy_process_group()
+
+if __name__ == "__main__":
+    main()</pre></div>
+<p>使用四张 GPU 启动：</p>
+<div class="snippet"><small>bash</small><pre>torchrun --standalone \
+    --nproc_per_node=4 \
+    distributed_demo.py</pre></div>
+<p>预期结果：</p>
+<div class="snippet"><small>text</small><pre>Rank 0: before = tensor([1.])
+Rank 1: before = tensor([2.])
+Rank 2: before = tensor([3.])
+Rank 3: before = tensor([4.])
+
+Rank 0: after = tensor([10.])
+Rank 1: after = tensor([10.])
+Rank 2: after = tensor([10.])
+Rank 3: after = tensor([10.])</pre></div>
+<p>实际打印顺序可能不同，因为多个进程在并行执行。</p><h3 id="q19">19. torchrun 到底做了什么？</h3><p><code>torchrun</code> 主要负责启动和管理分布式训练进程，并提供初始化所需的环境变量。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>环境变量</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RANK</code></td>
+<td>当前进程全局编号</td>
+</tr>
+<tr>
+<td><code>LOCAL_RANK</code></td>
+<td>当前进程本地编号</td>
+</tr>
+<tr>
+<td><code>WORLD_SIZE</code></td>
+<td>总进程数量</td>
+</tr>
+<tr>
+<td><code>MASTER_ADDR</code></td>
+<td>Rendezvous 相关服务地址</td>
+</tr>
+<tr>
+<td><code>MASTER_PORT</code></td>
+<td>对应服务端口</td>
+</tr>
+</tbody>
+</table></div>
+<p>它本身不会自动将模型切分，也不会自动同步梯度。</p>
+<p>这些功能需要 DDP、FSDP 或其他分布式训练框架来实现。</p><h3 id="q20">20. 为什么 Collective Operations 容易出现 Deadlock？</h3><p>假设：</p>
+<div class="snippet"><small>python</small><pre>if rank == 0:
+    dist.all_reduce(x)</pre></div>
+<p>只有 Rank 0 调用了 AllReduce，其他 Rank 没有参与。</p>
+<p>Rank 0 会等待其他进程，最终可能超时或挂起。</p>
+<p>正确的基本写法是：</p>
+<div class="snippet"><small>python</small><pre>dist.all_reduce(x)
+
+if rank == 0:
+    print(x)</pre></div>
+<p>同一个 Process Group 内的进程必须按照兼容的顺序执行 Collective Operations，并满足对应的 Tensor 形状、类型等要求。</p>
+<p>这也是分布式训练比单 GPU 训练更难 Debug 的原因之一。</p><h2 id="part7">第七部分：通信性能 Benchmark</h2><h3 id="q21">21. Algorithm Bandwidth 与 Bus Bandwidth</h3><p>假设一次 AllReduce 处理大小为 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> 的 Tensor，耗时 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span>。</p>
+<p>Algorithm Bandwidth 定义为：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><msub><mi>W</mi><mrow><mtext>alg</mtext></mrow></msub><mo>=</mo><mfrac><mi>S</mi><mi>t</mi></mfrac></mrow></math></div>
+<p>对于 AllReduce，NCCL Tests 使用如下归一化的 Bus Bandwidth 指标：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><msub><mi>W</mi><mrow><mtext>bus</mtext></mrow></msub><mo>=</mo><mi>B</mi><msub><mi>W</mi><mrow><mtext>alg</mtext></mrow></msub><mi>·</mi><mn>2</mn><mfrac><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>P</mi></mrow></mfrac></mrow></math></div>
+<p>为什么需要乘上这个系数？</p>
+<p>因为 AllReduce 的有效数据大小是 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span>，但 Ring 算法中每张 GPU 实际需要发送接近 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>S</mi></mrow></math></span> 的数据。</p>
+<p>例如，8 张 GPU 对 1 GB Tensor 执行 AllReduce，耗时 10 ms：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><msub><mi>W</mi><mrow><mtext>alg</mtext></mrow></msub><mo>=</mo><mn>100</mn><mtext> GB/s</mtext></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><msub><mi>W</mi><mrow><mtext>bus</mtext></mrow></msub><mo>=</mo><mn>100</mn><mi>×</mi><mfrac><mrow><mn>14</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo>=</mo><mn>175</mn><mtext> GB/s</mtext></mrow></math></div>
+<p>Bus Bandwidth 是用于比较集合通信效率的归一化指标，不等于对每条物理链路实际流量的直接测量。</p><h3 id="q22">22. 为什么通信 Tensor 不能太小？</h3><figure><div class="wrap"><svg aria-label="有效带宽（GB/s）随消息增大而接近上限。横轴为原回答中的六个示例档位。" role="img" viewBox="0 0 650 213"><defs><marker id="ar213" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><path d="M20 39H630M20 174H630" stroke="var(--line)"></path><polyline fill="none" points="58,173.46 166,165.63 274,104.88 382,66.0 490,41.16 598,39.13499999999999" stroke="var(--accent)" stroke-width="3"></polyline><circle cx="58" cy="173.46" fill="var(--accent)" r="5"></circle><text x="58" y="160.46">0.2</text><text x="58" y="202">1 KB</text><circle cx="166" cy="165.63" fill="var(--accent)" r="5"></circle><text x="166" y="152.63">3.1</text><text x="166" y="202">16 KB</text><circle cx="274" cy="104.88" fill="var(--accent)" r="5"></circle><text x="274" y="91.88">25.6</text><text x="274" y="202">256 KB</text><circle cx="382" cy="66.0" fill="var(--accent)" r="5"></circle><text x="382" y="53.0">40</text><text x="382" y="202">1 MB</text><circle cx="490" cy="41.16" fill="var(--accent)" r="5"></circle><text x="490" y="28.159999999999997">49.2</text><text x="490" y="202">16 MB</text><circle cx="598" cy="39.13499999999999" fill="var(--accent)" r="5"></circle><text x="598" y="26.13499999999999">49.95</text><text x="598" y="202">256 MB</text></svg></div><figcaption>有效带宽（GB/s）随消息增大而接近上限。横轴为原回答中的六个示例档位。</figcaption></figure><p>理论示意：假设固定延迟为 5 μs、带宽上限为 50 GB/s，并非课堂实测数据。</p>
+<p>小 Tensor 的传输时间可能很短，但固定的通信启动成本无法消除。</p>
+<p>因此，大量小规模通信通常比少量大规模通信效率更低。</p>
+<p>这与上一节课学习的 Kernel Launch Overhead 非常相似。</p>
+<p>DDP 中的 Gradient Bucketing 就是为了将多个小梯度 Tensor 合并后再进行通信。</p><h2 id="part8">第八部分：Data Parallelism（DP）</h2><h3 id="q23">23. Data Parallelism 的核心思想</h3><p>假设我们有一个模型：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p>以及一个 Batch，包含 128 个样本。</p>
+<p>如果有四张 GPU，可以让每张 GPU 保存完整模型，但分别处理 32 个样本。</p>
+<p>每张 GPU 独立执行 Forward 和 Backward。</p><figure><div class="wrap"><svg aria-label="四个模型副本各自完成前向和反向。同步后，四个副本使用相同的平均梯度。" role="img" viewBox="0 0 650 178"><defs><marker id="arr6x" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><rect fill="var(--tint)" height="52" rx="6" width="148" x="3" y="58"></rect><text x="77" y="90">Batch 128</text><rect fill="var(--tint)" height="52" rx="6" width="148" x="499" y="58"></rect><text x="573" y="90">AllReduce ÷ 4</text><rect fill="var(--soft)" height="35" rx="6" width="266" x="192" y="8"></rect><text x="325" y="31">GPU 0 · 32 个样本 → g0</text><path d="M151 84 L189 25" marker-end="url(#arr6x)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M458 25 L496 84" marker-end="url(#arr6x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="35" rx="6" width="266" x="192" y="50"></rect><text x="325" y="73">GPU 1 · 32 个样本 → g1</text><path d="M151 84 L189 67" marker-end="url(#arr6x)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M458 67 L496 84" marker-end="url(#arr6x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="35" rx="6" width="266" x="192" y="92"></rect><text x="325" y="115">GPU 2 · 32 个样本 → g2</text><path d="M151 84 L189 109" marker-end="url(#arr6x)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M458 109 L496 84" marker-end="url(#arr6x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="35" rx="6" width="266" x="192" y="134"></rect><text x="325" y="157">GPU 3 · 32 个样本 → g3</text><path d="M151 84 L189 151" marker-end="url(#arr6x)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M458 151 L496 84" marker-end="url(#arr6x)" stroke="var(--accent)" stroke-width="1.7"></path></svg></div><figcaption>四个模型副本各自完成前向和反向。同步后，四个副本使用相同的平均梯度。</figcaption></figure><p>然后通过 AllReduce 同步梯度。</p>
+<p>最后每张 GPU 使用相同的梯度更新模型，因此各自的模型参数保持一致。</p><h3 id="q24">24. 为什么平均梯度等价于大 Batch 训练？</h3><p>假设总共有 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> 张 GPU，每张 GPU 处理 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> 个样本。</p>
+<p>Global Batch Size：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mi>P</mi><mi>b</mi></mrow></math></div>
+<p>完整 Batch 的 Loss：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>P</mi><mi>b</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>P</mi></mrow></msubsup><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>b</mi></mrow></msubsup><mi>ℓ</mi><mo stretchy="false">(</mo><mi>θ</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+<p>第 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> 张 GPU 的 Local Loss：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>b</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>b</mi></mrow></msubsup><mi>ℓ</mi><mo stretchy="false">(</mo><mi>θ</mi><mo>,</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+<p>因此：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mi>P</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>P</mi></mrow></msubsup><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p>由于求导是线性的：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><menclose notation="box"><mrow><msub><mo>∇</mo><mi>θ</mi></msub><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mi>P</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>P</mi></mrow></msubsup><msub><mo>∇</mo><mi>θ</mi></msub><msub><mi>L</mi><mi>i</mi></msub></mrow></menclose></mrow></math></div>
+<p>所以，每张 GPU 分别计算梯度，然后求平均，在数学上就等价于在完整 Batch 上计算梯度。</p>
+<p>这里假设各 GPU 的有效样本权重相同。如果 LLM 训练中不同 GPU 的有效 Token 数不同，就需要考虑按 Token 数加权，而不能简单平均 Local Mean Loss。</p><h3 id="q25">25. 手动实现 Data Parallelism</h3><p>核心代码实际上很简单：</p>
+<div class="snippet"><small>python</small><pre># 每个 rank 拥有相同的初始模型
+# 但处理不同的 local_batch
+
+optimizer.zero_grad()
+
+output = model(local_batch)
+
+loss = loss_fn(output, target)
+
+loss.backward()
+
+for param in model.parameters():
+    if param.grad is not None:
+        dist.all_reduce(
+            param.grad,
+            op=dist.ReduceOp.SUM
+        )
+
+        param.grad /= dist.get_world_size()
+
+optimizer.step()</pre></div>
+<p>这就是最基础的同步数据并行。</p>
+<p>但它有两个明显的性能问题：</p>
+<p>每个参数单独执行 AllReduce，通信次数太多。所有通信都在 Backward 完成之后才开始，计算与通信无法充分重叠。</p>
+<p>因此，实际训练使用 DDP。</p><h3 id="q26">26. DDP 如何优化 Data Parallelism？</h3><p>DDP 是 DistributedDataParallel。</p>
+<div class="snippet"><small>python</small><pre>from torch.nn.parallel import DistributedDataParallel
+
+model = model.to(local_rank)
+
+model = DistributedDataParallel(
+    model,
+    device_ids=[local_rank]
+)
+
+output = model(x)
+loss = loss_fn(output, target)
+
+loss.backward()
+optimizer.step()</pre></div>
+<p>DDP 会通过 Autograd Hooks 等机制，在梯度计算完成后触发对应的通信操作。</p>
+<p>其中两个重要优化是：</p>
+<p>Gradient Bucketing 和 Communication-Computation Overlap。</p><h4 id="u897">Backward 与梯度通信重叠</h4><p>当后一层梯度已经计算完成时，可以开始通信，同时继续计算前面层的梯度。</p><figure><div class="wrap"><svg aria-label="横向为时间。例如层 4 的梯度在传输时，层 3 的梯度可以同时计算。" role="img" viewBox="0 0 650 126"><defs><marker id="ar126" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><text x="63" y="39">Backward</text><text x="63" y="99">AllReduce</text><rect fill="var(--tint)" height="47" rx="6" width="99" x="130" y="9"></rect><text x="179" y="39">层 4</text><rect fill="var(--soft)" height="47" rx="6" width="99" x="233" y="69"></rect><text x="282" y="99">桶 4</text><path d="M229 44 L246 67" marker-end="url(#ar126)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="47" rx="6" width="99" x="233" y="9"></rect><text x="282" y="39">层 3</text><rect fill="var(--soft)" height="47" rx="6" width="99" x="336" y="69"></rect><text x="385" y="99">桶 3</text><path d="M332 44 L349 67" marker-end="url(#ar126)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="47" rx="6" width="99" x="336" y="9"></rect><text x="385" y="39">层 2</text><rect fill="var(--soft)" height="47" rx="6" width="99" x="439" y="69"></rect><text x="488" y="99">桶 2</text><path d="M435 44 L452 67" marker-end="url(#ar126)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="47" rx="6" width="99" x="439" y="9"></rect><text x="488" y="39">层 1</text><rect fill="var(--soft)" height="47" rx="6" width="99" x="542" y="69"></rect><text x="591" y="99">桶 1</text><path d="M538 44 L555 67" marker-end="url(#ar126)" stroke="var(--accent)" stroke-width="1.7"></path></svg></div><figcaption>横向为时间。例如层 4 的梯度在传输时，层 3 的梯度可以同时计算。</figcaption></figure><p>这就是 AI Infra 中经常提到的 <strong>Overlap</strong>。</p>
+<p>需要说明的是，官方 Lecture 7 主要建立并行策略的基本实现，Overlap 的系统优化是这里额外补充的知识。</p><h3 id="q27">27. Data Parallelism 的局限性</h3><p>假设模型训练状态需要 112 GB。</p>
+<p>使用普通 DDP：</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>GPU 数量</th>
+<th>每张 GPU 模型训练状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>112 GB</td>
+</tr>
+<tr>
+<td>2</td>
+<td>112 GB</td>
+</tr>
+<tr>
+<td>4</td>
+<td>112 GB</td>
+</tr>
+<tr>
+<td>8</td>
+<td>112 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>增加 GPU 数量并不会降低每张 GPU 上的模型参数、梯度和优化器状态占用。</p>
+<p>虽然固定 Global Batch 时，单卡 Activation 占用可能下降，但模型状态仍然完整复制。</p>
+<p>因此：</p>
+<p><strong>DP 主要解决计算速度问题，不能从根本上解决模型状态放不进单卡的问题。</strong></p><h2 id="part9">第九部分：FSDP 与 ZeRO</h2><h3 id="q28">28. 为什么每张 GPU 都需要完整的 Optimizer State？</h3><p>在普通 DDP 中，每张 GPU 都保存：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>θ</mi><mo>,</mo><mspace width="1em"></mspace><mi>g</mi><mo>,</mo><mspace width="1em"></mspace><mi>m</mi><mo>,</mo><mspace width="1em"></mspace><mi>v</mi></mrow></math></div>
+<p>并执行完全相同的 Adam 更新。</p>
+<p>但所有 GPU 同步梯度之后，模型状态基本相同。</p>
+<p>这意味着大量数据是重复存储的。</p>
+<p>如果有八张 GPU，理论上可以让每张 GPU 只保存八分之一的 Optimizer State，并只负责更新对应的参数分片。</p>
+<p>这就是 ZeRO 的基本出发点。</p>
+<p>ZeRO 的全称是 Zero Redundancy Optimizer。</p><h3 id="q29">29. ZeRO 的三个阶段</h3><div class="wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>Optimizer State</th>
+<th>Gradient</th>
+<th>Parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DDP</td>
+<td>复制</td>
+<td>复制</td>
+<td>复制</td>
+</tr>
+<tr>
+<td>ZeRO-1</td>
+<td>切分</td>
+<td>复制</td>
+<td>复制</td>
+</tr>
+<tr>
+<td>ZeRO-2</td>
+<td>切分</td>
+<td>切分</td>
+<td>复制</td>
+</tr>
+<tr>
+<td>ZeRO-3</td>
+<td>切分</td>
+<td>切分</td>
+<td>切分</td>
+</tr>
+<tr>
+<td>FSDP FULL_SHARD</td>
+<td>切分</td>
+<td>切分</td>
+<td>切分</td>
+</tr>
+</tbody>
+</table></div>
+<p>FSDP 是 Fully Sharded Data Parallel。</p>
+<p>其 FULL_SHARD 策略在基本分片思想上与 ZeRO-3 相近，但具体框架实现并不完全相同。</p><div class="lab" id="zero"><button>复原</button><strong>ZeRO 显存节省计算器</strong><div class="fields"></div><div aria-live="polite" class="answer"></div></div><p>采用每参数 16 Bytes 的混合精度训练假设，仅计算理想持久模型状态，不包含临时完整参数、Activation 和通信 Buffer。</p>
+<p>对于 7B 模型、8 张 GPU：</p>
+<p>普通 DDP 每卡需要 112 GB 模型状态。</p>
+<p>而 ZeRO-3/FSDP 的理想持久模型状态仅需要：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>112</mn><mo>/</mo><mn>8</mn><mo>=</mo><mn>14</mn><mtext> GB</mtext></mrow></math></div><h3 id="q30">30. 参数被切分之后，Forward 怎么执行？</h3><p>这是理解 FSDP 最关键的问题。</p>
+<p>假设一个 Linear Layer：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><mi>X</mi><mi>W</mi></mrow></math></div>
+<p>但 GPU 0 只保存其中四分之一的参数：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>W</mi><mn>0</mn></msub><mo>=</mo><msub><mo>Shard</mo><mn>0</mn></msub><mo stretchy="false">(</mo><mi>W</mi><mo stretchy="false">)</mo></mrow></math></div>
+<p>它如何计算完整的 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi><mi>W</mi></mrow></math></span>？</p>
+<p>答案是：在执行这一层之前，临时通过 AllGather 恢复完整参数。</p><figure><div class="wrap"><svg aria-label="FSDP 单层的数据流。上行为前向，下行为反向与更新。每张 GPU 使用完整 W 处理各自的数据。" role="img" viewBox="0 0 650 152"><defs><marker id="arr8x" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="11.0" y="8"></rect><text x="81.25" y="40">参数分片</text><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="173.5" y="8"></rect><text x="243.75" y="40">AllGather</text><path d="M152.5 34 L170.5 34" marker-end="url(#arr8x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="336.0" y="8"></rect><text x="406.25" y="40">Forward</text><path d="M315.0 34 L333.0 34" marker-end="url(#arr8x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="498.5" y="8"></rect><text x="568.75" y="40">释放完整 W</text><path d="M477.5 34 L495.5 34" marker-end="url(#arr8x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="11.0" y="84"></rect><text x="81.25" y="116">再次 AllGather</text><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="173.5" y="84"></rect><text x="243.75" y="116">Backward</text><path d="M152.5 110 L170.5 110" marker-end="url(#arr8x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="336.0" y="84"></rect><text x="406.25" y="116">ReduceScatter</text><path d="M315.0 110 L333.0 110" marker-end="url(#arr8x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="498.5" y="84"></rect><text x="568.75" y="116">更新本地分片</text><path d="M477.5 110 L495.5 110" marker-end="url(#arr8x)" stroke="var(--accent)" stroke-width="1.7"></path></svg></div><figcaption>FSDP 单层的数据流。上行为前向，下行为反向与更新。每张 GPU 使用完整 W 处理各自的数据。</figcaption></figure><p>这里展示的是典型的 Forward 后重新切分参数的方案。</p>
+<p>FSDP 并不是让 GPU 永远只使用不完整的参数进行计算，而是让完整参数只在需要时短暂存在。</p><h3 id="q31">31. FSDP 的代价是什么？</h3><p>假设完整模型参数大小为 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span>，梯度采用相同的数据类型和大小。</p>
+<p>普通 DDP 每个训练 Step 的单卡发送量约为：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>V</mi><mrow><mtext>DDP</mtext></mrow></msub><mo>=</mo><mn>2</mn><mfrac><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>P</mi></mrow></mfrac><mi>S</mi></mrow></math></div>
+<p>典型 FSDP FULL_SHARD 方案：</p>
+<p>Forward AllGather 一次，Backward AllGather 一次，Gradient ReduceScatter 一次。</p>
+<p>因此：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>V</mi><mrow><mtext>FSDP</mtext></mrow></msub><mo>=</mo><mn>3</mn><mfrac><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>P</mi></mrow></mfrac><mi>S</mi></mrow></math></div>
+<p>通信量比值：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><msub><mi>V</mi><mrow><mtext>FSDP</mtext></mrow></msub></mrow><mrow><msub><mi>V</mi><mrow><mtext>DDP</mtext></mrow></msub></mrow></mfrac><mo>=</mo><mn>1.5</mn></mrow></math></div>
+<p>即在这一简化模型中，FSDP 增加约 50% 的通信量，但大幅降低模型状态显存。</p>
+<p>实际比例会受到参数保留策略、混合精度、梯度累积和通信实现影响。</p>
+<p>这正是之前提到的核心权衡：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><menclose notation="box"><mrow><mtext>Memory</mtext><mi>⟷</mi><mtext>Communication</mtext></mrow></menclose></mrow></math></div><h2 id="part10">第十部分：Tensor Parallelism（TP）</h2><p>这是本节课数学上最值得深入理解的部分。</p><h3 id="q32">32. FSDP 和 TP 到底有什么区别？</h3><p>FSDP 切分的是模型状态的<strong>存储方式</strong>。</p>
+<p>Tensor Parallelism 切分的是模型内部的<strong>计算方式</strong>。</p>
+<p>FSDP 在计算某一层时，通常仍需要临时恢复完整参数。</p>
+<p>TP 则让不同 GPU 直接使用不同的参数分片，分别完成一部分矩阵乘法。</p>
+<p>因此，即使某个 Linear Layer 的完整参数都无法合理放入一张 GPU，TP 仍然可以将其拆开执行。</p><h3 id="q33">33. 矩阵乘法的两种切分方式</h3><p>假设：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>B</mi><mi>×</mi><mi>D</mi></mrow></msup></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>D</mi><mi>×</mi><mi>H</mi></mrow></msup></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><mi>X</mi><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>B</mi><mi>×</mi><mi>H</mi></mrow></msup></mrow></math></div>
+<p>我们可以沿着 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> 的两个维度进行切分。</p><div class="lab" id="split"><button>复原</button><strong>Tensor Parallelism 矩阵切分</strong><div class="fields"></div><div aria-live="polite" class="answer"></div></div><p>这两种方式分别称为 Column Parallel Linear 和 Row Parallel Linear。</p>
+<p>这里采用数学上的 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>D</mi><mi>×</mi><mi>H</mi></mrow></msup></mrow></math></span> 记法，PyTorch <code>nn.Linear.weight</code> 的实际存储形状通常是转置后的 <code>[H, D]</code>。</p><h3 id="q34">34. Column Parallelism 数学推导</h3><p>将 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> 按列切分：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi><mo>=</mo><mo stretchy="false">[</mo><msub><mi>W</mi><mn>0</mn></msub><mo>,</mo><msub><mi>W</mi><mn>1</mn></msub><mo stretchy="false">]</mo></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>W</mi><mn>0</mn></msub><mo>,</mo><msub><mi>W</mi><mn>1</mn></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>D</mi><mi>×</mi><mi>H</mi><mo>/</mo><mn>2</mn></mrow></msup></mrow></math></div>
+<p>那么：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi><mi>W</mi><mo>=</mo><mi>X</mi><mo stretchy="false">[</mo><msub><mi>W</mi><mn>0</mn></msub><mo>,</mo><msub><mi>W</mi><mn>1</mn></msub><mo stretchy="false">]</mo></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>=</mo><mo stretchy="false">[</mo><mi>X</mi><msub><mi>W</mi><mn>0</mn></msub><mo>,</mo><mi>X</mi><msub><mi>W</mi><mn>1</mn></msub><mo stretchy="false">]</mo></mrow></math></div>
+<p>每张 GPU 独立计算：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mn>0</mn></msub><mo>=</mo><mi>X</mi><msub><mi>W</mi><mn>0</mn></msub></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mn>1</mn></msub><mo>=</mo><mi>X</mi><msub><mi>W</mi><mn>1</mn></msub></mrow></math></div>
+<p>最终：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><mo>Concat</mo><mo stretchy="false">(</mo><msub><mi>Y</mi><mn>0</mn></msub><mo>,</mo><msub><mi>Y</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></math></div>
+<p>如果下一层需要完整 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi></mrow></math></span>，就需要 AllGather。</p>
+<p>但如果下一层也能够接受切分后的 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi></mrow></math></span>，则可以避免这次通信。</p>
+<p>这正是后面 Transformer TP 优化的关键。</p><h3 id="q35">35. Row Parallelism 数学推导</h3><p>将 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi></mrow></math></span> 沿特征维度切分：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi><mo>=</mo><mo stretchy="false">[</mo><msub><mi>X</mi><mn>0</mn></msub><mo>,</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="false">]</mo></mrow></math></div>
+<p>将 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> 按行切分：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi><mo>=</mo><mo>[</mo><mtable><mtr><mtd><msub><mi>W</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd><msub><mi>W</mi><mn>1</mn></msub></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p>那么：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi><mi>W</mi><mo>=</mo><mo stretchy="false">[</mo><msub><mi>X</mi><mn>0</mn></msub><mo>,</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="false">]</mo><mo>[</mo><mtable><mtr><mtd><msub><mi>W</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd><msub><mi>W</mi><mn>1</mn></msub></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p>因此：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><menclose notation="box"><mrow><mi>Y</mi><mo>=</mo><msub><mi>X</mi><mn>0</mn></msub><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><msub><mi>X</mi><mn>1</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mrow></menclose></mrow></math></div>
+<p>每张 GPU 计算一个部分和。</p>
+<p>最后使用 AllReduce SUM 得到完整结果。</p>
+<p>注意，Column Parallel 的输出是不同的特征分片，而 Row Parallel 的输出是同一组特征的不同部分和。</p><h3 id="q36">36. Transformer FFN 如何实现 Tensor Parallelism？</h3><p>回顾 Lecture 3：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>X</mi><msub><mi>W</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>W</mi><mn>2</mn></msub></mrow></math></div>
+<p>其中：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>W</mi><mn>1</mn></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>D</mi><mi>×</mi><mn>4</mn><mi>D</mi></mrow></msup></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>W</mi><mn>2</mn></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>4</mn><mi>D</mi><mi>×</mi><mi>D</mi></mrow></msup></mrow></math></div>
+<p>如果我们将第一层使用 Column Parallel，将第二层使用 Row Parallel，会发生什么？</p><figure><div class="wrap"><svg aria-label="经典 Megatron-style FFN。两行的中间激活始终各自保留，最右端两个部分和通过 AllReduce 相加。" role="img" viewBox="0 0 650 152"><defs><marker id="arr9x" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="11.0" y="8"></rect><text x="81.25" y="40">GPU 0 · X</text><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="173.5" y="8"></rect><text x="243.75" y="40">XW₁,₀</text><path d="M152.5 34 L170.5 34" marker-end="url(#arr9x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="336.0" y="8"></rect><text x="406.25" y="40">GeLU</text><path d="M315.0 34 L333.0 34" marker-end="url(#arr9x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="498.5" y="8"></rect><text x="568.75" y="40">H₀ W₂,₀</text><path d="M477.5 34 L495.5 34" marker-end="url(#arr9x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="11.0" y="84"></rect><text x="81.25" y="116">GPU 1 · X</text><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="173.5" y="84"></rect><text x="243.75" y="116">XW₁,₁</text><path d="M152.5 110 L170.5 110" marker-end="url(#arr9x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="336.0" y="84"></rect><text x="406.25" y="116">GeLU</text><path d="M315.0 110 L333.0 110" marker-end="url(#arr9x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="140.5" x="498.5" y="84"></rect><text x="568.75" y="116">H₁ W₂,₁</text><path d="M477.5 110 L495.5 110" marker-end="url(#arr9x)" stroke="var(--accent)" stroke-width="1.7"></path></svg></div><figcaption>经典 Megatron-style FFN。两行的中间激活始终各自保留，最右端两个部分和通过 AllReduce 相加。</figcaption></figure><p>第一层：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>X</mi><msub><mi>W</mi><mrow><mn>1</mn><mo>,</mo><mn>0</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>=</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>X</mi><msub><mi>W</mi><mrow><mn>1</mn><mo>,</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></div>
+<p>由于 GeLU 是 Element-wise Operation：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>σ</mi><mo stretchy="false">(</mo><mo stretchy="false">[</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">[</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>,</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></math></div>
+<p>所以不需要将中间结果 AllGather 后再执行 GeLU。</p>
+<p>第二层：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>W</mi><mrow><mn>2</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>+</mo><msub><mi>H</mi><mn>1</mn></msub><msub><mi>W</mi><mrow><mn>2</mn><mo>,</mo><mn>1</mn></mrow></msub></mrow></math></div>
+<p>只需要在最后执行一次 AllReduce。</p>
+<p><strong>整个 FFN 的 Forward 只需要一次主要的集合通信。</strong></p>
+<p>这就是模型结构与分布式系统协同设计的典型例子。</p><h3 id="q37">37. SwiGLU 能不能使用相同的并行策略？</h3><p>可以。</p>
+<p>回顾 SwiGLU：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="true">[</mo><mo>SiLU</mo><mo stretchy="false">(</mo><mi>X</mi><msub><mi>W</mi><mi>g</mi></msub><mo stretchy="false">)</mo><mo>⊙</mo><mi>X</mi><msub><mi>W</mi><mi>u</mi></msub><mo fence="true" form="postfix" stretchy="true">]</mo></mrow><msub><mi>W</mi><mi>d</mi></msub></mrow></math></div>
+<p>只需要将 Gate Projection 和 Up Projection 按相同的输出特征范围进行 Column Sharding。</p>
+<p>每张 GPU 独立计算：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mi>i</mi></msub><mo>=</mo><mo>SiLU</mo><mo stretchy="false">(</mo><mi>X</mi><msub><mi>W</mi><mrow><mi>g</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">)</mo><mo>⊙</mo><mi>X</mi><msub><mi>W</mi><mrow><mi>u</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow></math></div>
+<p>然后通过 Row Parallel Down Projection：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>H</mi><mi>i</mi></msub><msub><mi>W</mi><mrow><mi>d</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow></math></div>
+<p>最后执行 AllReduce。</p>
+<p>这里的关键条件是 Gate 和 Up Projection 的分片必须对应，才能在本地完成逐元素乘法。</p><h3 id="q38">38. Attention 如何进行 Tensor Parallelism？</h3><p>Attention 本身具有天然的 Head 维度。</p>
+<p>例如一个 Transformer 拥有 32 个 Attention Heads，可以让四张 GPU 分别计算八个 Heads。</p><figure><div class="wrap"><svg aria-label="QKV 按头分开，输出投影的四份部分和相加得到完整的 Hidden States。" role="img" viewBox="0 0 650 178"><defs><marker id="arr10x" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><rect fill="var(--tint)" height="52" rx="6" width="148" x="3" y="58"></rect><text x="77" y="90">输入 X</text><rect fill="var(--tint)" height="52" rx="6" width="148" x="499" y="58"></rect><text x="573" y="90">AllReduce</text><rect fill="var(--soft)" height="35" rx="6" width="266" x="192" y="8"></rect><text x="325" y="31">Heads 0–7 → 局部输出投影</text><path d="M151 84 L189 25" marker-end="url(#arr10x)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M458 25 L496 84" marker-end="url(#arr10x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="35" rx="6" width="266" x="192" y="50"></rect><text x="325" y="73">Heads 8–15 → 局部输出投影</text><path d="M151 84 L189 67" marker-end="url(#arr10x)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M458 67 L496 84" marker-end="url(#arr10x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="35" rx="6" width="266" x="192" y="92"></rect><text x="325" y="115">Heads 16–23 → 局部输出投影</text><path d="M151 84 L189 109" marker-end="url(#arr10x)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M458 109 L496 84" marker-end="url(#arr10x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="35" rx="6" width="266" x="192" y="134"></rect><text x="325" y="157">Heads 24–31 → 局部输出投影</text><path d="M151 84 L189 151" marker-end="url(#arr10x)" stroke="var(--accent)" stroke-width="1.7"></path><path d="M458 151 L496 84" marker-end="url(#arr10x)" stroke="var(--accent)" stroke-width="1.7"></path></svg></div><figcaption>QKV 按头分开，输出投影的四份部分和相加得到完整的 Hidden States。</figcaption></figure><p>不同 Attention Heads 之间通常可以独立计算。</p>
+<p>因此 QKV Projection 可以采用 Column Parallel，Output Projection 采用 Row Parallel。</p>
+<p>对于 GQA 和 MQA，还需要考虑 KV Heads 数量与 TP Degree 的关系。当 KV Heads 少于 TP Degree 时，可能需要复制部分 KV Heads 或使用其他布局。</p><h3 id="q39">39. TP 的 Backward 为什么也需要通信？</h3><p>以 Column Parallel Linear 为例：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>=</mo><mi>X</mi><msub><mi>W</mi><mi>i</mi></msub></mrow></math></div>
+<p>根据矩阵求导：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><msub><mi>W</mi><mi>i</mi></msub></mrow></mfrac><mo>=</mo><msup><mi>X</mi><mi>T</mi></msup><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><msub><mi>Y</mi><mi>i</mi></msub></mrow></mfrac></mrow></math></div>
+<p>这部分可以在每张 GPU 上独立计算。</p>
+<p>但对于输入梯度：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><mi>X</mi></mrow></mfrac><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mfrac><mrow><mo>∂</mo><mi>L</mi></mrow><mrow><mo>∂</mo><msub><mi>Y</mi><mi>i</mi></msub></mrow></mfrac><msubsup><mi>W</mi><mi>i</mi><mi>T</mi></msubsup></mrow></math></div>
+<p>每张 GPU 只能计算其中一部分。</p><figure><div class="wrap"><svg aria-label="这里两个 dX 都对应同一个输入 X。AllReduce 把两份贡献加起来，再把完整梯度传向前一层。" role="img" viewBox="0 0 650 152"><defs><marker id="arr11x" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><rect fill="var(--tint)" height="53" rx="6" width="194.66666666666666" x="11.0" y="8"></rect><text x="108.33333333333333" y="40">GPU 0 · dY₀</text><rect fill="var(--tint)" height="53" rx="6" width="194.66666666666666" x="227.66666666666666" y="8"></rect><text x="325.0" y="40">dY₀ W₀ᵀ</text><path d="M206.66666666666666 34 L224.66666666666666 34" marker-end="url(#arr11x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="194.66666666666666" x="444.3333333333333" y="8"></rect><text x="541.6666666666666" y="40">局部 dX₀</text><path d="M423.3333333333333 34 L441.3333333333333 34" marker-end="url(#arr11x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="194.66666666666666" x="11.0" y="84"></rect><text x="108.33333333333333" y="116">GPU 1 · dY₁</text><rect fill="var(--soft)" height="53" rx="6" width="194.66666666666666" x="227.66666666666666" y="84"></rect><text x="325.0" y="116">dY₁ W₁ᵀ</text><path d="M206.66666666666666 110 L224.66666666666666 110" marker-end="url(#arr11x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--soft)" height="53" rx="6" width="194.66666666666666" x="444.3333333333333" y="84"></rect><text x="541.6666666666666" y="116">局部 dX₁</text><path d="M423.3333333333333 110 L441.3333333333333 110" marker-end="url(#arr11x)" stroke="var(--accent)" stroke-width="1.7"></path></svg></div><figcaption>这里两个 dX 都对应同一个输入 X。AllReduce 把两份贡献加起来，再把完整梯度传向前一层。</figcaption></figure><p>因此 Backward 需要对输入梯度进行 AllReduce。</p>
+<p>经典 Megatron-style Transformer TP 中，Attention 和 FFN 各自通常有一次 Forward AllReduce 和一次 Backward AllReduce。</p>
+<p>也就是每个 Transformer Block 每个训练 Microbatch 大约四次 AllReduce，不考虑 Sequence Parallelism 等变体。</p><h3 id="q40">40. 为什么 Tensor Parallelism 需要高速网络？</h3><p>假设模型拥有：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><mn>32</mn><mo>,</mo><mspace width="1em"></mspace><mi>D</mi><mo>=</mo><mn>4096</mn></mrow></math></div>
+<p>每个 Microbatch 包含 8192 个 Token，Activation 使用 BF16。</p>
+<p>一次完整 Hidden State 大小：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mn>8192</mn><mi>×</mi><mn>4096</mn><mi>×</mi><mn>2</mn></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mn>64</mn><mtext> MiB</mtext></mrow></math></div>
+<p>如果 TP Degree 为 8，每个 Transformer Block 有四次 AllReduce，那么整个模型每个 Microbatch 的单卡逻辑发送量约为：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi><mo>=</mo><mn>4</mn><mi>L</mi><mi>·</mi><mn>2</mn><mfrac><mrow><mn>7</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mi>S</mi></mrow></math></div>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi><mo>=</mo><mn>14</mn><mtext> GiB</mtext></mrow></math></div><div class="lab" id="tp"><button>复原</button><strong>Tensor Parallelism 通信量估算</strong><div class="fields"></div><div aria-live="polite" class="answer"></div></div><p>这就是为什么在大型 LLM 训练集群中，TP 通常优先放在节点内部，而不是随意跨节点切分。</p>
+<p>因为 TP 的通信不仅数据量大，而且频率很高，通常直接处于计算的关键路径上。</p><h2 id="part11">第十一部分：Pipeline Parallelism（PP）</h2><h3 id="q41">41. Pipeline Parallelism 的核心思想</h3><p>Data Parallelism 切分 Batch。</p>
+<p>Tensor Parallelism 切分模型的 Width。</p>
+<p>Pipeline Parallelism 则切分模型的 Depth。</p>
+<p>例如一个拥有 32 层 Transformer 的模型，可以分配到四张 GPU。</p><figure><div class="wrap"><svg aria-label="Input Tokens 从左侧进入，最右侧得到 logits 和 loss。反向传播按相反顺序传回梯度。" role="img" viewBox="0 0 650 76"><defs><marker id="ar76" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="11.0" y="8"></rect><text x="81.25" y="40">GPU 0 · 层 1–8</text><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="173.5" y="8"></rect><text x="243.75" y="40">GPU 1 · 层 9–16</text><path d="M152.5 34 L170.5 34" marker-end="url(#ar76)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="336.0" y="8"></rect><text x="406.25" y="40">GPU 2 · 层 17–24</text><path d="M315.0 34 L333.0 34" marker-end="url(#ar76)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="53" rx="6" width="140.5" x="498.5" y="8"></rect><text x="568.75" y="40">GPU 3 · 层 25–32</text><path d="M477.5 34 L495.5 34" marker-end="url(#ar76)" stroke="var(--accent)" stroke-width="1.7"></path></svg></div><figcaption>Input Tokens 从左侧进入，最右侧得到 logits 和 loss。反向传播按相反顺序传回梯度。</figcaption></figure><p>GPU 0 执行前八层，将 Activation 发送给 GPU 1。</p>
+<p>GPU 1 继续执行后八层，以此类推。</p>
+<p>Backward 则沿相反方向传递 Activation Gradient。</p>
+<p>与 TP 不同，PP 不需要在每一个 Transformer Block 内部执行集合通信，只需要在 Stage 边界传输数据。</p><h3 id="q42">42. Pipeline Bubble 是什么？</h3><p>如果直接将一个 Batch 交给四张 GPU 依次执行：</p>
+<p>GPU 0 计算时，其他 GPU 在等待。</p>
+<p>GPU 1 计算时，GPU 0 又可能空闲。</p>
+<p>这导致大量 GPU 时间被浪费。</p><figure><div class="wrap"><svg aria-label="只有一个 microbatch 时的示意。F 为 Forward，B 为 Backward，空白表示 Idle。" role="img" viewBox="0 0 650 196"><defs><marker id="ar196" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><text x="48" y="31">GPU 0</text><rect fill="var(--tint)" height="40" rx="6" width="65" x="91" y="5"></rect><text x="124" y="31">F</text><rect fill="var(--soft)" height="40" rx="6" width="65" x="160" y="5"></rect><text x="193" y="31"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="229" y="5"></rect><text x="262" y="31"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="298" y="5"></rect><text x="331" y="31"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="367" y="5"></rect><text x="400" y="31"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="436" y="5"></rect><text x="469" y="31"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="505" y="5"></rect><text x="538" y="31"></text><rect fill="#e7ad6f80" height="40" rx="6" width="65" x="574" y="5"></rect><text x="607" y="31">B</text><text x="48" y="79">GPU 1</text><rect fill="var(--soft)" height="40" rx="6" width="65" x="91" y="53"></rect><text x="124" y="79"></text><rect fill="var(--tint)" height="40" rx="6" width="65" x="160" y="53"></rect><text x="193" y="79">F</text><rect fill="var(--soft)" height="40" rx="6" width="65" x="229" y="53"></rect><text x="262" y="79"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="298" y="53"></rect><text x="331" y="79"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="367" y="53"></rect><text x="400" y="79"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="436" y="53"></rect><text x="469" y="79"></text><rect fill="#e7ad6f80" height="40" rx="6" width="65" x="505" y="53"></rect><text x="538" y="79">B</text><rect fill="var(--soft)" height="40" rx="6" width="65" x="574" y="53"></rect><text x="607" y="79"></text><text x="48" y="127">GPU 2</text><rect fill="var(--soft)" height="40" rx="6" width="65" x="91" y="101"></rect><text x="124" y="127"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="160" y="101"></rect><text x="193" y="127"></text><rect fill="var(--tint)" height="40" rx="6" width="65" x="229" y="101"></rect><text x="262" y="127">F</text><rect fill="var(--soft)" height="40" rx="6" width="65" x="298" y="101"></rect><text x="331" y="127"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="367" y="101"></rect><text x="400" y="127"></text><rect fill="#e7ad6f80" height="40" rx="6" width="65" x="436" y="101"></rect><text x="469" y="127">B</text><rect fill="var(--soft)" height="40" rx="6" width="65" x="505" y="101"></rect><text x="538" y="127"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="574" y="101"></rect><text x="607" y="127"></text><text x="48" y="175">GPU 3</text><rect fill="var(--soft)" height="40" rx="6" width="65" x="91" y="149"></rect><text x="124" y="175"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="160" y="149"></rect><text x="193" y="175"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="229" y="149"></rect><text x="262" y="175"></text><rect fill="var(--tint)" height="40" rx="6" width="65" x="298" y="149"></rect><text x="331" y="175">F</text><rect fill="#e7ad6f80" height="40" rx="6" width="65" x="367" y="149"></rect><text x="400" y="175">B</text><rect fill="var(--soft)" height="40" rx="6" width="65" x="436" y="149"></rect><text x="469" y="175"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="505" y="149"></rect><text x="538" y="175"></text><rect fill="var(--soft)" height="40" rx="6" width="65" x="574" y="149"></rect><text x="607" y="175"></text></svg></div><figcaption>只有一个 microbatch 时的示意。F 为 Forward，B 为 Backward，空白表示 Idle。</figcaption></figure><p>四张 GPU 在任意一个时间点只有一张 GPU 在工作。</p>
+<p>这种由于流水线依赖产生的空闲时间，就是 Pipeline Bubble。</p><h3 id="q43">43. Microbatch 如何解决 Pipeline Bubble？</h3><p>将一个大的 Batch 拆成多个 Microbatch。</p>
+<p>GPU 0 完成 Microbatch 1 的 Forward 之后，不需要等待整个模型完成，可以立即开始处理 Microbatch 2。</p>
+<p>与此同时 GPU 1 开始处理 Microbatch 1。</p>
+<p>这与 CPU Pipeline 的思想非常相似。</p><div class="lab" id="pipe"><button>复原</button><strong>Pipeline Parallelism 流水线模拟</strong><div class="fields"></div><div aria-live="polite" class="answer"></div></div><p>等长 Stage、等长 Microbatch、忽略通信的理想 Forward 流水线模型。</p>
+<p>Microbatch 越多，流水线通常越容易被填满。</p><h3 id="q44">44. Pipeline Bubble 的数学推导</h3><div class="end">原对话可读取的内容到这个标题为止。下文根据前面的例子续写。表格、公式和代码按网页排版，交互演示根据原回答保留的参数重新制作。</div><p>假设一共有 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> 个 Pipeline Stages，一个 Batch 被拆成 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> 个 Microbatches。</p>
+<p>为了方便理解，我们还是先只看 Forward。假设每张 GPU 处理一个 Microbatch 都需要 1 ms，暂时忽略通信时间。</p>
+<p>现在有四张 GPU，四个 Microbatch。</p>
+<p><strong>第一个 Microbatch 需要多长时间才能经过整个模型？</strong></p>
+<p>显然是 4 ms。它必须依次经过 GPU 0、GPU 1、GPU 2 和 GPU 3。</p>
+<p>那么第二个 Microbatch 呢？</p>
+<p>如果你觉得还需要等 4 ms，可以把上面的模拟切换到 4 个 Stage、4 个 Microbatch，看一下第 4 列。</p>
+<p>当 GPU 3 正在处理第一个 Microbatch 时，GPU 2 已经在处理第二个，GPU 1 在处理第三个，GPU 0 在处理第四个。</p>
+<p>所以，第一个 Microbatch 完成时，第二个只剩最后一个 Stage 需要执行。再等 1 ms，它就完成了。</p>
+<p>四个 Microbatch 分别在第 4、5、6、7 ms 结束。</p>
+<p>把它推广到 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> 个 Stage、<span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> 个 Microbatch，假设每一格耗时 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span>。</p>
+<p>第一个需要 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mi>t</mi></mrow></math></span>，剩下的 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>−</mo><mn>1</mn></mrow></math></span> 个，每隔 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> 完成一个。</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mi>P</mi><mi>t</mi><mo>+</mo><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>t</mi><mo>=</mo><mo stretchy="false">(</mo><mi>P</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>t</mi></mrow></math></div>
+<p>在这段时间里，GPU 0 实际工作了多久？</p>
+<p>它处理了 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> 个 Microbatch，每个需要 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span>，所以一共工作了 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mi>t</mi></mrow></math></span>。其他 GPU 也是一样。</p>
+<p>因此，理想计算利用率是：</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>=</mo><mfrac><mrow><mi>M</mi><mi>t</mi></mrow><mrow><mo stretchy="false">(</mo><mi>P</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>M</mi></mrow><mrow><mi>P</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math></div>
+<p>剩下的时间就是 Pipeline Bubble 占总时间的比例。</p>
+<div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>U</mi><mo>=</mo><mfrac><mrow><mi>P</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>P</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math></div>
+<p>代入刚才的例子，利用率是 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mo>/</mo><mn>7</mn><mo>≈</mo><mn>57.1</mn><mi>%</mi></mrow></math></span>。如果把 Microbatch 数量增加到 16，利用率就变为 <span class="inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>16</mn><mo>/</mo><mn>19</mn><mo>≈</mo><mn>84.2</mn><mi>%</mi></mrow></math></span>。</p>
+<p>那为什么不把 Microbatch 切得越小越好？</p>
+<p>还记得 Lecture 5 里讨论过的矩阵乘法吗？当矩阵某个维度太小时，GPU 可能没有足够多的工作可以并行执行。固定 Global Batch Size，继续增加 Microbatch 数量，会让每个 Microbatch 变小。即使流水线很满，每张卡执行矩阵乘法的效率也可能下降。</p>
+<p>这就是为什么真正做实验时，最后还需要看每秒能够训练多少个 Token。</p><h2 id="part12">第十二部分：多种并行策略的比较</h2><h3 id="q45">45. 拿到八张 GPU，应该怎样使用？</h3><p>我们回到这节课最开始的那个 7B 模型。</p>
+<p>它的训练状态需要 112 GB。假设现在有 8 张 GPU，每张显存为 80 GB。</p>
+<p>总共有 640 GB 显存，训练一个只需要 112 GB 的模型，应该很容易吧？</p>
+<p>但如果你直接使用普通 DDP，第一步就可能遇到 Out of Memory。</p>
+<p>因为 DDP 切分的是 Batch。即使每张 GPU 只处理一个样本，它仍然要保存完整的参数、梯度和 Optimizer State。</p>
+<p>换成 ZeRO-3，平均每张 GPU 只需要保存 14 GB 的持久模型状态。这时候我们解决了第一个问题。</p>
+<p><strong>接下来要问的是，执行某一层的时候，这一层的完整参数和 Activation 能否同时放进显存？</strong></p>
+<p>如果这一层本身就非常大，临时 AllGather 也有困难，这时可以考虑 TP，让每张 GPU 从一开始就只计算这个矩阵乘法的一部分。</p>
+<p>如果单层可以放下，但模型实在太深，又可以沿着层的方向进行切分，让相邻的 Stage 传递 Activation。</p>
+<p>现在再回来看这四种并行策略，会发现它们分别在切分不同的东西。</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>并行策略</th>
+<th>主要切分对象</th>
+<th>典型通信</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DDP</td>
+<td>Batch</td>
+<td>梯度 AllReduce</td>
+</tr>
+<tr>
+<td>FSDP 全分片</td>
+<td>参数、梯度和优化器状态</td>
+<td>参数 AllGather、梯度 ReduceScatter</td>
+</tr>
+<tr>
+<td>Tensor Parallelism</td>
+<td>层内的矩阵运算</td>
+<td>合并局部计算结果</td>
+</tr>
+<tr>
+<td>Pipeline Parallelism</td>
+<td>模型深度</td>
+<td>Stage 间传递激活和反向梯度</td>
+</tr>
+</tbody>
+</table></div>
+<p>假设我们将一个模型分成两个 Pipeline Stages，每个 Stage 使用两张 GPU 做 Tensor Parallelism。那么，运行这样一份完整模型需要四张 GPU。</p>
+<p>剩下的四张 GPU，就可以再放一份同样的模型，处理另一批数据。</p><figure><div class="wrap"><svg aria-label="同一格内的两张卡做 TP。横向传递 Stage 输出，竖向对应的参数分片同步梯度。" role="img" viewBox="0 0 650 152"><defs><marker id="arr14x" markerheight="7" markerwidth="7" orient="auto" refx="6" refy="3"><path d="M0 0L6 3L0 6" fill="none" stroke="var(--accent)"></path></marker></defs><text x="63" y="41">DP 0</text><rect fill="var(--tint)" height="60" rx="6" width="210" x="115" y="6"></rect><text x="220" y="42">前半层 · GPU 0 + 1</text><path d="M326 36 L397 36" marker-end="url(#arr14x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="60" rx="6" width="225" x="400" y="6"></rect><text x="512" y="42">后半层 · GPU 2 + 3</text><text x="63" y="121">DP 1</text><rect fill="var(--tint)" height="60" rx="6" width="210" x="115" y="86"></rect><text x="220" y="122">前半层 · GPU 4 + 5</text><path d="M326 116 L397 116" marker-end="url(#arr14x)" stroke="var(--accent)" stroke-width="1.7"></path><rect fill="var(--tint)" height="60" rx="6" width="225" x="400" y="86"></rect><text x="512" y="122">后半层 · GPU 6 + 7</text><path d="M220 66v20 M510 66v20" stroke="var(--accent)" stroke-dasharray="4 3" stroke-width="2"></path></svg></div><figcaption>同一格内的两张卡做 TP。横向传递 Stage 输出，竖向对应的参数分片同步梯度。</figcaption></figure><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext>World Size</mtext><mo>=</mo><munder><munder><mrow><mn>2</mn></mrow><mo>⏟</mo></munder><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">P</mi></mrow></munder><mi>×</mi><munder><munder><mrow><mn>2</mn></mrow><mo>⏟</mo></munder><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">P</mi></mrow></munder><mi>×</mi><munder><munder><mrow><mn>2</mn></mrow><mo>⏟</mo></munder><mrow><mi mathvariant="normal">T</mi><mi mathvariant="normal">P</mi></mrow></munder><mo>=</mo><mn>8</mn></mrow></math></div>
+<p>这个乘积告诉我们刚好用了八张 GPU。至于哪两张 GPU 应该放在同一个 TP Group，还要看它们之间是怎样连接的。</p>
+<p>这就把我们带到了 Lecture 8 要解决的问题。知道每一种并行策略怎样工作以后，如何根据模型、显存和网络拓扑，选出一套真正合适的组合？</p><h3>留一个问题</h3><p>假设 GPU 0–3 在第一台服务器上，GPU 4–7 在第二台服务器上。你会怎样安排这八张卡，并通过一次实验判断你的安排是否合理？</p><details><summary>展开一种分析思路</summary><p>我会先用图中的映射作为基线。每层都可能发生的 TP 通信留在机内，PP 的激活也无需跨机。代价是两个数据副本之间的梯度要跨机同步。</p><p>然后保持模型、精度和全局 batch 不变，让两份副本的前半层都留在第一台服务器，后半层放在第二台。这样相同分片的梯度在机内同步，代价变成每个 microbatch 跨机发送激活和梯度。分别记录真正暴露在关键路径上的等待、峰值显存和 tokens/s，再决定哪种更适合这批机器。</p></details><p id="origin">依据《视频内容总结》Lecture 7 可读取的原回答排版。第 44 节正文起为教学续写。资源估算与示意图用于理解机制，未在多 GPU 环境实测。</p><a href="#start">回到开头 ↑</a><h2 id="extra">课后实验与补充推导</h2><p class="note">下面是独立编写的教学扩展。可以直接展开感兴趣的实验，查看推导、实现或参考结果。</p><details class="more" id="L07-s12"><summary>从两个梯度向量理解集合通信</summary><p>进程组里的编号叫 rank。假设 rank 0 有 [1,2,3,4]，rank 1 有 [10,20,30,40]。</p><p>沿同一位置相加得到 [11,22,33,44]。不同操作的区别是最后谁拥有哪些元素。</p><div class="wrap"><table><tr><td>操作</td><td>rank 0 结果</td><td>rank 1 结果</td></tr><tr><td>求和 AllReduce</td><td>11 22 33 44</td><td>11 22 33 44</td></tr><tr><td>求和 ReduceScatter</td><td>11 22</td><td>33 44</td></tr><tr><td>把上一行 AllGather</td><td>11 22 33 44</td><td>11 22 33 44</td></tr><tr><td>原输入等分 AllToAll</td><td>1 2 10 20</td><td>3 4 30 40</td></tr></table></div><p>Broadcast 把指定根进程的数据复制给所有人。AllGather 保留各自内容并按序拼接。</p><p>ReduceScatter 先按位置归约再让各人只保留一段。AllToAll 则让每个发送方给不同接收方不同切片，正适合第 4 讲的专家路由。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">每卡局部梯度</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">分片归约</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">各持全局一段</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">收集全部片段</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">完整梯度</text></svg></figure><p>实际 PyTorch 程序通常为每张卡启动一个进程，设好设备与进程组。组内成员必须以兼容顺序调用相同集合操作。</p><p>若一张卡漏掉末批，另一张卡可能一直停在同步处。</p><details><summary>为什么不能只在 rank 0 调用 AllReduce 然后保存？</summary><p>保存可以只由一个进程做，但集合通信需要所有组员参加。若只想让根进程拿到总和，选 Reduce，其他成员仍需调用。</p></details></details><details class="more" id="L07-s13"><summary>环形 AllReduce 到底传了多少数据？</summary><p>令每卡张量大小 S，切成 p 份。第一阶段每一步发一份到邻居并累加收到的部分。经过 p−1 步，每卡有一份完整的归约结果。</p><p>第二阶段再转 p−1 步，把完整片段传播给所有人。</p><div class="eq">每卡发送字节 = 2(p−1)S/p</div><div class="eq">估计耗时 = 2(p−1)α + 2(p−1)S/(pW)</div><p>取 4 张卡、120 MB 张量。每次发 30 MB，两个阶段合计 6 次，每卡发 180 MB，也收 180 MB。</p><p>若链路双向并行，不应再把接收量加到同一单向时间。α 表示每步固定延迟，W 是单向有效带宽。</p><aside class="lab" id="lab7"><h3>动手算一算</h3><div class="fields"><label>进程数<input max="1000000000000.0" min="1" step="1" type="number" value="4"/></label><label>每卡张量 MB<input max="1000000000000.0" min="1e-10" step="any" type="number" value="120"/></label><label>单向 GB每秒<input max="1000000000000.0" min="1e-10" step="any" type="number" value="50"/></label><label>每步延迟微秒<input max="1000000000000.0" min="1e-10" step="any" type="number" value="5"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">每卡发送 MB</option><option value="1">延迟项 ms</option><option value="2">总时间 ms</option></select></label><label>改变哪个输入<select class="axis"><option value="0">进程数</option><option value="1">每卡张量 MB</option><option value="2">单向 GB每秒</option><option value="3">每步延迟微秒</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>把张量降到 0.01 MB，尝试加卡。总字节小了很多，启动项却没有消失。这也是把小梯度合成桶、在不同消息大小间切换通信算法的动机。</p></details><details class="more" id="L07-s18"><summary>跟踪四张卡上的每一次加法和发送</summary><p>把 rank r 的第 j 个块记成 10r+j。四张卡的第零块是 0、10、20、30，最后求和应该是 60。</p><p>第 1 块则应该是 64。若最终每个元素都一样，很可能测试数据掩盖了块编号错误。</p><p>定义环为 0→1→2→3→0。第一轮每人把与自身编号相同的块发给右邻居。所有发送都读取轮次开始时的状态，不能让后一张卡在同一轮立即转发刚收到的更新。</p><p>第二轮再把上一轮汇总的块继续送出。</p><div class="wrap"><table><tr><td>轮次</td><td>rank 0 发送</td><td>rank 0 收到</td><td>累加后的局部值</td></tr><tr><td>1</td><td>第 0 块的 0</td><td>第 3 块的 33</td><td>3+33=36</td></tr><tr><td>2</td><td>第 3 块的 36</td><td>第 2 块的 54</td><td>2+54=56</td></tr><tr><td>3</td><td>第 2 块的 56</td><td>第 1 块的 63</td><td>1+63=64</td></tr></table></div><p>经过三轮，rank 0 完成第 1 块，rank 1 完成第 2 块，依此类推。这个编号约定与某些库把第 r 块交给 rank r 的接口不同，仅相差一个循环排列。</p><p>第二阶段传递的是已经完整的结果，收到就覆盖对应的旧部分和。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>def</strong> simulate(p):
+    rows=[[10*r+j <strong>for</strong> j <strong>in</strong> range(p)] <strong>for</strong> r <strong>in</strong> range(p)]
+    expected=[sum(col) <strong>for</strong> col <strong>in</strong> zip(*rows)]
+    <strong>for</strong> phase <strong>in</strong> ('reduce','gather'):
+        <strong>for</strong> t <strong>in</strong> range(p-1):
+            msgs=[]
+            <strong>for</strong> r <strong>in</strong> range(p):
+                j=(r-t+(phase=='gather'))%p
+                msgs.append(((r+1)%p,j,rows[r][j]))
+            <strong>for</strong> dst,j,v <strong>in</strong> msgs:
+                <strong>if</strong> phase=='reduce':
+                    rows[dst][j]+=v
+                <strong>else</strong>:
+                    rows[dst][j]=v
+            <strong>if</strong> p==4:
+                print(phase,t+1,'rank 0',rows[0])
+    <strong>assert</strong> all(row==expected <strong>for</strong> row <strong>in</strong> rows)
+<strong>for</strong> p <strong>in</strong> (1,2,3,4,8):
+    simulate(p)
+</pre><details><summary>查看示例运行结果</summary><pre>reduce 1 rank 0 [0, 1, 2, 36]
+reduce 2 rank 0 [0, 1, 56, 36]
+reduce 3 rank 0 [0, 64, 56, 36]
+gather 1 rank 0 [60, 64, 56, 36]
+gather 2 rank 0 [60, 64, 56, 72]
+gather 3 rank 0 [60, 64, 68, 72]
+</pre></details></div><details><summary>若在第二阶段继续加法，会发生什么？</summary><p>旧缓冲里仍有一部分来自本地或其他卡的贡献。已归约完成的结果又与它们相加，就会重复计数。用各块互不相同的输入比用全零更容易检测。</p></details><details><summary>为什么示例使用两段循环先收集消息再处理？</summary><p>模拟一个同步轮次。若边读边写，后面迭代到的 rank 可能在本轮看到未来数据。真实系统用消息和流依赖保证正确顺序，不需要每次都做全局主机同步。</p></details></details><details class="more" id="L07-s19"><summary>通信量的四种口径不能混用</summary><p>8 张卡各持有 2 GB 梯度。环形 AllReduce 每张卡发送 3.5 GB，同时接收 3.5 GB。</p><p>全组累计发送 28 GB。若把收发都计入网卡端点统计，读数会再翻倍，但一份数据在源和目的地各计了一次。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>=</mo><mi>S</mi><mo>/</mo><mi>t</mi><mo>,</mo><mspace width="2em"></mspace><msub><mi>B</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mi>p</mi></mfrac><mfrac><mrow><mi>S</mi></mrow><mrow><mi>t</mi></mrow></mfrac></mrow></math></div><aside class="lab" id="lab107"><h3>动手算一算</h3><div class="fields"><label>设备数<input max="1000000000000.0" min="1" step="1" type="number" value="8"/></label><label>张量 GB<input max="1000000000000.0" min="1e-10" step="any" type="number" value="2"/></label><label>完成时间毫秒<input max="1000000000000.0" min="1e-10" step="any" type="number" value="40"/></label><label>每步启动微秒<input max="1000000000000.0" min="1e-10" step="any" type="number" value="5"/></label></div><output aria-live="polite"></output><div class="graph"><div class="fields"><label>观察指标<select><option value="0">算法 GB每秒</option><option value="1">环归一化 GB每秒</option><option value="2">每卡发送 GB</option><option value="3">固定延迟毫秒</option></select></label><label>改变哪个输入<select class="axis"><option value="0">设备数</option><option value="1">张量 GB</option><option value="2">完成时间毫秒</option><option value="3">每步启动微秒</option></select></label></div><div class="bars"></div></div><p class="tip">深色条对应当前输入。条长按绝对值比较，其余输入保持不变。</p><button>恢复默认</button></aside><p>把 40 ms 换成 20 ms，算法带宽由 50 变成 100，归一化带宽由 87.5 变成 175。</p><p>它与任意一条物理连线上的瞬时测量都可能不同。硬件有多条链路或采用不同拓扑算法时，还要结合设备计数器看。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">局部张量</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">每卡发出</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">链路传送</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">每卡接收</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">全组完成</text></svg></figure><details><summary>测量多卡延迟为什么通常取参与者的最大值？</summary><p>训练的下一个依赖阶段要等到必要结果完成。只看最快 rank 或简单平均容易隐藏某个拥塞链路。同步起点后还应把每次试验的最大时间当成样本，再统计分位数。</p></details></details><details class="more" id="L07-s14"><summary>数据并行怎样保证与大批次等价？</summary><p>若第 r 张卡有 nᵣ 个有效目标，局部均值梯度是 gᵣ。整个批次中，每个有效位置都应占相同权重。</p><p>先还原各卡梯度和，再除总数。</p><div class="eq">g = Σᵣ nᵣgᵣ / Σᵣ nᵣ</div><p>第一张卡有 2 个目标，平均梯度 1，第二张有 6 个，平均梯度 3。等卡平均得 2，正确值为 2.5。</p><p>若框架默认对 p 卡求平均，应给每卡的损失和乘 p/全局目标数。先核对库的缩放约定，避免再除一次。</p><div class="program"><button>复制代码</button>PYTHON 3 · 标准库<pre>parts = [[0.,2.],[1.,2.,3.,4.,4.,4.]]
+means = [sum(x)/len(x) <strong>for</strong> x <strong>in</strong> parts]
+total = sum(map(len,parts))
+g = sum(len(x)*m <strong>for</strong> x,m <strong>in</strong> zip(parts,means))/total
+print('rank mean',sum(means)/len(means),'true',g)
+<strong>assert</strong> g == sum(sum(x) <strong>for</strong> x <strong>in</strong> parts)/total == 2.5
+a,b = [1,2,3,4],[10,20,30,40]
+shards = [[a[i]+b[i] <strong>for</strong> i <strong>in</strong> range(j,j+2)]
+          <strong>for</strong> j <strong>in</strong> (0,2)]
+<strong>assert</strong> shards[0]+shards[1] == [11,22,33,44]
+</pre><details><summary>查看示例运行结果</summary><pre>rank mean 2.0 true 2.5
+</pre></details></div><p>不能在各卡先各自运行 Adam 再平均权重来代替梯度同步。平方和开方都是非线性的，不同梯度的矩估计已经分叉。</p><p>梯度裁剪也要明确针对局部还是全局范数。</p></details><details class="more" id="L07-s23"><summary>梯度桶越大，集合通信次数越少，训练会一直加快吗？</summary><p>一个有十二组参数的模型从最后一层开始反传。最早一组梯度在 0.4 毫秒就绪，最后一组在 5 毫秒就绪，总共 96 MB。</p><p>假设通信流只能串行发送，一次启动花 0.18 毫秒，之后按每毫秒 25 MB 消化数据。</p><p>把所有梯度合并到最后，固定启动费只交一次，却错过了整个反向期间可以提前发送的机会。</p><p>现在允许累积到某个阈值就发一桶，不从中间拆开同一个参数。记第 j 桶的最后一份梯度就绪时刻为 r，前一桶完成为 f。</p><p>通信必须等两者都满足。训练真正额外等待的尾巴是最后完成时刻减去 5 毫秒。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mi>j</mi></msub><mo>=</mo><mo>max</mo><mo stretchy="false">(</mo><msub><mi>r</mi><mi>j</mi></msub><mo>,</mo><msub><mi>f</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mi>α</mi><mo>+</mo><msub><mi>S</mi><mi>j</mi></msub><mo>/</mo><mi>B</mi><mo>,</mo><mspace width="2em"></mspace><msub><mi>T</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><msub><mi>f</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><mn>5</mn><mo stretchy="false">)</mo></mrow></math></div><div class="bench" data-points='[["4", "1.72", "0.66", "12"], ["8", "1.36", "0.66", "9"], ["12", "1.38", "0.74", "6"], ["16", "1.2", "0.98", "5"], ["20", "1.46", "1.14", "4"], ["24", "1.46", "1.14", "4"], ["28", "1.72", "1.4", "3"], ["32", "1.72", "1.4", "3"], ["36", "1.86", "1.54", "3"], ["40", "2.1", "1.78", "3"], ["44", "2.3", "1.98", "2"], ["48", "2.3", "1.98", "2"], ["52", "2.3", "1.98", "2"], ["56", "2.3", "1.98", "2"], ["60", "3", "2.68", "2"], ["64", "3", "2.68", "2"]]'><small>参数实验　/　16 组结果</small><div class="rail"><button aria-label="上一组">−</button><label>触发发送的桶阈值 MB<select><option>4</option><option>8</option><option>12</option><option>16</option><option>20</option><option>24</option><option>28</option><option>32</option><option>36</option><option>40</option><option>44</option><option>48</option><option>52</option><option>56</option><option>60</option><option>64</option></select></label><button aria-label="下一组">＋</button></div><div class="plots"><div class="trace"><div><span>启动 0.18 ms 时尾部等待 ms</span><b></b></div><svg aria-label="启动 0.18 ms 时尾部等待 ms" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="11" x="106" y="30">3</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="33" x="106" y="109">1.2</text><polyline fill="none" points="116.00,81.18 144.27,96.98 172.53,96.10 200.80,104.00 229.07,92.59 257.33,92.59 285.60,81.18 313.87,81.18 342.13,75.03 370.40,64.50 398.67,55.72 426.93,55.72 455.20,55.72 483.47,55.72 511.73,25.00 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="81.17777777777779" data-j="0" r="4"><title>触发发送的桶阈值 MB 4 · 1.72</title></circle><circle cx="144.26666666666665" cy="96.97777777777777" data-j="1" r="4"><title>触发发送的桶阈值 MB 8 · 1.36</title></circle><circle cx="172.53333333333333" cy="96.09999999999997" data-j="2" r="4"><title>触发发送的桶阈值 MB 12 · 1.38</title></circle><circle cx="200.8" cy="104.0" data-j="3" r="4"><title>触发发送的桶阈值 MB 16 · 1.2</title></circle><circle cx="229.06666666666666" cy="92.5888888888889" data-j="4" r="4"><title>触发发送的桶阈值 MB 20 · 1.46</title></circle><circle cx="257.33333333333337" cy="92.5888888888889" data-j="5" r="4"><title>触发发送的桶阈值 MB 24 · 1.46</title></circle><circle cx="285.6" cy="81.17777777777779" data-j="6" r="4"><title>触发发送的桶阈值 MB 28 · 1.72</title></circle><circle cx="313.8666666666667" cy="81.17777777777779" data-j="7" r="4"><title>触发发送的桶阈值 MB 32 · 1.72</title></circle><circle cx="342.1333333333333" cy="75.03333333333336" data-j="8" r="4"><title>触发发送的桶阈值 MB 36 · 1.86</title></circle><circle cx="370.4" cy="64.49999999999999" data-j="9" r="4"><title>触发发送的桶阈值 MB 40 · 2.1</title></circle><circle cx="398.6666666666667" cy="55.72222222222219" data-j="10" r="4"><title>触发发送的桶阈值 MB 44 · 2.3</title></circle><circle cx="426.93333333333334" cy="55.72222222222219" data-j="11" r="4"><title>触发发送的桶阈值 MB 48 · 2.3</title></circle><circle cx="455.2" cy="55.72222222222219" data-j="12" r="4"><title>触发发送的桶阈值 MB 52 · 2.3</title></circle><circle cx="483.46666666666664" cy="55.72222222222219" data-j="13" r="4"><title>触发发送的桶阈值 MB 56 · 2.3</title></circle><circle cx="511.73333333333335" cy="25.0" data-j="14" r="4"><title>触发发送的桶阈值 MB 60 · 3</title></circle><circle cx="540.0" cy="25.0" data-j="15" r="4"><title>触发发送的桶阈值 MB 64 · 3</title></circle><text x="116.0" y="132">4</text><text x="313.8666666666667" y="132">32</text><text x="540.0" y="132">64</text></svg></div><div class="trace"><div><span>启动 0.02 ms 时尾部等待 ms</span><b></b></div><svg aria-label="启动 0.02 ms 时尾部等待 ms" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="44" x="106" y="30">2.68</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="44" x="106" y="109">0.66</text><polyline fill="none" points="116.00,104.00 144.27,104.00 172.53,100.87 200.80,91.49 229.07,85.23 257.33,85.23 285.60,75.06 313.87,75.06 342.13,69.58 370.40,60.20 398.67,52.38 426.93,52.38 455.20,52.38 483.47,52.38 511.73,25.00 540.00,25.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="104.0" data-j="0" r="4"><title>触发发送的桶阈值 MB 4 · 0.66</title></circle><circle cx="144.26666666666665" cy="104.0" data-j="1" r="4"><title>触发发送的桶阈值 MB 8 · 0.66</title></circle><circle cx="172.53333333333333" cy="100.87128712871286" data-j="2" r="4"><title>触发发送的桶阈值 MB 12 · 0.74</title></circle><circle cx="200.8" cy="91.48514851485147" data-j="3" r="4"><title>触发发送的桶阈值 MB 16 · 0.98</title></circle><circle cx="229.06666666666666" cy="85.2277227722772" data-j="4" r="4"><title>触发发送的桶阈值 MB 20 · 1.14</title></circle><circle cx="257.33333333333337" cy="85.2277227722772" data-j="5" r="4"><title>触发发送的桶阈值 MB 24 · 1.14</title></circle><circle cx="285.6" cy="75.05940594059408" data-j="6" r="4"><title>触发发送的桶阈值 MB 28 · 1.4</title></circle><circle cx="313.8666666666667" cy="75.05940594059408" data-j="7" r="4"><title>触发发送的桶阈值 MB 32 · 1.4</title></circle><circle cx="342.1333333333333" cy="69.58415841584161" data-j="8" r="4"><title>触发发送的桶阈值 MB 36 · 1.54</title></circle><circle cx="370.4" cy="60.19801980198019" data-j="9" r="4"><title>触发发送的桶阈值 MB 40 · 1.78</title></circle><circle cx="398.6666666666667" cy="52.37623762376235" data-j="10" r="4"><title>触发发送的桶阈值 MB 44 · 1.98</title></circle><circle cx="426.93333333333334" cy="52.37623762376235" data-j="11" r="4"><title>触发发送的桶阈值 MB 48 · 1.98</title></circle><circle cx="455.2" cy="52.37623762376235" data-j="12" r="4"><title>触发发送的桶阈值 MB 52 · 1.98</title></circle><circle cx="483.46666666666664" cy="52.37623762376235" data-j="13" r="4"><title>触发发送的桶阈值 MB 56 · 1.98</title></circle><circle cx="511.73333333333335" cy="25.0" data-j="14" r="4"><title>触发发送的桶阈值 MB 60 · 2.68</title></circle><circle cx="540.0" cy="25.0" data-j="15" r="4"><title>触发发送的桶阈值 MB 64 · 2.68</title></circle><text x="116.0" y="132">4</text><text x="313.8666666666667" y="132">32</text><text x="540.0" y="132">64</text></svg></div><div class="trace"><div><span>整步发送次数</span><b></b></div><svg aria-label="整步发送次数" role="img" viewBox="0 0 580 144"><path d="M116 25H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="22" x="106" y="30">12</text><path d="M116 104H545" stroke="var(--line)" stroke-dasharray="4 3"></path><text lengthadjust="spacingAndGlyphs" style="text-anchor:end" textlength="11" x="106" y="109">2</text><polyline fill="none" points="116.00,25.00 144.27,48.70 172.53,72.40 200.80,80.30 229.07,88.20 257.33,88.20 285.60,96.10 313.87,96.10 342.13,96.10 370.40,96.10 398.67,104.00 426.93,104.00 455.20,104.00 483.47,104.00 511.73,104.00 540.00,104.00" stroke="var(--a)" stroke-width="2.6"></polyline><circle cx="116.0" cy="25.0" data-j="0" r="4"><title>触发发送的桶阈值 MB 4 · 12</title></circle><circle cx="144.26666666666665" cy="48.7" data-j="1" r="4"><title>触发发送的桶阈值 MB 8 · 9</title></circle><circle cx="172.53333333333333" cy="72.4" data-j="2" r="4"><title>触发发送的桶阈值 MB 12 · 6</title></circle><circle cx="200.8" cy="80.3" data-j="3" r="4"><title>触发发送的桶阈值 MB 16 · 5</title></circle><circle cx="229.06666666666666" cy="88.2" data-j="4" r="4"><title>触发发送的桶阈值 MB 20 · 4</title></circle><circle cx="257.33333333333337" cy="88.2" data-j="5" r="4"><title>触发发送的桶阈值 MB 24 · 4</title></circle><circle cx="285.6" cy="96.1" data-j="6" r="4"><title>触发发送的桶阈值 MB 28 · 3</title></circle><circle cx="313.8666666666667" cy="96.1" data-j="7" r="4"><title>触发发送的桶阈值 MB 32 · 3</title></circle><circle cx="342.1333333333333" cy="96.1" data-j="8" r="4"><title>触发发送的桶阈值 MB 36 · 3</title></circle><circle cx="370.4" cy="96.1" data-j="9" r="4"><title>触发发送的桶阈值 MB 40 · 3</title></circle><circle cx="398.6666666666667" cy="104.0" data-j="10" r="4"><title>触发发送的桶阈值 MB 44 · 2</title></circle><circle cx="426.93333333333334" cy="104.0" data-j="11" r="4"><title>触发发送的桶阈值 MB 48 · 2</title></circle><circle cx="455.2" cy="104.0" data-j="12" r="4"><title>触发发送的桶阈值 MB 52 · 2</title></circle><circle cx="483.46666666666664" cy="104.0" data-j="13" r="4"><title>触发发送的桶阈值 MB 56 · 2</title></circle><circle cx="511.73333333333335" cy="104.0" data-j="14" r="4"><title>触发发送的桶阈值 MB 60 · 2</title></circle><circle cx="540.0" cy="104.0" data-j="15" r="4"><title>触发发送的桶阈值 MB 64 · 2</title></circle><text x="116.0" y="132">4</text><text x="313.8666666666667" y="132">32</text><text x="540.0" y="132">64</text></svg></div></div><p class="tip">选择参数或点击曲线查看同一组结果。横轴按实验顺序等距排列，三幅图各用自己的纵轴范围。</p><details class="sheet"><summary>展开全部测量值</summary><div class="wrap"><table><tr><td>触发发送的桶阈值 MB</td><td>启动 0.18 ms 时尾部等待 ms</td><td>启动 0.02 ms 时尾部等待 ms</td><td>整步发送次数</td></tr><tr><td>4</td><td>1.72</td><td>0.66</td><td>12</td></tr><tr><td>8</td><td>1.36</td><td>0.66</td><td>9</td></tr><tr><td>12</td><td>1.38</td><td>0.74</td><td>6</td></tr><tr><td>16</td><td>1.2</td><td>0.98</td><td>5</td></tr><tr><td>20</td><td>1.46</td><td>1.14</td><td>4</td></tr><tr><td>24</td><td>1.46</td><td>1.14</td><td>4</td></tr><tr><td>28</td><td>1.72</td><td>1.4</td><td>3</td></tr><tr><td>32</td><td>1.72</td><td>1.4</td><td>3</td></tr><tr><td>36</td><td>1.86</td><td>1.54</td><td>3</td></tr><tr><td>40</td><td>2.1</td><td>1.78</td><td>3</td></tr><tr><td>44</td><td>2.3</td><td>1.98</td><td>2</td></tr><tr><td>48</td><td>2.3</td><td>1.98</td><td>2</td></tr><tr><td>52</td><td>2.3</td><td>1.98</td><td>2</td></tr><tr><td>56</td><td>2.3</td><td>1.98</td><td>2</td></tr><tr><td>60</td><td>3</td><td>2.68</td><td>2</td></tr><tr><td>64</td><td>3</td><td>2.68</td><td>2</td></tr></table></div></details></div><div class="program"><button>复制代码</button>PYTHON 3 · 复现实验<pre># 梯度按照反向产生顺序到达，一条通信流串行处理。
+ready=[.4,.6,1.1,1.9,2.0,2.4,3.1,3.8,4.,4.1,4.5,5.]
+mb=[4,4,8,16,4,4,16,8,4,4,8,16]
+<strong>def</strong> replay(limit,latency):
+    end=busy=size=0.
+    count=0
+    <strong>for</strong> j,(t,n) <strong>in</strong> enumerate(zip(ready,mb)):
+        size+=n
+        <strong>if</strong> size&gt;=limit <strong>or</strong> j==len(mb)-1:
+            dt=latency+size/25
+            end=max(end,t)+dt
+            busy+=dt
+            count+=1
+            size=0.
+    <strong>assert</strong> end&gt;=ready[-1] <strong>and</strong> size==0
+    <strong>return</strong> end-ready[-1],busy,count
+<strong>for</strong> limit <strong>in</strong> range(4,65,4):
+    tail,busy,num=replay(limit,.18)
+    print(limit,tail,replay(limit,.02)[0],num)</pre><details><summary>查看示例运行结果</summary><pre>4 1.7199999999999998 0.6600000000000001 12
+8 1.3600000000000003 0.6600000000000001 9
+12 1.3800000000000008 0.7400000000000002 6
+16 1.2000000000000002 0.9800000000000004 5
+20 1.46 1.1400000000000006 4
+24 1.46 1.1400000000000006 4
+28 1.7199999999999998 1.3999999999999995 3
+32 1.7199999999999998 1.3999999999999995 3
+36 1.8599999999999994 1.5399999999999991 3
+40 2.1000000000000005 1.7800000000000002 3
+44 2.3000000000000007 1.9800000000000004 2
+48 2.3000000000000007 1.9800000000000004 2
+52 2.3000000000000007 1.9800000000000004 2
+56 2.3000000000000007 1.9800000000000004 2
+60 3.0 2.6799999999999997 2
+64 3.0 2.6799999999999997 2
+</pre></details></div><p>在较慢的启动路径上，阈值 4 MB 会发十二次，反向结束后还需等 1.72 毫秒。调到 16 MB，只发五次，尾部减到 1.20。</p><p>继续增到 64 MB，虽然只发两次，尾部却涨到 3 毫秒。把启动成本改成 0.02 后，小桶更有吸引力。</p><p>这说明一次最优配置同时依赖模型梯度就绪顺序和通信系统。</p><figure><svg role="img" viewBox="0 0 680 70"><rect fill="var(--soft)" height="46" rx="7" width="126" x="0" y="12"></rect><text fill="currentColor" x="63.0" y="41">梯度先后就绪</text><path d="M126 35 L138 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="138" y="12"></rect><text fill="currentColor" x="201.0" y="41">达到桶阈值</text><path d="M264 35 L276 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--a)" height="46" rx="7" width="126" x="276" y="12"></rect><text fill="var(--bg)" x="339.0" y="41">等待通信流</text><path d="M402 35 L414 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="414" y="12"></rect><text fill="currentColor" x="477.0" y="41">异步发送</text><path d="M540 35 L552 35" opacity=".65" stroke="currentColor" stroke-width="2"></path><rect fill="var(--soft)" height="46" rx="7" width="126" x="552" y="12"></rect><text fill="currentColor" x="615.0" y="41">最后一桶排空</text></svg></figure><details><summary>为什么实际桶大小会超过指定阈值？</summary><p>程序按顺序把整份梯度加入，再检查是否达到阈值。前一刻桶只有 12 MB，再加入 16 MB 就会得到 28 MB。若实现按字节切割，结果会不同，要明确约定。</p></details></details><details class="more" id="L07-s24"><summary>亲手重放第一桶，再分析被长尾拖住的最后一桶</summary><p>把阈值设为 16 MB。前三组分别为 4、4、8 MB，在 1.1 毫秒凑齐。发送需要 0.18+16/25=0.82 毫秒，第一桶在 1.92 完成。</p><p>第四组自己就有 16 MB，在 1.9 已就绪，仍要等前一桶结束，完成于 2.74。后面的小组若不及时凑齐，链路会出现空档。</p><div class="wrap"><table><tr><td>桶序号</td><td>桶内数据 MB</td><td>就绪 ms</td><td>开始 ms</td><td>完成 ms</td></tr><tr><td>一</td><td>16</td><td>1.10</td><td>1.10</td><td>1.92</td></tr><tr><td>二</td><td>16</td><td>1.90</td><td>1.92</td><td>2.74</td></tr><tr><td>三</td><td>24</td><td>3.10</td><td>3.10</td><td>4.24</td></tr><tr><td>四</td><td>16</td><td>4.10</td><td>4.24</td><td>5.06</td></tr><tr><td>五</td><td>24</td><td>5.00</td><td>5.06</td><td>6.20</td></tr></table></div><p>五次启动加纯传输共占 4.74 毫秒，尾部只有 1.2 毫秒。若分析工具把设备上的通信总时长全部加进训练步时间，就重复计算了已经与反向并行的一段。</p><p>另一个极端也要小心。即便通信事件大部分藏在反向下，它仍可能争用显存和执行单元，让原来 5 毫秒的反向变慢。</p><p>做一次双重对照。先固定每组实际就绪时间，用程序预测哪种桶更好。再分别打开与关闭通信重叠，测量反向本身是否延长。</p><p>如果重叠版本预测节省 0.6 毫秒，反向却延长 0.8 毫秒，整个训练步可能倒退。</p><details><summary>一张卡的桶已经准备好，另七张晚一点，会给本模型增加哪项？</summary><p>集合操作需要其他参与者的对应输入，实际进展受最慢参与者限制。应为每张卡记录相同桶序号的就绪时间，把跨卡偏差与传输本身分开。</p></details><details><summary>各卡上的梯度桶就绪顺序不同。应如何安排 AllReduce？</summary><p>各参与者必须对集合操作和张量含义保持一致。仅凭本地就绪先后随意换序可能让不同梯度被错误匹配或无法完成。可预先统一桶布局，在一致顺序内争取重叠。</p></details></details><details class="more" id="L07-s21"><summary>AllGather 与 ReduceScatter 在反向为什么会交换位置？</summary><p>在两条分支中，先把 x₀ 和 x₁ 拼成向量 x，再把 x 复制给两个下游。设分支零对完整 x 的梯度是 [2,3]，分支一是 [5,7]。</p><p>相同输入被用了两次，所以完整梯度为 [7,10]。接下来 x₀ 的原持有者只需要 7，x₁ 的持有者只需要 10。</p><p>这就是求和 ReduceScatter。反向的本质是前向线性映射的转置。把数据拼齐并复制，其转置就是把多份贡献求和再拆回各自来源。</p><p>若前向换成求和归约再切片，沿反向就要拼回所有切片并复制。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>⟨</mi><mi>A</mi><mi>x</mi><mo>,</mo><mi>g</mi><mi>⟩</mi><mo>=</mo><mi>⟨</mi><mi>x</mi><mo>,</mo><msup><mi>A</mi><mo>⊤</mo></msup><mi>g</mi><mi>⟩</mi></mrow></math></div><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre><strong>from</strong> random <strong>import</strong> Random
+rng=Random(7)
+<strong>def</strong> dot(x,y):
+    <strong>return</strong> sum(a*b <strong>for</strong> a,b <strong>in</strong> zip(x,y))
+<strong>for</strong> p <strong>in</strong> [2,3,5,8]:
+    x=[rng.uniform(-1,1) <strong>for</strong> _ <strong>in</strong> range(p)]
+    g=[[rng.uniform(-1,1) <strong>for</strong> _ <strong>in</strong> range(p)] <strong>for</strong> _ <strong>in</strong> range(p)]
+    gathered=[x[:] <strong>for</strong> _ <strong>in</strong> range(p)]
+    left=sum(dot(a,b) <strong>for</strong> a,b <strong>in</strong> zip(gathered,g))
+    scattered=[sum(c) <strong>for</strong> c <strong>in</strong> zip(*g)]
+    right=dot(x,scattered)
+    print(p,round(left,7),round(right,7))
+    <strong>assert</strong> abs(left-right)&lt;1e-12
+</pre><details><summary>查看示例运行结果</summary><pre>2 0.6530724 0.6530724
+3 1.3656895 1.3656895
+5 1.0474956 1.0474956
+8 0.7981103 0.7981103
+</pre></details></div><p>不要把这个结论无条件套在任意名为 all_gather 的函数上。数学上的伴随描述应当如何求导，具体接口是否注册自动求导、是否采用平均、是否因为逻辑上重复的损失又做了缩放，都要按程序的语义检查。</p><details><summary>同一个损失被复制到两张卡上，两边都执行 backward。你怎样确定最终梯度的尺度？</summary><p>若数学目标是两项之和就会加两次。若只是把同一逻辑损失复制供各段执行，要明确哪一处约定求和、平均或只传播一份。用单卡对照验证比记接口名字更可靠。</p></details></details><details class="more" id="L07-s15"><summary>张量并行为什么常把两层配对？</summary><p>设前馈层 Y=φ(XW)U。把 W 按列分，两个设备分别得到隐藏通道的一半。激活逐元素执行，不需要先拼接。</p><p>把 U 按对应行分，各卡就能独立做完第二次乘法。</p><p>把激活后的隐藏行写成 [2,3,5,7]，第二层只输出一个数，权重列为 [1,1,2,2]。</p><p>卡 0 持有前两项，算出 2 + 3 = 5。卡 1 持有后两项，算出 10 + 14 = 24。</p><p>单卡完整结果是 29，所以通信要做加法。</p><p>这也告诉你第一层和第二层之间为何能省一次通信。只要 φ 逐元素作用，计算 φ(2) 无需知道另一张卡上的 5。</p><p>如果换成沿全部隐藏通道归一化，就需要交换统计量。</p><div class="eq">Y = φ(XW₁)U₁ + φ(XW₂)U₂</div><p>两个部分输出的形状相同，最后求和。若先把中间结果收集完整再切开，就多做了一次通信。反向传播中，对复制输入 X 的梯度有多条分支贡献，也需要正确相加。</p><details><summary>若中间激活改成沿隐藏维归一化，原有并行策略需要怎样调整？</summary><p>各卡本地的平方均值不等于全局值。需要先归约局部平方和和计数，或者改用适合分片的布局。</p></details></details><details class="more" id="L07-s17"><summary>手算一次列并行和行并行</summary><p>取一行输入 X=[1,2]，第一层权重按列分成两组。设备 A 的两列分别是 [1,0] 和 [0,1]，设备 B 的两列分别是 [1,1] 和 [−1,0]。</p><p>于是局部输出为 [1,2]、[3,−1]。做 ReLU 后后者变成 [3,0]。</p><p>第二层只有一个输出，四个通道的权重依次为 [2,1,−1,4]。第一台本地贡献 1×2+2×1=4，第二台贡献 3×(−1)+0×4=−3。</p><p>相加后得到 1。整个过程没有设备需要完整的四维中间激活。</p><div class="eq">前向　[1,2] → [1,2] 与 [3,0] → 4+(−3)=1</div><p>若损失对最终结果的梯度为 1，经过第二层回到隐藏通道的梯度为 [2,1,−1,4]，经过 ReLU 后变成 [2,1,−1,0]。</p><p>两卡对输入的贡献分别为 [2,1] 与 [−1,−1]，总梯度为 [1,0]。这次的归约发生在输入端。</p><details><summary>第二层有偏置 b。每张卡各加一次，最后输出会是什么？</summary><p>在两个部分和上各加一次再归约，会得到 2b。可在归约完成后统一加，或者只让一份部分结果携带偏置。</p></details><details><summary>若第一层输出按列分片，为何第一层的偏置没有同样的问题？</summary><p>每个隐藏通道只归一张卡，偏置也按对应通道切开。前向不会把同一个通道的两份偏置相加。</p></details></details><details class="more" id="L07-s20"><summary>不用框架，怎样从线性回归推回 DDP 的行为？</summary><p>模型只有一个权重 w，损失取每个样本 (wx−y)²/2。每条样本的梯度等于 (wx−y)x。</p><p>若 rank 0 有一条样本，rank 1 有三条，两者的平均梯度不能以相同比例参与全局更新。</p><p>全局有效计数为 M。假设框架最后会将两个 rank 的梯度相加再除 2。那每个进程在本地应该构建的标量是 2/M 乘本地损失和。</p><p>这样反向传播后再经过框架平均，2 正好抵消。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mi>r</mi></msub><mo>=</mo><mfrac><mrow><mi>p</mi></mrow><mrow><mi>M</mi></mrow></mfrac><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>r</mi></mrow></msub><msub><mi>ℓ</mi><mi>i</mi></msub><mo>,</mo><mspace width="2em"></mspace><mfrac><mn>1</mn><mi>p</mi></mfrac><msub><mo>∑</mo><mi>r</mi></msub><mo>∇</mo><msub><mi>L</mi><mi>r</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><msub><mo>∑</mo><mi>i</mi></msub><mo>∇</mo><msub><mi>ℓ</mi><mi>i</mi></msub></mrow></math></div><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre>parts=[[(1.,0.)],[(2.,3.),(3.,1.),(4.,5.)]]
+p=len(parts)
+M=sum(len(s) <strong>for</strong> s <strong>in</strong> parts)
+<strong>def</strong> grad(w,batch):
+    <strong>return</strong> sum((w*x-y)*x <strong>for</strong> x,y <strong>in</strong> batch)
+w=1.
+<strong>for</strong> t <strong>in</strong> range(4):
+    total=grad(w,parts[0]+parts[1])/M
+    local=[grad(w,s)*p/M <strong>for</strong> s <strong>in</strong> parts]
+    synced=sum(local)/p
+    wrong=sum(grad(w,s)/len(s) <strong>for</strong> s <strong>in</strong> parts)/p
+    print(t,'reference',round(total,5),'equal ranks',round(wrong,5))
+    <strong>assert</strong> abs(synced-total)&lt;1e-10
+    w-=.05*synced
+</pre><details><summary>查看示例运行结果</summary><pre>0 reference 0.25 equal ranks 0.5
+1 reference 0.15625 equal ranks 0.43333
+2 reference 0.09766 equal ranks 0.39167
+3 reference 0.06104 equal ranks 0.36563
+</pre></details></div><p>如果做梯度累积，把 M 定义成整个更新窗口的有效位置总数。如果每次微批反向都触发通信，数学结果可能没错但时间代价很高。</p><p>允许延迟同步的实现可在窗口最后一次反向时再归约。使用相关上下文时必须覆盖框架要求的前向与反向范围。</p><details><summary>一张卡整批都没有有效标注怎么办？</summary><p>全局 M 大于零时，该卡可以连接同一个计算图产生零贡献，并照常参与归约。若全局 M 为零，则由所有进程共同跳过更新。不能只让一张卡自行跳出循环。</p></details><details><summary>每个 rank 在同步前独立裁剪梯度会有什么问题？</summary><p>设两张卡的标量梯度是 100 和 −2，裁剪阈值为 1。先裁剪再平均得到 0，先平均再裁剪得到 1。全局范数裁剪应在获得所需的全局统计量后进行。</p></details></details><details class="more" id="L07-s25"><summary>一层多卡 MLP，偏置加在哪一侧会让结果差一倍？</summary><p>考察两个线性层，中间用 ReLU。第一层的输出通道切成两份，第二层沿输入通道对应切开。</p><p>每张卡只持有第一层部分列和第二层部分行。输入 x 在两张卡上都存在，第一层偏置按隐藏通道切分，所以每卡可独立做激活。</p><div class="math"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><msub><mi>W</mi><mrow><mn>1</mn><mo>,</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>b</mi><mrow><mn>1</mn><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"></mspace><mi>y</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>2</mn></msubsup><msub><mi>h</mi><mi>i</mi></msub><msub><mi>W</mi><mrow><mn>2</mn><mo>,</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow></math></div><p>第二层偏置属于最终输出。若两张卡各自在局部输出里加上完整 b₂，再做求和，实际输出就多加了一份 b₂。</p><p>若测试只用零偏置，两种实现会完全一样。下面同时检查前向和输入梯度，再有意模拟这个错误。</p><div class="program"><button>复制代码</button>PYTHON 3 · 可独立运行<pre>x=[1.,-2.]
+# 每一行记录一个隐藏通道的输入权重、偏置和输出权重
+channels=[([1,0],1,[1,2]),([1,2],0,[-1,3]),
+          ([0,-1],1,[2,1]),([-2,0],1,[3,1])]
+bias=[.5,-.25]
+dy=[1.,-2.]
+<strong>def</strong> dot(a,b):
+    <strong>return</strong> sum(x*y <strong>for</strong> x,y <strong>in</strong> zip(a,b))
+<strong>def</strong> add(a,b):
+    <strong>return</strong> [x+y <strong>for</strong> x,y <strong>in</strong> zip(a,b)]
+<strong>def</strong> local(group):
+    z=[0.,0.]
+    dx=[0.,0.]
+    <strong>for</strong> wi,b,wo <strong>in</strong> group:
+        h=max(0.,dot(x,wi)+b)
+        z=add(z,[h*w <strong>for</strong> w <strong>in</strong> wo])
+        <strong>if</strong> h&gt;0:
+            dx=add(dx,[dot(dy,wo)*w <strong>for</strong> w <strong>in</strong> wi])
+    <strong>return</strong> z,dx
+full,dx=local(channels)
+a,ga=local(channels[:2])
+b,gb=local(channels[2:])
+correct=add(add(a,b),bias)
+wrong=add(add(a,bias),add(b,bias))
+<strong>assert</strong> correct==add(full,bias) <strong>and</strong> add(ga,gb)==dx
+<strong>assert</strong> wrong==add(correct,bias)
+print("正确结果",correct,"重复偏置",wrong,"输入梯度",dx)
+</pre><details><summary>查看示例运行结果</summary><pre>正确结果 [8.5, 6.75] 重复偏置 [9.0, 6.5] 输入梯度 [-3.0, 0.0]
+</pre></details></div><p>程序选择第二层输出梯度为非对称的两个数。按每个隐藏通道先对输出维求和，再乘 ReLU 的局部导数，最后沿对应的输入权重回传。</p><p>每卡得到的输入梯度都只来自一部分隐藏通道。由于两张卡的输入是同一逻辑张量的复制，这两份贡献必须相加。</p><div class="wrap"><table><tr><td>对象</td><td>前向时的布局</td><td>反向应得到</td></tr><tr><td>输入 x</td><td>所有卡可读</td><td>汇总各隐藏分片的贡献</td></tr><tr><td>第一层偏置</td><td>各卡独有一段</td><td>对应本地隐藏梯度</td></tr><tr><td>第二层部分输出</td><td>同一坐标的不同加数</td><td>每个加数都收到完整输出梯度</td></tr><tr><td>最终偏置</td><td>加在归约结果之后</td><td>每个逻辑输出只贡献一次</td></tr></table></div><p>这里用一份标量损失定义一次逻辑前向。若每卡都把副本当成一个新样本再对损失求和，还会多出副本倍数。</p><p>需要在定义损失的层面就明确哪些维是不同数据、哪些维仅仅是同一数据的并行表示。</p><details><summary>为什么把 ReLU 放在第二层局部输出后、再求和，不能得到同一种网络？</summary><p>一般有 ReLU(u+v) 不等于 ReLU(u)+ReLU(v)。例如 u=−3、v=2，前者为零，后者为 2。非线性是否跨越尚未合并的维度，是切分是否合法的关键。</p></details><details><summary>将第二层偏置平均分给各卡，如何验证结果和后续训练行为？</summary><p>若两张卡精确维护同一逻辑偏置并分别加一半，求和后前向成立。但梯度、优化器状态与同步也要按参数化一致处理。直接在归约后加通常更容易核查。</p></details><details><summary>怎样避免浮点求和次序差异掩盖真正的切分错误？</summary><p>先用小整数和可精确表示的二进制小数构造测试，再用随机浮点输入做容差比较。加入非零偏置、负激活、不等大小分片与重复样本，避免对称测试漏错。</p></details></details><details class="more" id="L07-s16"><summary>流水线并行把等待移到哪里？</summary><p>前两张卡分别执行网络的前半与后半。只送一个大批次，后半段先等，前半段随后闲置。拆成微批后，第二段处理 A 时第一段可以处理 B。</p><p>反向时梯度沿相反方向发送。跨段传的是隐藏状态及其梯度。</p><p>实验 · 用连续 4 组样本，先在单进程算完整梯度，再模拟切成不等长两组。用上面的加权公式对齐。</p><p>接着把两次局部更新替换成带平方的更新规则，观察为何顺序不可交换。第 8 讲会把三种并行放回同一套预算。</p></details><details class="more" id="L07-s22"><summary>流水线中每一格空白是怎么来的？</summary><p>举一个三段、四微批的前向。A、B、C 分别在第 1、2、3 格第一次参与工作。A 在第 4 格已经完成所有输入，C 则到第 6 格才结束。</p><p>总共 18 个槽，12 个有用。看起来忙得最早的 A 和最后才开始的 C，有效工作量却完全一样。</p><div class="wrap"><table><tr><td>阶段与时刻</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><td>A</td><td>①</td><td>②</td><td>③</td><td>④</td><td>空</td><td>空</td></tr><tr><td>B</td><td>空</td><td>①</td><td>②</td><td>③</td><td>④</td><td>空</td></tr><tr><td>C</td><td>空</td><td>空</td><td>①</td><td>②</td><td>③</td><td>④</td></tr></table></div><p>对等长阶段，p 段和 m 份的气泡占比是 (p−1)/(m+p−1)。若把气泡时间除以有用时间，得到的是 (p−1)/m。</p><p>这两个比例在本例分别等于三分之一与二分之一。读性能报告时先确认分母。</p><p>改成 A、B、C 各耗时 2、5、3 ms。第一个微批需要 10 ms，之后理想情况下每 5 ms 完成一个，总共 25 ms。</p><p>把计算最轻的第一段再加速一倍，只能节省启动时的 1 ms。优化 B 可能同时缩短首个微批和稳态间隔。</p><details><summary>流水线每段参数量相等，为什么时间仍然不同？</summary><p>词表投影、注意力序列长度、激活重计算和跨段通信都会改变耗时。MoE 还受到实际路由负载影响。应测代表性输入的每段计算与传输，而非只按参数计数。</p></details></details><h2 id="driving">自动驾驶 · 一张卡上有 100 个目标，另一张只有 2 个，梯度应该怎么算？</h2><p class="note">教学扩展　·　Parallelism I　　<a href="Autonomous-Driving.html#av07">进入整篇专题 ↗</a></p><p>同一个路口，早高峰和深夜的目标数差很多。假设一个检测头只对匹配成功的目标算某项回归损失。GPU 0 有 100 个目标，平均损失 1。GPU 1 有 2 个，平均损失 5。</p><p>如果在两张卡上分别取平均，然后让 DDP 平均梯度，对应的损失是 (1+5)/2=3。如果希望每个目标权重相同，则应该是 (100×1+2×5)/102≈1.078。</p><p>这两种目标对深夜场景的重视程度完全不同。<strong>训练目标需要先于并行实现定义。</strong> 如果你希望每段场景同权，也应该明确写成按场景平均，不能让随机分卡结果替你决定。</p><figure><div class="wrap"><svg role="img" aria-label="每卡损失和 Sᵣ 与数量 nᵣ · DDP 平均梯度" viewBox="0 0 600 53"><rect x="0.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="65.25" y="31" style="font-size:9.1px">每卡损失和 Sᵣ 与数量 nᵣ</text><rect x="156.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="221.75" y="31" style="font-size:9.9px">AllReduce 得到总数量 N</text><path d="M132.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="313.0" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="378.25" y="31" style="font-size:13.9px">每卡反传 W·Sᵣ/N</text><path d="M289.0 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="469.5" y="3" width="130.5" height="45" rx="7" fill="var(--tint)"/><text x="534.75" y="31" style="font-size:16.0px">DDP 平均梯度</text><path d="M445.5 26h20l-6 -5m6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg></div><figcaption>每卡损失和 Sᵣ 与数量 nᵣ · DDP 平均梯度</figcaption></figure><p>设 W 为卡数，默认梯度规约取平均，总有效数量 N 不参与求导。各卡先乘 W，正好抵消 DDP 最后除以 W 的操作。若规约本来就求和，不再乘 W。全局 N=0 时要在所有卡上执行一致的空批处理。</p><div class="lab" id="avddp"><button>复原</button><strong>按 GPU 还是按目标平均？</strong><div class="fields"><label>卡 0 目标数<output></output><input value="100" type="range" min="1" max="200" step="1"></label><label>卡 1 目标数<output></output><input value="2" type="range" min="1" max="200" step="1"></label><label>卡 0 平均损失<output></output><input value="1" type="range" min="0" max="10" step="0.1"></label><label>卡 1 平均损失<output></output><input value="5" type="range" min="0" max="10" step="0.1"></label></div><div class="answer" aria-live="polite"></div><small>只比较标量目标。参数梯度还取决于每个样本。</small></div><p><strong>如何证明从 2 卡搬到 8 卡没有悄悄换掉训练目标？</strong></p><details><summary>展开一种分析思路</summary><p>固定同一批样本和参数，关闭随机增强，分别用单卡、均匀切分和极端不均匀切分计算梯度。比较每层梯度和一次更新后的参数。再单独测只有部分卡为空以及所有卡都为空的情况。</p></details><h2 id="sources">课程资料与编写说明</h2><p class="note">主体按《视频内容总结》中可读取的回答排版，保留讲解顺序。图表和交互演示按文字、参数和可恢复的数据重建，部分图为重新绘制的教学示意。原回答中给出的时间范围可用于粗略定位。</p><p class="end"><a href="https://cs336.stanford.edu/lectures/?trace=lecture_07">官方讲义 ↗</a>　<a href="https://www.youtube.com/playlist?list=PLoROMvodv4rMqXOcazWaTUHhq-yembLCV">课程播放列表 ↗</a>　<a href="https://cs336.stanford.edu/">Stanford CS336 ↗</a></p><div class="navend"><a href="Lecture-06.html">← 第 6 讲</a><a href="index.html">全书目录</a><a href="Lecture-08.html">第 8 讲 →</a></div></article></main><script>const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement
+q('#tone').onclick=()=>root.classList.toggle('dark');root.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+q('#menu').onclick=()=>q('nav').classList.toggle('show')
+q('nav').onclick=e=>{if(e.target.closest('a'))q('nav').classList.remove('show')}
+q('#find').oninput=e=>{let s=e.target.value.toLowerCase().trim();for(let a of all('nav a'))a.hidden=!a.textContent.toLowerCase().includes(s)}
+let links=all('nav a'),heads=links.map(a=>q(a.hash)),last
+function track(){let j=0;for(let i=0;i<heads.length;i++){if(heads[i].getBoundingClientRect().top>105)break;j=i}
+if(last!==j){links[last]?.classList.remove('active');last=j;let a=links[j];a.classList.add('active');let r=a.getBoundingClientRect();if(innerWidth>1000&&(r.bottom>innerHeight-20||r.top<70))q('nav').scrollTop+=r.top-innerHeight*.45}
+q('#read').style.width=100*scrollY/Math.max(1,root.scrollHeight-innerHeight)+'%'}
+onscroll=track;track()
+
+all('.snippet pre').forEach(p=>{let btn=document.createElement('button');btn.textContent='复制';p.parentNode.insertBefore(btn,p);btn.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);btn.textContent='已复制'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='已选中'}setTimeout(()=>btn.textContent='复制',1500)}})
+
+const pref='cs336-reader-theme'
+function setTheme(dark){root.classList.toggle('dark',dark);q('#tone').textContent=dark?'浅色':'深色'}
+let opt;try{opt=localStorage.getItem(pref)}catch{}
+setTheme(opt?opt==='1':matchMedia('(prefers-color-scheme:dark)').matches)
+q('#tone').onclick=()=>{let b=!root.classList.contains('dark');setTheme(b);try{localStorage.setItem(pref,b?'1':'0')}catch{}}
+function focusPart(id){
+ const el=document.getElementById(id);if(!el)return
+ for(let a=el;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true
+ el.scrollIntoView();track()
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(!a)return
+ let link=a.getAttribute('href')||''
+ if(link.startsWith('#')){
+   e.preventDefault()
+   if(window===parent)history.replaceState(null,'',link)
+   else if(parent.mark)parent.mark(link.slice(1))
+   focusPart(link.slice(1))
+ }
+ if(/^(index|Autonomous-Driving|Lecture-\d+)\.html/.test(link)&&window!==parent&&parent.turn){e.preventDefault();parent.turn(link)}
+})
+if(location.hash&&window===parent)focusPart(location.hash.slice(1))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')q('nav').classList.remove('show')})
+for(let a of all('a[href^=http]')){a.target='_blank';a.rel='noopener noreferrer'}
+</script><script>(()=>{const row=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>',table=(h,a)=>'<div class="wrap"><table>'+row(h)+a.map(row).join('')+'</table></div>',fmt=n=>Number(n.toFixed(3)).toLocaleString('en-US'),col=['#318377','#4771b6','#bd672c','#8c5ca5'],chip=(v,c)=>'<span class="chip" style="background:'+col[c]+'">'+v+'</span>'
+function lab(id,opts,run){
+let box=q('#'+id),el=box.querySelector('.fields'),result=box.querySelector('.answer')
+el.innerHTML=opts.map(([t,a,x])=>'<label>'+t+(Array.isArray(a)?'<select>'+a.map(k=>'<option'+(k===x?' selected':'')+'>'+k+'</option>').join('')+'</select>':'<output></output><input aria-label="'+t+'" type="range" '+a+' value="'+x+'">')+'</label>').join('')
+let controls=[...el.querySelectorAll('input,select')]
+function update(){let v=controls.map(c=>{if(c.type=='range')c.previousSibling.value=c.value;return isNaN(+c.value)?c.value:+c.value});result.innerHTML=run(...v)}
+el.oninput=update;el.onchange=update;box.querySelector('button').onclick=()=>{controls.forEach((c,i)=>c.value=opts[i][2]);update()};update()
+}
+let sizes=[1,7,13,70]
+lab('resource',[['模型参数量 · B',sizes,7],['训练 tokens · B',[20,100,1000],100],['GPU 数量',[1,8,64,512],8],['假设 MFU · %','min=10 max=70 step=5',40]],(n,d,p,m)=>{
+let hours=6*n*d*1e18/(989e12*m/100)/3600
+return table(['项目','估算值'],[['训练时间',fmt(hours/p/24)+' 天'],['训练状态合计',n*16+' GB'],['理想全分片后每卡',fmt(n*16/p)+' GB'],['总 GPU·h',fmt(hours)]])})
+const ops=['Broadcast','Scatter','Gather','Reduce','AllGather','AllReduce','ReduceScatter','All-to-All'],ranks=[0,1,2,3]
+lab('ops',[['Collective',ops,'AllReduce']],op=>{
+let i=ops.indexOf(op),matrix=ranks.map(r=>ranks.map(k=>4*r+k+1)),sums=ranks.map(k=>28+4*k)
+let rows=ranks.map(r=>{
+ let one=[r+1],a=matrix[r],b=one,empty=[]
+ switch(i){case 0:a=r?empty:[1];b=[1];break;case 1:a=r?empty:matrix[0];break;case 2:a=one;b=r?empty:matrix[0];break;case 3:a=one;b=r?empty:[10];break;case 4:a=one;b=matrix[0];break;case 5:b=sums;break;case 6:b=[sums[r]];break;case 7:b=matrix.map(v=>v[r])}
+ return ['R'+r,a.join('　')||'—',b.join('　')||'—']})
+return table(['Rank','通信前','通信后'],rows)+'<p>'+['Rank 0 把同一个值交给所有人。','Rank 0 把四个值分别发给四个进程。','只有 Rank 0 得到拼接结果。','只有 Rank 0 得到求和结果。','四个进程都得到按 rank 排列的完整向量。','每一列分别求和，四个进程拿到同一个完整结果。','每个进程只拿到全局和的一列。','第 j 列交给 Rank j，按发送者编号排成一行。'][i]+' 横线表示该端没有指定的有效输入或输出。</p>'})
+lab('ring',[['通信轮次 / 6','min=0 max=6 step=1',0]],t=>{
+let a=ranks.map(r=>ranks.map(c=>[r])),desc=''
+for(let j=0;j<t;j++){
+let old=a.map(v=>v.slice())
+for(let r of ranks){let k=(r-j+8)%4,to=(r+1)%4
+a[to][k]=j<3?old[r][k].concat(old[to][k]):old[r][k]
+if(!r)desc='这一轮，Rank 0 把 '+('ABCD'[k])+' 块发给 Rank 1。'+(j<3?'接收方加上自己的贡献。':'传过去的已经是完整的和。')
+}}
+return '<b>'+(!t?'初始状态':t<=3?'ReduceScatter · '+t+' / 3':'AllGather · '+(t-3)+' / 3')+'</b>'+table(['来源','A','B','C','D'],a.map((v,r)=>['R'+r,...v.map((l,k)=>l.length===4?chip('Σ',k):l.join('+'))]))+'<p>'+(desc||'每格的数字是贡献该块的 rank 编号。')+' Σ 表示已汇集全部四份贡献。环的方向为 0 → 1 → 2 → 3 → 0。</p>'})
+lab('time',[['GPU 数量',[2,8,64,256],8],['Tensor · MB','min=1 max=1024',128],['有效单向带宽 · GB/s',[25,50,200,450],50],['每轮延迟 · μs','min=1 max=20',5]],(p,s,b,l)=>{
+let a=2*(p-1)*l/1000,c=2*(p-1)/p*s/b
+return table(['启动延迟','传输时间','合计'],[[a.toFixed(3)+' ms',c.toFixed(4)+' ms',(a+c).toFixed(4)+' ms']])})
+lab('zero',[['参数量 · B',sizes,7],['GPU 数量',[2,4,8,64],8]],(n,p)=>table(['每卡 GB','参数','梯度','主权重与状态','合计'],['DDP','ZeRO-1','ZeRO-2','ZeRO-3'].map((v,k)=>{let a=[2,2,12].map((x,j)=>n*x/(k+j>=3?p:1));return [v,...a.map(fmt),fmt(a.reduce((x,y)=>x+y))]})))
+lab('split',[['切分方式',['Column Parallel','Row Parallel'],'Column Parallel']],op=>{
+let bycol=op.startsWith('Column')
+return '<div class="array">'+ranks.map(r=>ranks.map(c=>chip(4*r+c+1,Math.floor((bycol?c:r)/2))).join('')).join('<br>')+'</div><p>绿色为 GPU 0，蓝色为 GPU 1。示例取 D = H = 4。</p><p>'+(bycol?'每卡保存 4 × 2 的权重。两张卡分别算两列输出，按列拼起来得到 Y。':'每卡保存 2 × 4 的权重，各读取 X 的两列。两份输出都有四列，对应位置相加得到 Y。')+'</p>'})
+lab('tp',[['Transformer 层数','min=8 max=96 step=8',32],['Hidden dimension',[1024,4096,8192],4096],['Microbatch tokens',[1024,8192,32768],8192],['TP degree',[2,4,8],8]],(l,d,t,p)=>{
+let a=4*l*2*(p-1)/p*d*t*2
+return table(['每个 microbatch','结果'],[['AllReduce 次数',4*l],['每卡发送',fmt(a/2**30)+' GiB'],['450 GB/s',fmt(a/450e6)+' ms'],['50 GB/s',fmt(a/50e6)+' ms']])+'<p>假设每层前向和反向共四次 Ring AllReduce，使用 BF16，忽略启动延迟与通信重叠。</p>'})
+lab('pipe',[['Pipeline stages',[2,4,8],4],['Microbatches',[1,2,4,8,16],4]],(p,m)=>{
+let t=m+p-1,u=m/t
+return '<p>理想利用率 <b>'+(100*u).toFixed(1)+'%</b>　Bubble <b>'+(100*(1-u)).toFixed(1)+'%</b></p><div class="wrap"><div class="timeline" style="grid-template-columns:55px repeat('+t+',minmax(23px,1fr))">'+Array.from({length:p},(_,r)=>'<span>GPU '+r+'</span>'+Array.from({length:t},(_,j)=>j>=r&&j-r<m?chip(j-r+1,(j-r)%4):'<i></i>').join('')).join('')+'</div></div><p>从左往右读时间。数字表示 microbatch 编号，空格是等待。共 '+t+' 个时间格，每个 stage 工作 '+m+' 格。</p>'})
+
+;(()=>{const loss=(n,d)=>1.69+406.4/n**.34+410.7/d**.28
+const fmt=x=>!Number.isFinite(x)?'超出范围':x&& (Math.abs(x)<.0001||Math.abs(x)>1e9)?x.toExponential(3):(+x.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:8})
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const tb=(h,rs)=>'<div class="wrap"><table>'+[h,...rs].map(r=>'<tr>'+r.map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')+'</table></div>'
+const met=xs=>tb(['观察量','当前值'],xs.map(([k,v])=>[k,typeof v==='number'?fmt(v):v]))
+function plot(fs,x0,x1,keys,caption){
+ let data=fs.map(f=>Array.from({length:81},(_,i)=>f(x0+i*(x1-x0)/80))),lo=Math.min(...data.flat()),hi=Math.max(...data.flat()),colors=['#148272','#c26733','#597cc2']
+ return '<svg viewBox="0 0 560 210" role="img" aria-label="'+caption+'"><path d="M84 14V178H538" fill="none" stroke="var(--quiet)"/>'+data.map((v,k)=>'<polyline fill="none" stroke="'+colors[k]+'" stroke-width="3" points="'+v.map((y,j)=>(84+454*j/80)+','+(175-155*(y-lo)/(hi-lo||1))).join(' ')+'"/>').join('')+'<text x="4" y="24">'+fmt(hi)+'</text><text x="4" y="172">'+fmt(lo)+'</text><text x="85" y="199">'+fmt(x0)+'</text><text x="535" y="199" text-anchor="end">'+fmt(x1)+'</text></svg><div>'+keys.map((x,i)=>'<span style="color:'+colors[i]+'">━ '+x+'</span>').join('　')+'</div><small>'+caption+'</small>'
+}
+function sim(id,fn){
+ let el=document.getElementById(id),out=el.querySelector('.answer'),c=[...el.querySelectorAll('input,textarea')],init=c.map(i=>i.value)
+ function calc(){let v=c.map(i=>{if(i.type==='range')i.previousElementSibling.textContent=i.value;return i.tagName==='TEXTAREA'?i.value:+i.value})
+ out.innerHTML=c.some(i=>!i.validity.valid||!i.value.trim())?'请填入有效数值或文本。':fn(...v)}
+ el.oninput=calc;el.querySelector('button').onclick=()=>{c.forEach((i,j)=>i.value=init[j]);calc()};calc()
+}
+function demo(k,a,b,c,d){
+ let p='',m=[],seq=n=>Array.from({length:n},(_,i)=>i),str=v=>v.map(fmt).join('　'),vec=f=>str([1,2,3,4].map(v=>f(v))),sq=Math.sqrt
+ switch(k){
+ case 'quant':{
+ let dx=a*Math.floor(c/a+.5000001),dy=a*Math.floor(d/a+.5000001),z=245/Math.max(1,b*c,b*dx,b*d,b*dy)
+ let line=(x,y,col,dash)=>'<path d="M35 290L'+(35+x*b*z)+' '+(290-y*b*z)+'" stroke="'+col+'" fill="none" stroke-width="3" stroke-dasharray="'+dash+'"/><circle cx="'+(35+x*b*z)+'" cy="'+(290-y*b*z)+'" r="4" fill="'+col+'"/>'
+ p='<svg role="img" aria-label="真实轨迹与量化重建轨迹" viewBox="0 0 500 320"><path d="M35 23V290H298" stroke="var(--quiet)" fill="none"/>'+line(c,d,'var(--accent)','0')+line(dx,dy,'var(--red)','6 3')+'<text x="309" y="111" fill="var(--accent)">实线　真实位移</text><text x="309" y="147" fill="var(--red)">虚线　量化重建</text><text x="37" y="309">向前 →</text><text x="12" y="17">横移 ↑</text></svg>'
+ m=[['重建的每步位移 · 米','('+fmt(dx)+', '+fmt(dy)+')'],['向前偏差 · 米',b*(dx-c)],['横移偏差 · 米',b*(dy-d)],['终点误差 · 米',b*Math.hypot(dx-c,dy-d)]];break}
+
+ case 'bpe':{let v=[[97,98,97,98,97,98,97,98,97,99],[256,256,256,256,97,99],[257,257,97,99],[258,97,99]][a]
+ p='<p>'+v.join(' · ')+'</p>';m=[['序列长度',v.length],['词表大小',256+a],['压缩倍数',10/v.length]];break}
+ case 'sft':return tb(['输入片段','用户消息','助手角色','回答内容','结束符'],[['目标数',0,0,a,1],['计分','忽略','忽略','计入','计入']])+'这里示范一种包含结束符的训练约定。'
+ case 'stride':return tb(['Shape','Stride','逻辑行'],[a?['[3,2]','[1,3]','[1,4]　[2,5]　[3,6]']:['[2,3]','[3,1]','[1,2,3]　[4,5,6]']])+'底层存储始终是 1, 2, 3, 4, 5, 6。'
+ case 'roof':p=plot([x=>Math.min(x*c,b)],0,800,['TFLOP/s 上限'],'横轴为 FLOPs/byte。折点是峰值算力与带宽之比。');m=[['折点',b/c],['当前上界 · TFLOP/s',Math.min(a*c,b)],['当前瓶颈',a*c<b?'带宽':'算力']];break
+ case 'norm':return tb(['向量','各通道的值'],[['x',vec(v=>b*v+a)],['LayerNorm',vec(v=>(v-2.5)/sq(1.25))],['RMSNorm',vec(v=>(v*b+a)/sq(7.5*b*b+5*b*a+a*a))]])+'取 x = [1,2,3,4] × 缩放倍数 + 偏移，忽略 ε。'
+ case 'act':{let f=[x=>Math.max(0,x),x=>.5*x*(1+Math.tanh(sq(2/Math.PI)*(x+.044715*x**3))),x=>x/(1+Math.exp(-x))],n=['ReLU','GELU','SiLU']
+ return plot(f,-5,5,n,'函数值曲线。下表用中心差分近似导数。')+tb(['函数','值','梯度'],f.map((g,i)=>[n[i],fmt(g(a)),!i&&!a?'不可导':fmt((g(a+.00001)-g(a-.00001))/.00002)]))}
+ case 'systolic':return tb(['行 / 列',0,1,2,3],seq(4).map(i=>[i,...seq(4).map(j=>{let t=a-1-i-j;return t<0||t>=4?'·':'k='+t})]))+'标为 k 的单元正在将 A[i,k] × B[k,j] 加到 C[i,j]。'
+ case 'tile':return '<p>对左上角的输出块 C[0:2,0:2]，本轮加上</p><b>A[0:2,'+(2*a-2)+':'+2*a+'] × B['+(2*a-2)+':'+2*a+',0:2]</b><p>已经完成 '+a+' / 4 轮。每个输出元素累加了 '+a*2+' 项。</p>'
+ case 'bank':{let banks=seq(32).map(i=>i*a%32);return '按线程编号排列的 bank<br>'+banks.join(' · ')+met([['命中 bank 数',new Set(banks).size],['冲突倍数',32/new Set(banks).size]])}
+ case 'overlap':{let t=Math.min(a,b)*c/100;m=[['串行 · ms',a+b],['重叠后 · ms',a+b-t],['加速倍数',(a+b)/(a+b-t)]];p='<div class="track"><b style="width:'+100*a/(a+b)+'%">计算</b><b style="background:#99603c;margin-left:'+100*(a-t)/(a+b)+'%;width:'+100*b/(a+b)+'%">通信</b></div>';break}
+ case 'mask':return tb(['offset','可访问','操作'],seq(4).map(i=>[4*a+i,4*a+i<10?'True':'False',4*a+i<10?'读写':'屏蔽']))
+ case 'sp':{let x=a*b*4096*32/2**30,y=d*5*32*a/4096;m=[['无 TP · GiB',x*(34+y)],['TP · GiB',x*(10+(24+y)/c)],['TP + SP · GiB',x*(34+y)/c]];break}
+ case 'ra':return tb(['设备','常驻查询','本轮到达','需计算的键块'],seq(4).map(i=>['GPU '+i,'Q'+i,'KV'+((i-a+4)%4),(i-a+4)%4>i?'因果遮罩跳过':'参与计算']))+'每轮沿 0 → 1 → 2 → 3 → 0 轮转一块 KV。'
+ case 'causal':return tb(['设备','可见的 Q-K 对数'],seq(4).map(i=>[i,fmt(i*a*a+a*(a+1)/2)]))
+ case 'power':p=plot([x=>b?Math.log10(10)-a*x:10*x**(-a)],b?0:1,b?3:100,['Excess loss'],b?'两轴均取以 10 为底的对数。':'横轴为相对规模，纵轴为 10x⁻ᵅ。');m=[['扩大十倍后的降幅 · %',100*(1-10**(-a))],['减半所需规模倍数',2**(1/a)]];break
+ case 'mean':p=plot([x=>Math.exp(-x*x*a/2)],-2,2,['相对密度'],'正态总体，σ² = 1，曲线峰值统一设为 1。');m=[['MSE',1/a],['RMSE',1/sq(a)]];break
+ case 'cross':return plot([x=>10**(-a*x),x=>1.7*10**(-b*x)],0,4,['A','B'],'横轴为相对规模的 log₁₀，初始误差取 1 与 1.7。')
+ case 'iso':{let C=10**a,N=(.34*406.4/(.28*410.7)*(C/6)**.28)**(1/.62),D=C/(6*N)
+ p=plot([x=>loss(N*2**x,D/2**x)],-4,4,['预测 loss'],'横轴为模型大小相对最优规模的 log₂，固定 C ≈ 6ND。');m=[['最优 N · B',N/1e9],['当前 N · B',N*b/1e9],['当前 D · B',D/b/1e9],['当前 loss',loss(N*b,D/b)],['最优 loss',loss(N,D)]];break}
+ case 'wsd':{let v=seq(a).map(i=>100*b**i),t=v.reduce((x,y)=>x+y),s=v[a-1]*(1-c/100)+t*c/100;m=[['各终点 · 步',str(v)],['独立训练',t],['共享稳定主线',s],['节约比例 · %',100*(1-s/t)]];break}
+ case 'ellipse':return '<svg viewBox="0 0 480 200"><circle cx="100" cy="100" r="51" fill="var(--tint)" stroke="var(--accent)"/><text x="205" y="105">→</text><ellipse cx="350" cy="100" rx="'+a*18+'" ry="'+b*18+'" fill="var(--tint)" stroke="var(--accent)"/></svg>左图为单位圆，右图按轴比单独缩放。'+met([['条件数',Math.max(a,b)/Math.min(a,b)]])
+ case 'orth':return tb(['奇异值','第一项','第二项','第三项'],[['原矩阵',3,1,.1],['当前矩阵',...a?[1,1,1]:[3,1,.1]]])
+ case 'newton':{let x=a;return tb(['迭代','σ'],seq(b+1).map(t=>{if(t)x=(3*x-x**3)/2;return[t,fmt(x)]}))}
+ case 'length':return tb(['候选','目标概率','得分'],[['A','0.4',fmt(Math.log(.4))],['B','0.6 × 0.6',fmt(Math.log(.6)*(a?1:2))]])+'得分最高的候选为 '+(a?'B':'A')+'。'
+ case 'bloom':{let v=seq(10).map(i=>+(!!((a&&[1,3,6].includes(i))||(b&&[2,4,7].includes(i)))));return 'A 置位 1、3、6，B 置位 2、4、7。位图从 0 开始。<p>'+v.join('　')+'</p>查询 C 的位置 1、4、6。'+(v[1]*v[4]*v[6]?'全部为 1，出现假阳性。':'含有 0，确定不存在。')}
+ case 'shingle':case 'jacc':{let f=s=>{let t=s.trim().split(/\s+/);return new Set(seq(Math.max(0,t.length-a+1)).map(i=>t.slice(i,i+a).join(' ')))},A=f(b||'the cat sat on the mat'),B=f(c||''),I=[...A].filter(x=>B.has(x)).length,U=A.size+B.size-I
+ let show=(s,t)=>[...s].map(v=>t.has(v)?'<b>'+esc(v)+'</b>':esc(v)).join(' / ')
+ return k==='shingle'?show(A,B)+'　不同片段数 '+A.size:'A　'+show(A,B)+'<br>B　'+show(B,A)+'<p>交集 '+I+'，并集 '+U+'。'+(U?'Jaccard = '+fmt(I/U):'没有生成片段，请减小 k。')+'</p>'}
+ }
+ return p+met(m)
+}
+
+sim('avddp',(a,b,c,d,e)=>met([['每卡等权',(c+d)/2],['每个目标等权',(a*c+b*d)/(a+b)],['卡 1 占总目标百分比',100*b/(a+b)]]))
+})();
+})()</script><script>(()=>{const $=x=>document.querySelector(x),all=x=>[...document.querySelectorAll(x)],root=document.documentElement;
+window.addEventListener('beforeprint',()=>{for(const n of all('details:not([open])')){n.dataset.printOpen='1';n.open=true}});window.addEventListener('afterprint',()=>{for(const n of all('details[data-print-open]')){n.open=false;delete n.dataset.printOpen}});
+all('.program>button').forEach(b=>b.onclick=async()=>{let p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='已复制'}catch{getSelection().selectAllChildren(p);b.textContent=document.execCommand('copy')?'已复制':'已选中，请复制'}})
+for(let panel of all('aside:not(.lab)')){
+let fields=[...panel.querySelectorAll('input,select')],init=fields.map(e=>e.value),out=panel.querySelector('output')
+function update(){
+let x=fields.map(e=>+e.value);out.textContent='请检查输入，长度和批量须为正整数，接受率范围为 0–100%。'
+if(fields.some((e,i)=>!e.value||x[i]<0||!Number.isFinite(x[i])||x[i]>1e10))return
+let f=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:3})
+if(panel.id==='calc'){
+let [B,S,K,n,w,c,h,b]=x;if(!B||!S||!w||!c||!Number.isInteger(B)||!Number.isInteger(S))return
+n=n||(2*32000*5120+40*(3*5120*13824+2*5120*128*(40+K)))/1e9
+let A=n*h/8,m=2*40*K*128*S*b/8/1e9,M=A+B*m,t=M/w
+out.innerHTML='参数 '+f(n)+' B（十亿） · 权重 '+f(A)+' GB · KV '+f(B*m)+' GB<br>总占用 <b>'+f(M)+' GB</b>　'+(M>c?'超出容量，以下仅为假设值':'未超容量，尚未预留工作区')+'<br>最多 '+Math.max(0,Math.floor((c-A)/m))+' 条 · 单步 '+f(t)+' ms<br>单人 '+f(1000/t)+' token/s · 全卡 <b>'+f(1000*B/t)+' token/s</b><br>每人至少 50 token/s 时，容量与带宽合计最多允许 <b>'+Math.max(0,Math.floor((Math.min(c,20*w)-A)/m))+' 人</b>'
+}else{
+let [k,a,d,v,t,r]=x;if(!Number.isInteger(k)||!k||a>100||!v||!t)return
+let y=a===100?k+1:(1-(a/100)**(k+1))/(1-a/100),ms=(k*d+v+r)/y
+out.textContent='平均提交 '+f(y)+' 词 / 轮　·　每词 '+f(ms)+' ms　·　相对速度 '+f(t/ms)+' ×（低于 1 表示变慢）'
+}}
+panel.oninput=update;panel.querySelector('button').onclick=()=>{fields.forEach((e,i)=>e.value=init[i]);update()};update()}
+
+function lab(id,fn,valid){
+let panel=document.getElementById(id);if(!panel)return
+let fields=[...panel.querySelectorAll('input')],out=panel.querySelector('output'),bars=panel.querySelector('.bars'),sel=panel.querySelector('select'),labels=fields.map(x=>x.parentElement.textContent)
+let fmt=n=>Math.abs(n)>1e10||(n!==0&&Math.abs(n)<.0001)?n.toExponential(3):n.toLocaleString('zh-CN',{maximumFractionDigits:5})
+function calc(){
+let v=fields.map(x=>+x.value);out.textContent='请检查数值范围，数量取正整数，比例不超过 100%。';bars.replaceChildren()
+if(fields.some(x=>!x.value||!x.checkValidity()))return
+if(!valid(...v)){out.textContent=({lab4:'每次激活的专家数不能超过专家总数。',lab6:'拆分流量至少含读与写两份。',lab11:'退火阶段须短于总预算。',lab103:'每头宽度需为偶数，平面编号不能超过其一半。',lab109:'服务已用尽预算，请增大总计算或降低服务开销。',lab212:'准确率差不能大于不一致比例。',lab113:'没有保留下来的文档，比例无定义。',lab114:'未选出任何文档，精确率无定义。',lab216:'有效位置不能超过槽位数乘以总步数。',lab118:'深度请设置在 1 至 1000 之间。',lab218:'在给定假设下不会出现该失败记录，请更改命中率或成功率。',lab213:'两组都没有合格文档，召回率无定义。',lab219:'依赖链时长不能超过给定三项串行总时长。'})[id]||'请检查输入组合。';return}
+let rows=fn(...v);if(rows.some(x=>!Number.isFinite(x[1]))){out.textContent='结果超出数值范围，请缩小输入。';return}
+out.innerHTML=rows.map(([l,n])=>'<div><span>'+l+'</span><b>'+fmt(n)+'</b></div>').join('')
+let j=+sel.value,axis=+panel.querySelector('.axis').value,sets=[]
+for(let f of [.25,.5,1,1.5,2]){let p=v.slice();p[axis]=fields[axis].step==='1'?Math.max(1,Math.round(v[axis]*f)):v[axis]*f
+if(p[axis]>+fields[axis].max||!valid(...p)||sets.some(i=>i[0]===p[axis]))continue
+let y=fn(...p)[j][1];if(Number.isFinite(y))sets.push([p[axis],y])}
+let max=Math.max(...sets.map(x=>Math.abs(x[1])),1e-20);for(let [k,n] of sets){let row=document.createElement('div');row.innerHTML=labels[axis]+' '+fmt(k)+'　→　<span>'+fmt(n)+'</span><i style="width:'+100*Math.abs(n)/max+'%;opacity:'+(k===v[axis]?1:.4)+'"></i>';bars.append(row)}
+}
+panel.oninput=calc;panel.querySelector('button').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);panel.querySelectorAll('select').forEach(e=>e.selectedIndex=0);calc()};calc()}
+for(let w of all('.bench')){
+let tab=w.querySelector('select'),steps=JSON.parse(w.dataset.points),cards=[...w.querySelectorAll('.trace')],buttons=w.querySelectorAll('button')
+function draw(j){
+ tab.selectedIndex=j;buttons[0].disabled=j===0;buttons[1].disabled=j===steps.length-1;
+ cards.forEach((card,k)=>{card.querySelector('b').textContent=steps[j][k+1];card.querySelectorAll('circle').forEach((c,i)=>{c.classList.toggle('pin',i===j);c.setAttribute('r',i===j?7:4)})})
+}
+tab.onchange=()=>draw(tab.selectedIndex);buttons.forEach((el,k)=>el.onclick=()=>draw(tab.selectedIndex+(k?1:-1)))
+for(let chart of w.querySelectorAll('svg'))chart.onclick=e=>{let bounds=chart.getBoundingClientRect(),v=((e.clientX-bounds.left)*580/bounds.width-116)/424;draw(Math.max(0,Math.min(steps.length-1,Math.round(v*(steps.length-1)))))}
+draw(Math.floor((steps.length-1)/2))
+}
+lab('lab1',(a,b,c,d)=>[['训练位置（百万）',a/b],['嵌入参数（百万）',c*d/1e6],['词表投影（TFLOPs）',2*a*c*d/b/1e6]],(a,b,c,d)=>true);
+lab('lab101',(a,b,c,d)=>[['完整分数表 MiB',2*a*c/1048576],['按位置分块 MiB',2*Math.min(a/d,1)*d*c/1048576],['投影 GFLOPs',2*a*b*c/1e9],['共享词表权重 MiB',2*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab2',(a,b,c,d)=>[['训练状态 GB',16*a/1000],['单层概率 GB',2*b*c*c*d/1e9],['八层与状态 GB',16*a/1000+16*b*c*c*d/1e9]],(a,b,c,d)=>true);
+lab('lab102',(a,b,c,d)=>[['全部激活 GiB',a*c/1024],['分段激活 GiB',(Math.ceil(a/b)+Math.min(a,b))*c/1024],['分段总量 GiB',d+(Math.ceil(a/b)+Math.min(a,b))*c/1024]],(a,b,c,d)=>true);
+lab('lab3',(a,b,c,d)=>[['每层前馈参数',3*a*b],['每层标准注意力参数',4*a*a],['共享词表总参数（百万）',(c*(3*a*b+4*a*a)+a*d)/1e6]],(a,b,c,d)=>true);
+lab('lab103',(a,b,c,d)=>[['角频率',b**(-2*(c-1)/a)],['周期位置数',2*Math.PI*b**(2*(c-1)/a)],['相位差弧度',d*b**(-2*(c-1)/a)],['同向单位向量点积',Math.cos(d*b**(-2*(c-1)/a))]],(a,b,c,d)=>a%2===0 && c<=a/2);
+lab('lab4',(a,b,c,d)=>[['路由专家总量（百万）',a*c],['每词激活（百万）',b*c],['平均分派行数每专家',d*b/a]],(a,b,c,d)=>a>=b);
+lab('lab104',(a,b,c,d)=>[['递推状态 KiB',4*a*(b+1)*d/1024],['窗口缓存 KiB',2*(a+b)*c*d/1024],['容量相等的窗口',2*a*(b+1)/(a+b)]],(a,b,c,d)=>true);
+lab('lab5',(a,b,c,d)=>[['算术强度',c/d],['算力时间 ms',c/a],['带宽时间 ms',d/b],['理想下界 ms',Math.max(c/a,d/b)]],(a,b,c,d)=>true);
+lab('lab105',(a,b,c,d)=>[['拆分流量 MB',7*a*a*b/1e6],['融合流量 MB',2*a*a*b/1e6],['串行拆分微秒',3*d+7*a*a*b/(c*1000)],['串行融合微秒',d+2*a*a*b/(c*1000)]],(a,b,c,d)=>true);
+lab('lab6',(a,b,c,d)=>[['拆分流量 MB',a*b*d],['融合流量 MB',2*a*b],['理想节约 ms',a*b*(d-2)/c]],(a,b,c,d)=>d>=2);
+lab('lab106',(a,b,c,d)=>[['二次幂块宽',2**Math.ceil(Math.log2(a))],['有效槽百分比',100*a/(2**Math.ceil(Math.log2(a)))],['每线程平均槽位',2**Math.ceil(Math.log2(a))/(32*d)],['理想输入输出 MiB',2*a*b*c/1048576]],(a,b,c,d)=>true);
+lab('lab7',(a,b,c,d)=>[['每卡发送 MB',2*(a-1)*b/a],['延迟项 ms',2*(a-1)*d/1000],['总时间 ms',2*(a-1)*(d/1000+b/a/c)]],(a,b,c,d)=>true);
+lab('lab107',(a,b,c,d)=>[['算法 GB每秒',1000*b/c],['环归一化 GB每秒',2000*(a-1)*b/(a*c)],['每卡发送 GB',2*(a-1)*b/a],['固定延迟毫秒',2*(a-1)*d/1000]],(a,b,c,d)=>true);
+lab('lab8',(a,b,c,d)=>[['完整复制 GB',16*a+c+d],['阶段一 GB',(4+12/b)*a+c+d],['阶段二 GB',(2+14/b)*a+c+d],['全分片 GB',16*a/b+c+d]],(a,b,c,d)=>true);
+lab('lab108',(a,b,c,d)=>[['临界本地位置',1000*a/b],['完整块计算 ms',4*c*c*d/(a*1e9)],['单块传输 ms',4*c*d/(b*1e6)],['两者可重叠后 ms',Math.max(4*c*c*d/(a*1e9),4*c*d/(b*1e6))]],(a,b,c,d)=>true);
+lab('lab9',(a,b,c,d)=>[['参数扩大倍数',a**(c/(b+c))],['数据扩大倍数',a**(b/(b+c))],['新参数十亿',d*a**(c/(b+c))]],(a,b,c,d)=>true);
+lab('lab109',(a,b,c,d)=>[['推理支出',2*b*c],['可训练位置十亿',(a-2*b*c)/(6*c)],['剩余训练预算百分数',100*(1-2*b*c/a)]],(a,b,c,d)=>a>2*b*c);
+lab('lab11',(a,b,c,d)=>[['独立训练',a+b+c],['复用后成本',Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100],['节约百分比',100*(1-(Math.max(a,b,c)*(1-d/100)+(a+b+c)*d/100)/(a+b+c))]],(a,b,c,d)=>d<100);
+lab('lab111',(a,b,c,d)=>[['总更新步数',Math.ceil(1000*a/b)],['预热占比百分数',100*c/Math.ceil(1000*a/b)],['总训练分钟',Math.ceil(1000*a/b)*d/60000],['每秒位置',1e6*b/d]],(a,b,c,d)=>true);
+lab('lab211',(a,b,c,d)=>[['估算噪声尺度',a*c/b],['批量相对临界倍数',d*b/(a*c)],['二次模型相对进展 %',100*d/(d+a*c/b)]],(a,b,c,d)=>true);
+lab('lab12',(a,b,c,d)=>[['平均损失',a/b],['perplexity',Math.exp(a/b)],['每字节比特',a/c/Math.LN2]],(a,b,c,d)=>true);
+lab('lab112',(a,b,c,d)=>[['甲准确率百分数',40+0.5*a],['乙准确率百分数',65+0.2*a],['甲预期损失',b*(a/100*.10*c+(1-a/100)*.60*d)],['乙预期损失',b*(a/100*.15*c+(1-a/100)*.35*d)]],(a,b,c,d)=>true);
+lab('lab212',(a,b,c,d)=>[['标准误百分点',100*Math.sqrt((b/100-(c/100)**2)/a)],['正态近似半宽百分点',196*Math.sqrt((b/100-(c/100)**2)/a)],['估计所需题数',Math.ceil(1.96**2*(b/100-(c/100)**2)/(d/100)**2)]],(a,b,c,d)=>c<=b);
+lab('lab13',(a,b,c,d)=>[['长文篇数占比 %',100*a/(a+c)],['长文 token 占比 %',100*a*b/(a*b+c*d)],['截到128后占比 %',100*a*Math.min(b,128)/(a*Math.min(b,128)+c*Math.min(d,128))]],(a,b,c,d)=>true);
+lab('lab113',(a,b,c,d)=>[['预计保留技术文档',d*a*b/10000],['预计保留其他文档',d*(100-a)*c/10000],['保留后技术占比百分数',100*a*b/(a*b+(100-a)*c)]],(a,b,c,d)=>a*b+(100-a)*c>0);
+lab('lab213',(a,b,c,d)=>[['合格保留万篇',a*c/100],['漏掉合格万篇',b*d/100],['原始总体合格率 %',100*(a*c+b*d)/(100*(a+b))],['估算召回率 %',100*a*c/(a*c+b*d)]],(a,b,c,d)=>a*c+b*d>0);
+lab('lab14',(a,b,c,d)=>[['候选概率 %',100*(1-(1-(a/100)**c)**b)],['签名长度',b*c],['全部配对数',d*(d-1)/2]],(a,b,c,d)=>true);
+lab('lab114',(a,b,c,d)=>[['合格保留',a*b*c/10000],['误收数量',a*(100-b)*d/10000],['保留中合格百分数',100*b*c/(b*c+(100-b)*d)]],(a,b,c,d)=>b*c+(100-b)*d>0);
+lab('lab214',(a,b,c,d)=>[['大模型遍数',a*b/(100*c)],['直接缩小的遍数',a*b/(100*c*d)],['同步缩小后的库容量 M',1000*c/d],['同步缩小的遍数',(a/d)*b/100/(c/d)]],(a,b,c,d)=>true);
+lab('lab15',(a,b,c,d)=>[['相对偏好分数',c*Math.log(a/b)],['预测胜率 %',100/(1+(b/a)**c)],['DPO 损失',Math.log1p((b/a)**c)]],(a,b,c,d)=>true);
+lab('lab115',(a,b,c,d)=>[['全局逐位置损失',(a*b+c*d)/(a+c)],['等批次权重损失',(b+d)/2],['第一批位置权重百分数',100*a/(a+c)]],(a,b,c,d)=>true);
+lab('lab215',(a,b,c,d)=>[['短答总对数提升',a*Math.log(c)],['长答总对数提升',b*Math.log(d)],['总和差',a*Math.log(c)-b*Math.log(d)],['均值差',Math.log(c)-Math.log(d)]],(a,b,c,d)=>true);
+lab('lab16',(a,b,c,d)=>[['至少答对一次 %',100*(1-(1-a/100)**b)],['混合组比例 %',100*(1-(1-a/100)**b-(a/100)**b)],['生成 token 总数',b*c*d]],(a,b,c,d)=>true);
+lab('lab116',(a,b,c,d)=>[['真梯度',a/100*(1-a/100)],['成功时估计',(1-b/100)*(1-a/100)],['失败时估计',a*b/10000],['梯度方差',a/100*(1-a/100)*(1-b/100-a/100)**2]],(a,b,c,d)=>true);
+lab('lab216',(a,b,c,d)=>[['槽位利用百分数',100*c/(a*b)],['批时间秒',b*d/1000],['有效位置每秒',1000*c/(b*d)],['空置槽位步数',a*b-c]],(a,b,c,d)=>c<=a*b);
+lab('lab17',(a,b,c,d)=>[['补边后图块数',Math.ceil(a/c)*Math.ceil(b/c)],['二乘二合并后',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))],['合并后总位置',Math.ceil(a/(2*c))*Math.ceil(b/(2*c))+d]],(a,b,c,d)=>true);
+lab('lab117',(a,b,c,d)=>[['正样本概率百分数',100/(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))],['近邻概率百分数',100/(1+Math.exp((a-b)/d)+Math.exp((c-b)/d))],['损失',Math.log(1+Math.exp((b-a)/d)+Math.exp((c-a)/d))]],(a,b,c,d)=>true);
+lab('lab217',(a,b,c,d)=>[['长样本逐位置占比 %',100*b/(a+b)],['长样本平方根占比 %',100*Math.sqrt(b)/(Math.sqrt(a)+Math.sqrt(b))],['逐样本占比 %',50]],(a,b,c,d)=>true);
+lab('lab18',(a,b,c,d)=>[['成功率 %',100*(1-(1-a/100)**b)],['平均执行次数',(1-(1-a/100)**b)/(a/100)],['平均串行秒数',c*(1-(1-a/100)**b)/(a/100)]],(a,b,c,d)=>true);
+lab('lab118',(a,b,c,d)=>[['完整树节点',a===1?b+1:(a**(b+1)-1)/(a-1)],['串行秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000],['仅按总工作量的理想秒数',(a===1?b+1:(a**(b+1)-1)/(a-1))*c/1000/d],['单路径依赖秒数',(b+1)*c/1000]],(a,b,c,d)=>a>=1 && b<=1000);
+lab('lab218',(a,b,c,d)=>[['前提已命中后验 %',100*a*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['继续一次成功率 %',a*b*(1-b/100)**c/(100-a+a*(1-b/100)**c)],['新路线首次成功率 %',a*b/100],['新路线首试每单位成功率 %',a*b/100/(1+d)]],(a,b,c,d)=>100-a+a*(1-b/100)**c>0);
+lab('lab19',(a,b,c,d)=>[['搬回 ms',1000*a/b],['命中时节省 ms',c-1000*a/b],['含一次必付移出后期望节省 ms',d/100*(c-1000*a/b)-1000*a/b]],(a,b,c,d)=>true);
+lab('lab119',(a,b,c,d)=>[['每秒完成任务',a/b],['每秒成功任务',a*c/(100*b)],['每度电成功任务',36*a*c/(b*d)],['每次尝试能耗焦耳',1000*d*b/a]],(a,b,c,d)=>true);
+lab('lab219',(a,b,c,d)=>[['顺序模型毫秒',a+b+c],['资源下界毫秒',Math.max(a,b,c)],['合并下界毫秒',Math.max(a,b,c,d)],['理想加速上限',(a+b+c)/Math.max(a,b,c,d)]],(a,b,c,d)=>d<=a+b+c);
+})()</script><script>
+(()=>{
+const ns='http://www.w3.org/2000/svg',els=[...document.querySelectorAll('figure.schema svg')],initial=els.map(s=>s.innerHTML),views=els.map(s=>s.getAttribute('viewBox')),small=matchMedia('(max-width:700px)')
+function render(){
+ els.forEach((s,i)=>{
+  s.innerHTML=initial[i];s.setAttribute('viewBox',views[i]);if(!small.matches)return;
+  const boxes=[...s.querySelectorAll('rect')],count=boxes.length,branch=views[i].endsWith('302')
+  let nodes=boxes.map(r=>[r,r.nextElementSibling,r.nextElementSibling.nextElementSibling])
+  s.replaceChildren()
+  let pos=branch?[0,1,2,3]:count==6?[0,1,2,5,4,3]:[0,1,2,3]
+  s.setAttribute('viewBox','0 0 340 '+(count*94-20))
+  for(let [row,j] of pos.entries()){
+   let [r,t,u]=nodes[j],y=2+row*94;
+   r.setAttribute('x',25);r.setAttribute('width',290);r.setAttribute('y',y)
+   for(let [a,v] of [[t,27],[u,53]]){a.setAttribute('x',170);a.setAttribute('y',y+v)}
+   s.append(r,t,u)
+   for(let a of [t,u])if(a.getComputedTextLength()>276){a.setAttribute('textLength',274);a.setAttribute('lengthAdjust','spacingAndGlyphs')}
+   if(row==0||branch)continue
+   let arrow=document.createElementNS(ns,'path')
+   arrow.setAttribute('d','M170 '+(y-24)+'v20m-5 -6 5 6 5 -6')
+   arrow.setAttribute('stroke',row>=3&&count==6?'var(--red)':'var(--a)');arrow.setAttribute('stroke-width','2');arrow.setAttribute('fill','none');s.append(arrow)
+  }
+  if(branch){let fork=document.createElementNS(ns,'path')
+  fork.setAttribute('d','M25 37H9V225H22m-5 -5 5 5 -5 5 M9 131H22m-5 -5 5 5 -5 5 M315 131H331V319H318m5 -5 -5 5 5 5 M315 225H331')
+  fork.setAttribute('fill','none');fork.setAttribute('stroke','var(--a)');fork.setAttribute('stroke-width','2.2');s.append(fork)}
+ })
+}
+small.addEventListener('change',render);render()
+})()
+</script>
+</body></html>
