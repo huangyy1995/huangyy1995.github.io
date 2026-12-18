@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf7ee">
+<meta name="description" content="从呼吸、声带和声道认识自己的歌声。通过男生侧面姿势和喉内示意图对照夹嗓时的变化，做体感实验，跟随可移调的琴声练习哼鸣、唇颤音和短句。">
+<title>声研室 · 唱歌发声指南（男声版）</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="titles.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="voice.css">
+<link rel="stylesheet" href="tension.css">
+<script defer src="atlas.js"></script>
+<script defer src="lesson.js"></script>
+<script defer src="studio.js"></script>
+<script defer src="tension.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6C8.5 3.8 5.5 3.7 2 4.8v14c3.5-1.2 6.5-1 10 1.1 3.5-2.1 6.5-2.3 10-1.1v-14C18.5 3.7 15.5 3.8 12 6Zm0 0v14"/></symbol>
+ <symbol id="icon-note" viewBox="0 0 24 24"><path d="M8 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2Zm0 0v18m3-13h6m-6 4h4M2 8h3m-3 8h3"/></symbol>
+ <symbol id="icon-play" viewBox="0 0 24 24"><path d="M6 4.9Q6 2.7 8 3.8L20 11Q21.7 12 20 13L8 20.2Q6 21.3 6 19.1Z" stroke="none" fill="currentColor"/></symbol>
+ <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" stroke="none" fill="currentColor"/></symbol>
+ <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+ <symbol id="icon-headset" viewBox="0 0 24 24"><path d="M3 16v-4.5a9 9 0 0 1 18 0V16M3 15a3 3 0 0 1 3-3h2v9H6a3 3 0 0 1-3-3Zm18 0a3 3 0 0 0-3-3h-2v9h2a3 3 0 0 0 3-3Z"/></symbol>
+ <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+ <symbol id="icon-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="icon-check" viewBox="0 0 24 24"><path d="M4 12.5 10 18 21 6"/></symbol>
+ <symbol id="icon-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 6.6v5.6l4 2.1"/></symbol>
+ <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+ <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+ <symbol id="icon-pen" viewBox="0 0 24 24"><path d="M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1 1-5Zm10-10 4 4"/></symbol>
+ <symbol id="icon-leaf" viewBox="0 0 24 24"><path d="M5 17C1 6 11 7 20 3c2 13-4 20-13 16M3 22l12-12"/></symbol>
+ <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 21C9 18.3 2 13.8 2 8.5c0-5 6.5-7.3 10-2.6 3.5-4.7 10-2.4 10 2.6 0 5.3-7 9.8-10 12.5Z"/></symbol>
+ <symbol id="icon-hand" viewBox="0 0 24 24"><path d="M8 12V6.2a1.6 1.6 0 1 1 3.2 0V11v-1.3a1.6 1.6 0 1 1 3.2 0V11a1.6 1.6 0 0 1 3.2 0v1.4a1.6 1.6 0 0 1 3.2 0V16q0 6-6 6h-2.4q-3 0-4.7-2.3l-4-5.6a1.8 1.8 0 0 1 2.6-2.3L8 13.4ZM4 7a5.6 5.6 0 1 1 11.2 0"/></symbol>
+ <symbol id="icon-music" viewBox="0 0 24 24"><path d="M9 17.5V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></symbol>
+ <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 11v5M12 7v.3"/></symbol>
+ <symbol id="icon-ear" viewBox="0 0 24 24"><path d="M5 10a7 7 0 1 1 13 3.5c-1.4 2.3-3.7 2.2-4.5 5.1A4.3 4.3 0 0 1 5 18M9 10a3 3 0 0 1 6 0c0 3.1-3 2.7-3 5"/></symbol>
+ <symbol id="icon-wave" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-12 2 3h3"/></symbol>
+ <symbol id="icon-air" viewBox="0 0 24 24"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h8a3 3 0 1 1-3 3"/></symbol>
+</defs>
+</svg>
+<a class="skip" href="#principle">跳到发声原理</a>
+<header class="header">
+ <div class="wrap bar">
+  <a href="#home" class="brand" aria-label="声研室首页"><img src="mark.svg" width="43" height="43" alt="">声研室</a>
+  <nav id="nav" aria-label="主导航">
+    <a href="#principle" class="current">发声原理</a><a href="#tension">夹嗓对照</a><a href="#sense">体感实验</a><a href="#practice">跟琴练声</a><a href="#questions">问题自查</a>
+  </nav>
+  <div class="bar-end"><button class="journal" data-journal><svg class="ic"><use href="#icon-note"/></svg>练习记录<span id="count" hidden></span></button><button id="menu" class="round mobile" aria-label="菜单" aria-expanded="false" aria-controls="nav"><svg class="ic"><use href="#icon-menu"/></svg></button></div>
+ </div>
+</header>
+<main id="home">
+<section class="intro">
+ <div class="wrap hero">
+   <div class="hero-text">
+    <div class="eyebrow"><i></i>声乐入门指南 · 男声版 <span>VOCAL BASICS</span></div>
+    <h1>从身体出发，<br>学会<em>轻松发声<svg viewBox="0 0 322 23" preserveAspectRatio="none" aria-hidden="true"><path d="M5 15C64 4 195-4 316 10Q321 12 310 12C161 5 90 11 6 20Q-3 20 5 15" fill="#ef8c4c"/><path d="M53 20Q174 8 273 15" fill="none" stroke="#ed8a48" stroke-width="2" stroke-linecap="round"/></svg></em></h1>
+    <p>看懂呼吸、声带和共鸣怎样配合，<br>从轻轻哼一个音，练到唱好一句歌。</p>
+    <div class="actions"><a class="btn primary" href="#principle"><svg class="ic"><use href="#icon-book"/></svg>开始学习</a><a class="btn outline" href="#practice"><svg class="ic"><use href="#icon-play"/></svg>跟琴练声</a></div>
+   </div>
+   <img class="singer" src="song.webp" alt="短发男生放松歌唱，音符随歌声流动" fetchpriority="high" width="1536" height="1024">
+ </div>
+</section>
+<section id="principle" class="chapter first">
+ <div class="wrap">
+  <div class="sec-head">
+    <h2>声音是怎么产生的？</h2>
+    <span class="hint"><svg class="ic"><use href="#icon-hand"/></svg>点击下方部位，探索发声原理</span>
+  </div>
+  <div id="systems" class="systems" role="group" aria-label="发声的三个环节"></div>
+  <div class="atlas" id="atlas"></div>
+  <details class="mechanism">
+    <summary>三个环节怎样配合？用一声「妈」串起来</summary>
+    <div class="mechanism-body">
+     <p>把手放在下肋两侧，轻轻说一声拖长的「mmmā」。你可以一次只观察一件事。</p>
+     <div class="pathway" role="img" aria-label="呼气提供压力与气流，声带振动产生有音高的声源，声道改变各频率的强弱，形成字音。声道还会反过来影响声带。">
+       <div><b>肺与呼吸肌</b><small>产生呼气压力</small></div><span>气流</span>
+       <div><b>喉内的声带</b><small>振动形成声源</small></div><span>声波</span>
+       <div><b>咽、口、鼻腔</b><small>改变各频率的强弱</small></div><span>辐射</span>
+       <div><b>听到「妈」</b><small>从鼻音过渡到元音</small></div>
+     </div>
+     <p>先闭唇哼 m，再张口接 a。呼气一直在继续，音高可以基本不变，听到的字音却换了。这就是<strong>声源–滤波器模型</strong>的直观例子。真实身体里还有反向影响。比如颤唇会改变声带上方的压力和声波反馈，有些人因此更容易起音。</p>
+     <p><strong>判断一次练习有没有用</strong>，先听开头是否平顺、句尾是否还有余量，再感受能否不加力地重复。声音可以有多种风格，别用某个部位是否发麻来打分。</p>
+    </div>
+  </details>
+ </div>
+</section>
+<section id="tension" class="chapter" aria-labelledby="tension-title">
+ <div class="wrap">
+  <div class="sec-head">
+   <h2 id="tension-title">夹嗓时，哪里变紧了？</h2>
+   <span class="hint"><svg class="ic"><use href="#icon-ear"/></svg>看图、听示例，不要故意夹嗓模仿</span>
+  </div>
+  <p class="t-intro">回想最近一次唱得费力的瞬间。是第一个字被顶出来，还是音越高，下巴越往上抬？先找自己能察觉的变化。</p>
+  <div id="compareChoices" class="tasks" role="group" aria-label="切换夹嗓对照图">
+   <button aria-controls="contrastPanel">喉内两侧</button><button aria-controls="contrastPanel">喉内前后</button><button aria-controls="contrastPanel">下巴和颈部</button><button aria-controls="contrastPanel">听起音</button>
+  </div>
+  <div id="contrastPanel">
+   <div class="compare-canvas">
+    <div class="compare-pair">
+     <figure class="reference-view">
+      <div class="compare-tag"><svg class="ic"><use href="#icon-check"/></svg><b id="regularTag">轻松发声</b></div>
+      <div id="baselineView"></div>
+      <figcaption id="baselineCaption"></figcaption>
+     </figure>
+     <figure class="effort-view">
+      <div class="compare-tag"><svg class="ic"><use href="#icon-info"/></svg><b id="pressedTag">可能的挤压</b></div>
+      <div id="tensionView"></div>
+      <figcaption id="tensionCaption"></figcaption>
+     </figure>
+    </div>
+    <div id="diagramKey" class="diagram-key"></div>
+    <div id="compareControl">
+     <button class="text-btn" id="motionDemo"><svg class="ic"><use href="#icon-play"/></svg>看变化</button>
+     <label class="compare-track"><span>起点</span><input type="range" min="0" max="100" value="100" id="compareSlider" aria-label="拖动查看右图从参考位置到示例位置的变化"><span>终点</span></label>
+    </div>
+    <div id="onsetControl" hidden>
+     <button data-tone="0"><svg class="ic"><use href="#icon-volume"/></svg>听平顺起音</button>
+     <button data-tone="1"><svg class="ic"><use href="#icon-volume"/></svg>听突然起音</button>
+    </div>
+   </div>
+   <article id="compareReading" aria-live="polite"></article>
+  </div>
+  <div class="release">
+   <div>
+    <h3>你在哪一刻开始夹嗓？</h3>
+    <p>先停下，恢复自然呼吸。等喉咙完全舒服、说话如常时，再选一个小动作试一次。</p>
+    <div id="whenTight" role="group" aria-label="选择发紧的时机">
+     <button aria-controls="releasePrompt">刚起音</button><button aria-controls="releasePrompt">哼转开口</button><button aria-controls="releasePrompt">音往上走</button><button aria-controls="releasePrompt">快唱完时</button>
+    </div>
+   </div>
+   <div id="releasePrompt" aria-live="polite"></div>
+  </div>
+  <p class="release-stop"><svg class="ic"><use href="#icon-heart"/></svg><span>一有紧、痛或沙哑就停练，别按压喉结或硬撑喉咙。经常发紧、说话也费力，或休息后仍不舒服，建议找耳鼻喉科或嗓音专科评估。<a href="#care">查看停练与就医提示</a></span></p>
+ </div>
+</section>
+<section id="sense" class="chapter tinted">
+ <div class="wrap">
+  <div class="sec-head"><h2>把感觉和声音对上</h2><span class="hint"><svg class="ic"><use href="#icon-ear"/></svg>每次只改变一个条件，再听差别</span></div>
+  <div class="lab-layout">
+    <div id="labs" role="group" aria-label="选择体感实验"></div>
+    <article id="experiment"></article>
+  </div>
+ </div>
+</section>
+<section id="practice" class="chapter">
+ <div class="wrap">
+  <div class="sec-head"><h2>跟琴练声</h2><button class="text-btn" id="routine"><svg class="ic"><use href="#icon-time"/></svg>第一次怎么练？</button></div>
+  <p class="before">先自然说一声「嗯」，再点主音试听，用加减号找到自己舒服的音高。男声也不必刻意压低。嗓子沙哑、疼痛或疲劳时先休息。</p>
+  <div id="tasks" class="tasks" role="group" aria-label="选择练习"></div>
+  <form id="lyricsForm" hidden>
+   <label for="lyricsInput">换成自己想唱的五个字</label>
+   <div class="lyric-line"><input id="lyricsInput" maxlength="30" autocomplete="off" placeholder="风轻轻吹过" aria-describedby="lyricsHelp"><button class="btn primary" type="submit">换词</button><button type="button" id="defaultLyrics" class="text-btn">还原</button></div>
+   <p class="fine" id="lyricsHelp" aria-live="polite">保留 1 2 3 2 1 的练习旋律，每个字一拍。保存练习记录时会在本机记下这五个字。</p>
+  </form>
+  <div id="studio">
+   <div class="player">
+    <div class="player-head"><h3 id="songTitle"></h3><span class="status" id="status" role="status">等待开始</span></div>
+    <div class="score" id="score"></div>
+    <div class="progress"><div id="elapsed"></div></div>
+    <div class="options">
+     <div class="adjust"><span id="tonic">主音<span> 1</span></span><button class="round" id="down" aria-label="主音降低半音"><svg class="ic"><use href="#icon-minus"/></svg></button><button class="pitch" id="pitch" aria-label="试听主音"></button><button class="round" id="up" aria-label="主音升高半音"><svg class="ic"><use href="#icon-plus"/></svg></button></div>
+     <label class="bpm">速度<select id="speed" aria-label="每分钟节拍数"><option value="72">72 BPM</option><option value="88" selected>88 BPM</option><option value="104">104 BPM</option></select></label>
+    </div>
+    <div class="play-actions"><button class="btn play" id="guide"><svg class="ic"><use href="#icon-play"/></svg>开始跟练</button><button class="btn hear" id="listen"><svg class="ic"><use href="#icon-volume"/></svg>听一遍</button></div>
+    <div class="msg" id="audioTip">合成琴声给出音高。听一遍后，跟着亮起的音符唱两轮。</div>
+   </div>
+   <div class="coach">
+    <div class="small-title" id="taskGoal"></div>
+    <ol class="steps" id="steps"></ol>
+    <div id="correction"></div>
+    <details><summary>为什么练这个音型？</summary><p id="whyTask"></p></details>
+    <div class="coach-after"><button id="record" class="text-btn"><svg class="ic"><use href="#icon-pen"/></svg>记下这次练习</button><a href="#tension">夹嗓时怎么办？</a></div>
+   </div>
+  </div>
+  <div id="feedback" hidden><div><h3>这一次，嗓子感觉怎么样？</h3><p>停下来，用平时的音量说一句话，和平时做个比较。</p></div><button id="reflect" class="btn primary">记录体感</button></div>
+  <details class="mechanism score-info">
+   <summary>简谱里的 1、2、3 怎么唱？怎样选调和换气？</summary>
+   <div class="mechanism-body">
+    <p><b>数字是相对音高。</b>1、2、3、4、5 依次唱作 do、re、mi、fa、sol。主音决定 1 有多高。主音设为 C3 时，前五音是 C3、D3、E3、F3、G3。点击谱上的任一数字，就能单独听它。练声时用选定的声音代替唱名。</p>
+    <p><b>先说一句「嗯，好」。</b>把「嗯」稍微拖长，按加减号找接近的主音，再试听这一组最低和最高的音。高音要抬下巴就往下降，低音要压嗓子就往上调。如果两头都吃力，只唱中间三音。假声下行从 5 开始，先单听 5。</p>
+    <p><b>每个音一拍。</b>速度越快，一遍占用的气息越少。连唱时不必每个音都重新吸气，想换气就停一拍。唇颤音可以拆成上行、下行两段。跟练中换音型、移调或改速度都会停止当前播放。</p>
+   </div>
+  </details>
+  <details class="mechanism transfer">
+   <summary>怎样把刚才的感觉带回正在学的歌？</summary>
+   <div class="mechanism-body">
+    <p><b>先找最小的难点。</b>只取一句最容易挤或断气的歌词。关掉伴奏，边说边在适合补气的位置画一道斜线，选一个想让听众听清的词。</p>
+    <p><b>一遍只换一个条件。</b>先用 m 哼这句歌原来的旋律，再用同一个元音唱，最后加回歌词。哼时就紧，尝试降调或缩小音程。元音顺、加词才紧，就把卡住的两个字慢念，再只接这两个音。</p>
+    <p><b>再把节奏和情绪加回来。</b>先跟节拍轻唱，再放小声的伴奏。试着用说话的语气，把重音落在刚选的词上。用手机录两遍，保持距离相近。回听时一次只比较一件事，比如换气是否打断词意、起音是否清楚、句尾是否越唱越挤。</p>
+    <p><b>下一次先不看提示。</b>唱前述短句，看看同样的轻松是否能重现。能复现再把相邻的一句接上。没有复现就回到最容易的一步，记录这次改变了什么。</p>
+   </div>
+  </details>
+ </div>
+</section>
+<section id="questions" class="chapter light">
+ <div class="wrap">
+  <div class="sec-head"><h2>练习时，哪里卡住了？</h2></div>
+  <div class="trouble">
+   <div id="faq"></div>
+   <aside id="care" class="care">
+    <div class="care-title"><svg class="ic"><use href="#icon-heart"/></svg><h3>什么时候要停下来</h3></div>
+    <p>疼、发紧、声音越来越哑、头晕，任何一个出现都先停练，恢复自然呼吸。疲劳或沙哑时让声音休息，也避免耳语和反复试高音。</p>
+    <p>用力唱后<strong>突然失声或明显变哑</strong>，立即停止用声并尽快就医。呼吸困难时立即寻求急救。说话或吞咽疼、吞咽困难、反复声嘶，或沙哑超过三周，应就诊耳鼻喉科或嗓音专科。</p>
+    <p class="fine">本页为练声入门指导，不能判断声带健康状况。对动作拿不准时，请声乐老师现场听一次。</p>
+   </aside>
+  </div>
+  <details class="mechanism references" id="sources"><summary>资料来源与练习说明</summary>
+   <div class="mechanism-body">
+    <p>练声音型据两张课堂白板整理。唇颤音、哼鸣、真声和假声的顺序可以按个人情况调整。白板中不够清晰的音节用 a 和 hu 作示例。「风轻轻吹过」是为本页编写的短句。计时、速度和次数仅作入门建议。</p>
+    <ul>
+     <li><a rel="noopener" target="_blank" href="https://voicefoundation.org/health-science/voice-disorders/anatomy-physiology-of-voice-production/the-voice-mechanism/">The Voice Foundation · 发声系统</a> 与 <a rel="noopener" target="_blank" href="https://voicefoundation.org/health-science/voice-disorders/anatomy-physiology-of-voice-production/understanding-voice-production/">声带振动</a></li>
+     <li><a rel="noopener" target="_blank" href="https://www.nhlbi.nih.gov/health/lungs/breathing-benefits">美国 NHLBI · 呼吸时的膈肌与胸廓</a> 及 <a rel="noopener" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4861272/">古典歌手呼吸模式研究</a></li>
+     <li><a rel="noopener" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5412481/">Zhang, 2016 · 人声产生与调节机制</a> 及 <a rel="noopener" target="_blank" href="https://ncvs.org/tutorials/voluntary-register-changes/">NCVS · 声区转换</a></li>
+     <li><a rel="noopener" target="_blank" href="https://www.unsw.edu.au/newsroom/news/2017/01/explainer--why-the-human-voice-is-so-versatile">新南威尔士大学 · 声源、声道与音色</a></li>
+     <li><a rel="noopener" target="_blank" href="https://www.asha.org/practice-portal/clinical-topics/voice-disorders/">美国言语语言听力协会 · 共鸣与半闭合声道</a></li>
+     <li>剑桥大学医院 NHS · <a rel="noopener" target="_blank" href="https://www.cuh.nhs.uk/patient-information/humming-exercises/">哼鸣</a>、<a rel="noopener" target="_blank" href="https://www.cuh.nhs.uk/patient-information/how-is-the-palate-involved-in-speech/">软腭</a> 和 <a rel="noopener" target="_blank" href="https://www.cuh.nhs.uk/patient-information/lip-trills-exercises/">唇颤音</a></li>
+     <li><a rel="noopener" target="_blank" href="https://www.hopkinsmedicine.org/health/expert-qa/muscle-tension-dysphonia">约翰斯·霍普金斯医学中心 · 喉部肌肉紧张的表现与评估</a></li>
+     <li><a rel="noopener" target="_blank" href="https://www.asha.org/practice-portal/clinical-topics/voice-disorders/vocal-tract-visualization-and-imaging/">ASHA · 喉部影像观察</a>、<a rel="noopener" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/23877891/">健康歌手的声门上活动</a>、<a rel="noopener" target="_blank" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11000796/">费力感与喉部影像之间的关系</a></li>
+     <li><a rel="noopener" target="_blank" href="https://dchft.nhs.uk/leaflets/easy-onsets/">Dorset County Hospital · 轻松起音</a> 和 <a rel="noopener" target="_blank" href="https://www.fhft.nhs.uk/patients-and-visitors/patient-information-library/oral-resonance-bringing-voice-forward">Frimley Health · 从哼鸣到元音</a></li>
+     <li>美国 NIDCD · <a rel="noopener" target="_blank" href="https://www.nidcd.nih.gov/health/taking-care-your-voice">保护嗓音</a> 和 <a rel="noopener" target="_blank" href="https://www.nidcd.nih.gov/health/hoarseness">声音嘶哑与就诊时机</a></li>
+    </ul>
+    <p class="fine">人体图为简化示意，不按真实比例或振动速度绘制。夹嗓对照图中的颜色表示观察重点，滑块只控制插图变化，不代表肌肉用力程度。琴声、起音与元音听辨由浏览器在本地合成，不采集麦克风音频。</p>
+   </div>
+  </details>
+ </div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#home"><img src="mark.svg" alt="" width="35" height="35">声研室</a><a href="/">返回博客</a><a href="#home">回到开头</a></div></footer>
+<dialog id="modal" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title"></h2><button class="round" id="close" aria-label="关闭窗口"><svg class="ic"><use href="#icon-close"/></svg></button></div><div id="modal-body"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<noscript>请启用浏览器的 JavaScript，以查看动态结构图并使用练声功能。</noscript>
+</body>
+</html>
