@@ -36,6 +36,7 @@ plugins:
 
 # Exclude from processing.
 exclude:
+  - index.html
   - .sass-cache/
   - .jekyll-cache/
   - gemfiles/
