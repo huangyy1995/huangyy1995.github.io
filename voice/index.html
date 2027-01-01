@@ -14,6 +14,19 @@
 <script defer src="lesson.js"></script>
 <script defer src="studio.js"></script>
 <script defer src="tension.js"></script>
+<style>
+#listen{margin:24px 0 36px;padding:clamp(16px,3vw,32px);background:var(--cream);border:1px solid var(--line);border-radius:22px;scroll-margin-top:16px}
+#listen h3{font:700 26px var(--serif);margin:0}
+#listen p{margin:14px 0;line-height:1.7}
+#listen select{padding:10px;background:var(--paper);color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:10px}
+.listen-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px}
+.li-meter{border-radius:16px;background:#163f38;color:#ecf7ea;padding:18px;margin-top:16px;font-variant-numeric:tabular-nums}
+.li-meter b{font-size:22px;color:#ffbd89}
+.li-meter canvas{width:100%;display:block;height:88px}
+#li-tip,#li-advice{color:var(--pine);font-weight:600}
+#listen summary{cursor:pointer;color:var(--pine)}
+#li-log p{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:10px}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -148,7 +161,7 @@
 <section id="practice" class="chapter">
  <div class="wrap">
   <div class="sec-head"><h2>跟琴练声</h2><button class="text-btn" id="routine"><svg class="ic"><use href="#icon-time"/></svg>第一次怎么练？</button></div>
-  <p class="before">先自然说一声「嗯」，再点主音试听，用加减号找到自己舒服的音高。男声也不必刻意压低。嗓子沙哑、疼痛或疲劳时先休息。</p>
+  <p class="before"><a href="#listen" class="text-btn">麦克风自测 ↓</a>　先自然说一声「嗯」，再点主音试听，用加减号找到自己舒服的音高。男声也不必刻意压低。嗓子沙哑、疼痛或疲劳时先休息。</p>
   <div id="tasks" class="tasks" role="group" aria-label="选择练习"></div>
   <form id="lyricsForm" hidden>
    <label for="lyricsInput">换成自己想唱的五个字</label>
@@ -176,7 +189,28 @@
    </div>
   </div>
   <div id="feedback" hidden><div><h3>这一次，嗓子感觉怎么样？</h3><p>停下来，用平时的音量说一句话，和平时做个比较。</p></div><button id="reflect" class="btn primary">记录体感</button></div>
-  <details class="mechanism score-info">
+  <div id="listen">
+ <div class="listen-row"><h3>听听这一遍</h3><span>麦克风自测 · 仅在本机分析</span></div>
+ <p id="li-help"></p>
+ <div class="listen-row"><select aria-label="自测项目" id="li-mode"><option>啊 · A</option><option>嗯 · M</option><option>咿 · I</option><option>喔 · O</option><option>乌 · U</option><option>嘶 · S（送气）</option></select>
+ <button class="btn primary" id="li-start">开启麦克风</button></div>
+ <div class="li-meter">
+ <div class="listen-row"><b id="li-tone">等待发声</b><span id="li-time">0.0 秒</span></div>
+ <canvas width="960" height="148" aria-label="实时输入电平曲线"></canvas>
+ <div class="listen-row"><span>输入电平 · dBFS</span><span id="li-db">—</span></div>
+ </div>
+ <p id="li-tip" role="status">点击开启后先保持安静 1 秒，再按提示练习。随时可结束。</p>
+ <p id="li-data"></p>
+ <div id="li-review" hidden>
+ <label>刚才喉咙有多费力？ <select id="li-feel"><option value="">请选择</option><option>轻松</option><option>略紧</option><option>很费力</option><option>疼痛或沙哑</option></select></label>
+ <p id="li-advice"></p><button id="li-save" class="text-btn">保存本次到本机</button>
+ </div>
+ <p class="fine">只分析麦克风信号，不保存或上传录音。音高、电平与谐波不能判定夹嗓或腹部支撑。喉痛、沙哑或疲劳时请停练。</p>
+ <details><summary>本项记录与对照</summary><div id="li-log"></div>
+ <p class="fine">最多保留最近 50 次自测。请固定设备和距离。比较同一元音、相近音高和音量下的费力感。波动取中间 80% 的范围，尾段变化比较首尾各三分之一。H1−H2 是未校正共振峰的前两次谐波电平差，仅供观察。</p>
+ <button class="text-btn" id="li-clear">清空所有自测记录</button></details>
+</div>
+<details class="mechanism score-info">
    <summary>简谱里的 1、2、3 怎么唱？怎样选调和换气？</summary>
    <div class="mechanism-body">
     <p><b>数字是相对音高。</b>1、2、3、4、5 依次唱作 do、re、mi、fa、sol。主音决定 1 有多高。主音设为 C3 时，前五音是 C3、D3、E3、F3、G3。点击谱上的任一数字，就能单独听它。练声时用选定的声音代替唱名。</p>
@@ -222,7 +256,7 @@
      <li><a rel="noopener" target="_blank" href="https://dchft.nhs.uk/leaflets/easy-onsets/">Dorset County Hospital · 轻松起音</a> 和 <a rel="noopener" target="_blank" href="https://www.fhft.nhs.uk/patients-and-visitors/patient-information-library/oral-resonance-bringing-voice-forward">Frimley Health · 从哼鸣到元音</a></li>
      <li>美国 NIDCD · <a rel="noopener" target="_blank" href="https://www.nidcd.nih.gov/health/taking-care-your-voice">保护嗓音</a> 和 <a rel="noopener" target="_blank" href="https://www.nidcd.nih.gov/health/hoarseness">声音嘶哑与就诊时机</a></li>
     </ul>
-    <p class="fine">人体图为简化示意，不按真实比例或振动速度绘制。夹嗓对照图中的颜色表示观察重点，滑块只控制插图变化，不代表肌肉用力程度。琴声、起音与元音听辨由浏览器在本地合成，不采集麦克风音频。</p>
+    <p class="fine">人体图为简化示意，不按真实比例或振动速度绘制。夹嗓对照图中的颜色表示观察重点，滑块只控制插图变化，不代表肌肉用力程度。琴声、起音与元音听辨由浏览器在本地合成，仅在主动开启自测后使用麦克风，声音只在本机处理。</p>
    </div>
   </details>
  </div>
@@ -232,5 +266,153 @@
 <dialog id="modal" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title"></h2><button class="round" id="close" aria-label="关闭窗口"><svg class="ic"><use href="#icon-close"/></svg></button></div><div id="modal-body"></div></dialog>
 <div role="status" id="toast" hidden></div>
 <noscript>请启用浏览器的 JavaScript，以查看动态结构图并使用练声功能。</noscript>
+<script>
+(()=>{
+'use strict';
+function measure(x,sr,hiss){
+ let e=0,peak=0
+ for(const v of x){e+=v*v;peak=Math.max(peak,Math.abs(v))}
+ const db=10*Math.log10(e/x.length+1e-12)
+ const out={db,peak}
+ if(hiss||db< -65)return out
+ // Normalized autocorrelation, first strong local maximum
+ const n=Math.floor(sr/70),c=[]
+ for(let lag=Math.floor(sr/520)-1;lag<=n+1;lag++){
+  let a=0,b=0
+  for(let i=0;i<n;i+=2){
+   const v=x[i],w=x[i+lag];a+=v*w;b+=v*v+w*w
+  }
+  c[lag]=2*a/(b||1)
+ }
+ let best=0
+ for(let i=Math.floor(sr/520);i<=n;i++){
+  if(c[i]>.72&&c[i]>c[i-1]&&c[i]>=c[i+1]&&(!best||c[i]>c[best]+.09))best=i
+ }
+ if(!best)return out
+ const k=best
+ out.hz=sr/(k+.5*(c[k-1]-c[k+1])/(c[k-1]+c[k+1]-2*c[k]))
+ function harmonic(f){
+  let a=0,b=0
+  for(let i=0;i<x.length;i++){
+   const v=x[i]*(1-Math.cos(2*Math.PI*i/x.length)),p=2*Math.PI*f*i/sr
+   a+=v*Math.cos(p);b+=v*Math.sin(p)
+  }
+  return 10*Math.log10(a*a+b*b+1e-12)
+ }
+ out.h=harmonic(out.hz)-harmonic(2*out.hz)
+ if(Math.abs(out.h)>40)delete out.h
+ return out
+}
+function quant(a,p=.5){return [...a].sort((a,b)=>a-b)[Math.floor((a.length-1)*p)]}
+function note(f){
+ const m=Math.round(69+12*Math.log2(f/440))
+ return 'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')[m%12]+(Math.floor(m/12)-1)
+}
+function summary(frames){
+ const hz=frames.map(v=>v.hz).filter(Boolean),d=frames.map(v=>v.db),q=Math.floor(d.length/3)
+ return {hz:quant(hz),spread:hz.length?Math.round(1200*Math.log2(quant(hz,.9)/quant(hz,.1))):0,
+ range:Math.round(quant(d,.9)-quant(d,.1)),rise:Math.round(quant(d.slice(-q))-quant(d.slice(0,q))),
+ h:quant(frames.map(v=>v.h).filter(Number.isFinite)),clip:frames.some(v=>v.peak>.98)}
+}
+const el=id=>document.getElementById('li-'+id)
+const mode=el('mode'),start=el('start'),tip=el('tip'),feel=el('feel'),save=el('save')
+const canvas=document.querySelector('#listen canvas'),g=canvas.getContext('2d')
+const key='voice.listen.1'
+let active=null,result,logs=[]
+try{logs=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+const hiss=()=>mode.selectedIndex===5
+function historyList(){
+ el('log').textContent=''
+ const list=logs.filter(l=>l.mode===mode.value)
+ if(!list.length)el('log').textContent='本项还没有记录'
+ for(const l of list){
+  const p=document.createElement('p')
+  p.textContent=l.date+' · '+l.feel+' · '+l.data
+  el('log').append(p)
+ }
+}
+function reset(){
+ el('help').textContent=hiss()?'自然吸气，轻轻送出连续的「嘶」。麦克风只测声音，不测气流。':'选一个舒服的音，轻轻保持 3–5 秒。先试「嗯」，再换「啊」，留意喉咙何时开始紧。'
+ el('review').hidden=true;feel.disabled=false;feel.selectedIndex=0;save.disabled=false;save.textContent='保存本次到本机'
+ el('data').textContent=el('advice').textContent=''
+ el('tone').textContent='等待发声';el('time').textContent='0.0 秒';el('db').textContent='—'
+ g.clearRect(0,0,960,148);historyList()
+}
+mode.onchange=()=>{reset();tip.textContent='开启后先保持安静 1 秒。'}
+reset()
+function finish(reason){
+ const a=active;if(!a)return
+ active=null;clearInterval(a.timer);a.stream?.getTracks().forEach(t=>t.stop());a.ctx?.close().catch(()=>{})
+ mode.disabled=false;start.textContent='再测一次'
+ if(reason){tip.textContent=reason;return}
+ const f=a.frames,seconds=f.length?(f.at(-1).t-f[0].t)/1000:0
+ if(seconds<1||f.length<10){tip.textContent='有效声音不足 1 秒。请检查输入、减少背景声，靠近一点再试。';return}
+ result=summary(f)
+ const r=result
+ el('time').textContent=seconds.toFixed(1)+' 秒'
+ el('data').textContent=seconds.toFixed(1)+' 秒 · 电平中位 '+Math.round(quant(f.map(v=>v.db)))+' dBFS · 波动 '+r.range+' dB · 尾段 '+(r.rise>0?'+':'')+r.rise+' dB'+(r.hz?' · '+note(r.hz)+' '+Math.round(r.hz)+' Hz · 音高波动 '+r.spread+' 音分 · H1−H2 '+(r.h==null?'信号不足':r.h.toFixed(1)+' dB'):'')
+ tip.textContent=r.clip?'输入接近削波，拉开麦克风距离再测。':r.rise>=4?'尾段明显变响。留意是否越来越用力，也检查手机距离。':r.rise<=-4?'尾段明显变轻。试试缩短一秒，在舒适时结束。':r.range>6?'电平起伏较大。固定距离，试着保持声音均匀。':r.spread>60?'音高有起伏。若想练直音，试试更轻松的音区。':'这次电平较平稳。再回想一下喉咙的感受。'
+ el('review').hidden=false
+}
+feel.onchange=()=>{
+ const old=logs.find(l=>l.mode===mode.value)
+ el('advice').textContent=['','记住这次轻松的感觉，不必增加音量。','休息片刻，下次缩短练习，先轻哼再开口。','先停下来休息。恢复后降低音高或缩短时长，不要硬撑。','今天先停练。若反复或持续不适，请到耳鼻喉科做嗓音评估。'][feel.selectedIndex]+(old?' 上次同项：'+old.feel+'。':'')
+}
+save.onclick=()=>{
+ if(!feel.value){feel.focus();el('advice').textContent='请先选择费力感。';return}
+ const next=[{date:new Date().toLocaleString(),mode:mode.value,feel:feel.value,data:el('data').textContent},...logs].slice(0,50)
+ try{localStorage.setItem(key,JSON.stringify(next));logs=next;historyList();save.disabled=true;save.textContent='已保存';feel.disabled=true}
+ catch{save.textContent='本机存储不可用'}
+}
+el('clear').onclick=()=>{if(confirm('删除本机全部麦克风自测记录？')){localStorage.removeItem(key);logs=[];historyList()}}
+start.onclick=async()=>{
+ if(active)return finish()
+ if(!navigator.mediaDevices?.getUserMedia){tip.textContent='请用支持麦克风的浏览器通过 HTTPS 打开。';return}
+ reset();feel.disabled=false
+ stopMusic();endLab()
+ const a=active={frames:[],noise:[],line:[]}
+ start.textContent='结束自测';mode.disabled=true;tip.textContent='请允许麦克风访问…'
+ try{
+  const ctx=a.ctx=new (window.AudioContext||window.webkitAudioContext)()
+  await ctx.resume()
+  if(active!==a)return
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{autoGainControl:false,noiseSuppression:false,echoCancellation:false}})
+  if(active!==a){stream.getTracks().forEach(t=>t.stop());return}
+  a.stream=stream
+  stream.getAudioTracks()[0].onended=()=>{if(active===a)finish('麦克风已断开。')}
+  const node=ctx.createAnalyser();node.fftSize=4096
+  a.source=ctx.createMediaStreamSource(stream);a.source.connect(node)
+  const x=new Float32Array(node.fftSize),begin=performance.now()
+  tip.textContent='保持安静，正在测环境底噪…'
+  a.timer=setInterval(()=>{
+   const t=performance.now(),ms=t-begin
+   node.getFloatTimeDomainData(x)
+   const v=measure(x,ctx.sampleRate,hiss())
+   if(ms<1000){a.noise.push(v.db);return}
+   const ok=v.db>Math.max(-65,(quant(a.noise)??-60)+7)&&(hiss()||v.hz)
+   a.line.push(v.db);if(a.line.length>160)a.line.shift()
+   g.clearRect(0,0,960,148);g.beginPath()
+   a.line.forEach((d,i)=>g.lineTo(i*6,Math.min(145,-2*d)))
+   g.strokeStyle='#aee5c4';g.lineWidth=4;g.stroke()
+   el('db').textContent=Math.round(v.db)+' dBFS'
+   const f=a.frames
+   if(ok){
+    f.push({...v,t});el('tone').textContent=hiss()?'持续送气':note(v.hz)+' · '+Math.round(v.hz)+' Hz'
+    el('time').textContent=((t-f[0].t)/1000).toFixed(1)+' 秒'
+    tip.textContent=v.peak>.98?'输入过强，请远离麦克风。':'保持舒适，停声后自动结束。'
+   }else if(!f.length)tip.textContent='现在开始发「'+mode.value[0]+'」音。'
+   else if(t-f.at(-1).t>650){
+    if(f.length<5)f.length=0
+    else return finish()
+   }
+   if(ms>16000||(f.length&&t-f[0].t>8000))finish()
+  },50)
+ }catch(e){if(active===a)finish(e.name==='NotAllowedError'?'未获麦克风权限。请在网站设置中允许后重试。':'无法读取麦克风，请检查设备是否被占用。')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()})
+window.addEventListener('pagehide',()=>finish())
+document.addEventListener('click',e=>{if(!e.target.closest('#listen')&&e.target.closest('button,a'))finish()},true)
+})();
+</script>
 </body>
 </html>
