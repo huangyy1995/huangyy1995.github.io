@@ -2,10 +2,12 @@
 layout: post
 title: "KartTrain：新城镇环道三圈 103.392 秒，离通用车手还有多远？"
 date: 2026-12-18T10:00:00+08:00
-permalink: /karttrain/
+permalink: /karttrain/first-run/
 categories: [编程]
 tags: [KartTrain, KartSim, 强化学习]
 ---
+
+这是 KartTrain 的第一篇实验手记。后续设计、成绩和失败案例见 [KartTrain 研究日志](/karttrain/)。
 
 如果在第二圈入弯前，把车头往外拨几度，原来那套能跑出 103.392 秒的按键还能带车回到终点吗？这是我给 KartTrain 下一阶段选的第一道考题。到 12 月 18 日，我已经能在固定起点复现三圈成绩，受扰之后能否恢复还没有答案。
 

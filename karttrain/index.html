@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KartTrain 研究日志 · Xingyao</title>
+<meta name="description" content="记录 KartSim 上的赛车 AI 实验。从按键搜索、神经网络独驾到受扰后的恢复，公开对照、失败案例、计算成本与下一步计划。">
+<link rel="canonical" href="https://xingyao.info/karttrain/">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="log.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('kt-theme')||'light'}catch{}</script>
+<script defer src="log.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14l3-4M10 2h4m-2 0v3m6 2 2-2"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V4c5-5 10 5 16 0v11c-6 5-11-5-16 0"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="brand" href="#/"><img alt="" src="mark.svg" width="34" height="32">KartTrain</a>
+<nav aria-label="栏目">
+<a href="#/">研究日志</a><a href="#/design">车手设计</a><a href="#/data">实验数据</a><a href="#/plan">研究计划</a>
+</nav>
+<div class="tools">
+<button id="open" aria-label="搜索记录"><svg><use href="#search"/></svg><span>搜索记录</span><kbd>/</kbd></button>
+<button id="theme" aria-label="切换深浅色"><svg><use href="#moon"/></svg></button>
+<a href="/" class="blog">博客 <svg><use href="#out"/></svg></a>
+</div></div></header>
+<main class="wrap" id="main" tabindex="-1">
+<section class="hero" id="hero">
+<div class="intro">
+<div class="eyebrow"><i></i>研究更新 <time id="updated">2027.01.03</time></div>
+<h1>KartTrain 研究日志</h1>
+<p>在 KartSim 里训练赛车 AI。从寻找最快按键，到让同一个车手在不同赛道上都能从失误中恢复。</p>
+<div class="actions"><a class="primary" href="#/design"><svg><use href="#book"/></svg>阅读车手设计</a><a href="#/experiment/ROI01">阶段复盘 <svg><use href="#arrow"/></svg></a></div>
+</div>
+<a class="route" href="#/experiment/HL101" aria-label="查看 HL101 高速公路实验详情">
+<img src="circuit.svg" alt="按 HL101 首圈客户端坐标抽稀投影的行驶轨迹">
+<span><b>HL101</b> 城镇高速公路 · 首圈轨迹</span>
+</a>
+</section>
+<div id="screen" aria-live="polite"><p>正在读取实验记录…</p></div>
+<noscript>请启用 JavaScript 浏览交互日志，或下载 <a href="records.json">实验摘要</a>。<a href="first-run/">首篇手记</a> · <a href="driving-critic/">Driving Critic</a></noscript>
+</main>
+<footer class="wrap"><div>KartTrain / <a href="/">Xingyao</a></div><div>基于 <a href="https://github.com/kbl13350/KartSim">KartSim</a> 开展实验　记录方式参考 <a href="https://daviddwlee84.github.io/kartsim-gym/">kartsim-gym ↗</a></div></footer>
+<dialog id="finder" aria-label="搜索记录"><div class="findbar"><svg><use href="#search"/></svg><input type="search" aria-label="搜索实验" placeholder="输入编号、赛道、方法或结果…" autocomplete="off"><button id="close">关闭</button></div><div id="matches"></div></dialog>
+</body></html>
