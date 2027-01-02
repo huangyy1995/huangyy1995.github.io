@@ -9,7 +9,10 @@
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="log.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('kt-theme')||'light'}catch{}</script>
-<script defer src="log.js"></script>
+<link rel="stylesheet" href="manual.css">
+<script defer src="fields.js"></script>
+<script defer src="manual.js"></script>
+<script defer src="log.js?v=2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -52,5 +55,5 @@
 <noscript>请启用 JavaScript 浏览交互日志，或下载 <a href="records.json">实验摘要</a>。<a href="first-run/">首篇手记</a> · <a href="driving-critic/">Driving Critic</a></noscript>
 </main>
 <footer class="wrap"><div>KartTrain / <a href="/">Xingyao</a></div><div>基于 <a href="https://github.com/kbl13350/KartSim">KartSim</a> 开展实验　记录方式参考 <a href="https://daviddwlee84.github.io/kartsim-gym/">kartsim-gym ↗</a></div></footer>
-<dialog id="finder" aria-label="搜索记录"><div class="findbar"><svg><use href="#search"/></svg><input type="search" aria-label="搜索实验" placeholder="输入编号、赛道、方法或结果…" autocomplete="off"><button id="close">关闭</button></div><div id="matches"></div></dialog>
+<dialog id="finder" aria-label="搜索记录"><div class="findbar"><svg><use href="#search"/></svg><input type="search" aria-label="搜索实验" placeholder="搜索设计章节、编号、赛道或结果…" autocomplete="off"><button id="close">关闭</button></div><div id="matches"></div></dialog>
 </body></html>

@@ -70,29 +70,6 @@ function detail(r){
  <div class="neighbors">${i>0?link(records[i-1].id,'← '+records[i-1].id):'<span></span>'}${i<records.length-1?link(records[i+1].id,records[i+1].id+' →'):''}</div>
  </article>`;
 }
-function design(){
- return `<article class="paper"><div class="kicker">DRIVER DESIGN　/　V5</div>
- <h1>从按键重放到能接管的车手</h1>
- <p class="lead">如果在入弯前把车头往外拨一点，原来的按键还能把车带到终点吗？这件事决定了一条快线究竟能教给车手什么。</p>
- <h2>01　目标与边界</h2>
- <p>先在已知赛道上共用一个车手，允许读取赛道几何。换一局、换一条抵达同一弯道的路线，或在不同时间强制打方向，观察它能否自己开回来。每张图单独计分，再看平均与最差表现。</p>
- <p>高速公路已经反复训练和调参。换起点、种子或干预时刻，只能说明它在这张图上的适应情况。陌生赛道要按地图家族另行隔离，驾考第 16 关继续封存。</p>
- <h2>02　四种成绩分别回答什么？</h2>
- <div class="definitions">
- <p><b>按键重放</b> 从标准起点执行固定输入，检查能否重现。${link('HL101')} 的 1:29.992 是高速双圈的客户端重放成绩。</p>
- <p><b>离线搜索</b> 从同一车态试多种操作，知道结果后挑选。${link('SG28')} 收集了 144,099 条合格轨迹，不同轨迹可能来自同一入口。</p>
- <p><b>模型闭环</b> 每次看实际状态重新选动作，运行中关闭搜索。${link('SG19')} 在高速复现了 90.040 秒的快线，一拍转向干预却让一个模型 12 次都没跑完。</p>
- <p><b>规划闭环</b> 运行时允许从当前状态预演候选。${link('HL02')} 每 256 ms 重新规划，另报计算成本。能在模拟器里完成不等于满足实时延迟。</p></div>
- <h2>03　搜索和网络如何交接？</h2>
- <p>驾考恢复实验以 ${link('SG05')} 的 time 5102 为固定车手。把接受干预时的车态叫作“入口”，从同一个入口复制多个分支，分别试一次动作，再交还给同一个车手。</p>
- <div class="flow"><span>复制车态<small>8 ms 物理步</small></span>→<span>试一个动作<small>最多 128 ms</small></span>→<span>冻结车手续驾<small>每 16 拍重选</small></span>→<span>过线验收<small>按时、零墙、零救援</small></span></div>
- <p><strong>已有车手。</strong>36 项局部路线信息和 25 项车态组成 61 维输入，经过两层各 128 个单元的网络，输出 13 种持键动作的得分。分支走偏后按真实车态重算。高速专用车手能在同一拍内按顺序松键和按键，两套动作不能直接互换。</p>
- <p><strong>拟验证的选择器。</strong>把 13 项相对得分拼到观测后面，形成 74 维输入。原车手的动作始终保留，再从余下动作中选三个。用交还后能通过的全部动作做监督。不得读取后续正确按键、案例编号或终局。换车手就要重新核验这些标签。</p>
- <h2>04　怎样确认结果？</h2>
- <p>每条记录绑定起点、试过的动作、交还时刻和续驾车手版本。区分未尝试、超时、触墙和救援。先看合格率，再在共同合格的入口比较用时。按父路线隔离样本，避免把相邻时间点当独立路线。</p>
- <p>复验时核对原生、JS 和客户端的坐标及按键。原生与 JS 按步尾计时，客户端第一拍为零，所以同一条 11,250 拍的输入会分别显示 90.000 秒和 89.992 秒。详见 ${link('SG22','逐拍核验')}。</p>
- <div class="neighbors"><a href="first-run/">最初的三圈实验 ↗</a><a href="#/plan">下一步研究 →</a></div></article>`;
-}
 function plan(){
  return `<article class="paper"><div class="kicker">RESEARCH PLAN　/　待验证</div>
  <h1>同样的预算，能多救回多少次失误？</h1>
@@ -163,18 +140,20 @@ function initData(){
 function route(){
  if(dialog.open)dialog.close();
  const page=location.hash.slice(2),r=records.find(x=>'experiment/'+x.id===page);
- const pages={design:[design,'车手设计'],plan:[plan,'研究计划'],data:[data,'实验数据']};
+ const chapter=chapters.findIndex((_,i)=>chapterPath(i)==='#/'+page);
+ const pages={plan:[plan,'研究计划'],data:[data,'实验数据']};
  const section=Object.hasOwn(pages,page)?pages[page]:null;
- const home=!r&&!section;
- const active=section?page:'';
+ const home=chapter<0&&!r&&!section;
+ const active=chapter>=0?'design':section?page:'';
  if(!prev&&page)lastY=scrollY;
  document.querySelectorAll('nav a').forEach(a=>{
   if(a.hash==='#/'+active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  });
  $('#hero').hidden=!home;
- document.title=(r?r.id+' · '+r.title:section?section[1]:'KartTrain 研究日志')+(home?' · Xingyao':' · KartTrain');
- root.innerHTML=home?logPage():`<div class="inside"><a class="back" href="#/">← 返回研究日志</a>${r?detail(r):section[0]()}</div>`;
+ document.title=(chapter>=0?chapters[chapter][1]+' · 车手设计':r?r.id+' · '+r.title:section?section[1]:'KartTrain 研究日志')+(home?' · Xingyao':' · KartTrain');
+ root.innerHTML=chapter>=0?manual(chapter):home?logPage():`<div class="inside"><a class="back" href="#/">← 返回研究日志</a>${r?detail(r):section[0]()}</div>`;
  if(home)filter();
+ if(chapter>=0)initManual(chapter);
  if(page==='data')initData();
  if(r)$('#copy').onclick=async e=>{
   const btn=e.currentTarget;
@@ -187,7 +166,8 @@ function route(){
 function results(){
  const terms=input.value.trim().toLowerCase().split(/\s+/);
  const out=records.filter(r=>terms.every(t=>JSON.stringify(Object.values(r)).toLowerCase().includes(t))).sort((a,b)=>Number(b.id.toLowerCase()===terms[0])-Number(a.id.toLowerCase()===terms[0]));
- $('#matches').innerHTML=out.length?out.map(r=>`<a href="#/experiment/${r.id}"><span class="id">${r.id}</span><span>${esc(r.title)}</span></a>`).join(''):'<p>没有匹配的记录。试试「高速」或「SG27」。</p>';
+ const docs=out.some(r=>r.id.toLowerCase()===terms.join(' '))?'':manualSearch(terms);
+ $('#matches').innerHTML=docs+(out.length?out.map(r=>`<a href="#/experiment/${r.id}"><span class="id">${r.id}</span><span>${esc(r.title)}</span></a>`).join(''):docs?'':'<p>没有匹配的记录。试试「高速」或「SG27」。</p>');
  $('#matches').scrollTop=0;
 }
 $('#open').onclick=()=>{input.value='';results();dialog.showModal();input.focus()};
@@ -196,7 +176,7 @@ input.onkeydown=e=>{if(e.key==='Enter')$('#matches a')?.click();if(e.key==='Arro
 $('#close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog||e.target.closest('a'))dialog.close()};
 document.addEventListener('keydown',e=>{
- if((e.key==='/'&&!dialog.open)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){
+ if((e.key==='/'&&!dialog.open&&!e.target.matches('input,textarea,select'))||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){
   e.preventDefault();if(!dialog.open)$('#open').click();
  }
 });
